@@ -1608,5 +1608,10 @@
  "המיקרופון שלי מושתק": "Mi micrófono está silenciado",
  "המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Tu micrófono está silenciado. Escribe abajo o toca el círculo para hablar",
  "הדלקת המיקרופון ודיבור עם {name}": "Encender el micrófono y hablar con {name}",
- "ליד אנשים: \"השתקת המיקרופון שלי\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Entre gente: \"Silenciar mi micrófono\" en la pantalla de Shali silencia tu micrófono. Lo que ya dijiste se envía, y Shali responde en voz alta sin oír a la gente de alrededor. Puedes seguir escribiendo, y tocar el círculo grande vuelve a encender el micrófono."
+ "ליד אנשים: \"השתק\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Entre gente: \"Silenciar\" en la pantalla de Shali silencia tu micrófono. Lo que ya dijiste se envía, y Shali responde en voz alta sin oír a la gente de alrededor. Puedes seguir escribiendo, y tocar el círculo grande vuelve a encender el micrófono.",
+ "טקסט": "Texto",
+ "השתק": "Silenciar",
+ "מושתק": "Silenciado",
+ "תקלות": "Fallos",
+ "זיכרון ({length})": "Memoria ({length})"
 }
