@@ -236,6 +236,11 @@ test('with the microphone off, Shali is typed to, and the big circle turns it ba
   await line.fill('יוסי חולה מחר')
   await page.getByRole('button', { name: 'שלח' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'לאשר, או לתקן?' })).toBeVisible()
+  // "תקן" turns the microphone back on to listen; the keyboard does not jump up.
+  await page.getByRole('button', { name: 'תקן' }).click()
+  await expect(page.getByRole('button', { name: 'השתקת המיקרופון שלי' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(line).not.toBeFocused()
+  await page.getByRole('button', { name: 'השתקת המיקרופון שלי' }).click()
   await page.reload()
   await page.getByRole('navigation').waitFor()
   await expect(page.getByRole('button', { name: 'המיקרופון שלי מושתק' })).toHaveAttribute('aria-pressed', 'true')

@@ -748,7 +748,9 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   // "תקן": the manager says (or types) the correction; it goes to the assistant as the next turn.
   const correct = () => {
     stopSpeaking()
-    if (typing || micOff || !canListen) {
+    // Where listening works, "תקן" listens (turning a muted microphone back on); the keyboard opens only
+    // when the manager taps the typing line (owner, 2026-11-29: a keyboard jumping up got in the way).
+    if (!canListen) {
       if (quickRef.current && !shownNow.current) onOpen?.()
       setTyping(true)
       setTimeout(() => typedRef.current?.focus(), 0)
