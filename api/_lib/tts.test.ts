@@ -156,3 +156,31 @@ describe('Shali voice through Vertex EU', () => {
     expect((await speakBest('k', { text: 'שלום', voice: 'Sadaltager', rate: 1 }, gem, down)).engine).toBe('chirp')
   })
 })
+
+describe('Shali voice through Vertex EU, keyless (Workload Identity Federation)', () => {
+  const env = { VERTEX_WIF_AUDIENCE: '//iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/providers/v', VERTEX_SA_EMAIL: 'shali-vertex@masha7000.iam.gserviceaccount.com', VERTEX_PROJECT: 'masha7000' }
+  it('turns on from the three env vars and trades the Vercel token for a Google token', async () => {
+    const { vertexConfig, vertexToken } = await import('./vertex.js')
+    expect(vertexConfig({ VERTEX_WIF_AUDIENCE: env.VERTEX_WIF_AUDIENCE })).toBeNull()
+    const cfg = vertexConfig(env)!
+    expect(cfg).toMatchObject({ project: 'masha7000', serviceAccount: env.VERTEX_SA_EMAIL })
+    const seen: { url: string; body: string; auth?: string }[] = []
+    const f = (async (url: string, init: RequestInit) => {
+      seen.push({ url, body: String(init.body), auth: (init.headers as Record<string, string>).Authorization })
+      if (url.includes('sts.googleapis.com')) return new Response(JSON.stringify({ access_token: 'fed' }))
+      return new Response(JSON.stringify({ accessToken: 'sa-token' }))
+    }) as unknown as typeof fetch
+    expect(await vertexToken(cfg, f, 1_000, () => 'vercel-jwt')).toBe('sa-token')
+    expect(seen[0].body).toContain('vercel-jwt')
+    expect(seen[1].url).toContain('serviceAccounts/shali-vertex%40masha7000.iam.gserviceaccount.com:generateAccessToken')
+    expect(seen[1].auth).toBe('Bearer fed')
+    // Cached: no second exchange.
+    await vertexToken(cfg, f, 2_000, () => 'vercel-jwt')
+    expect(seen).toHaveLength(2)
+  })
+  it('fails (so Shali falls back) when Vercel gives no token', async () => {
+    const { vertexConfig, vertexToken } = await import('./vertex.js')
+    await expect(vertexToken(vertexConfig({ ...env, VERTEX_SA_EMAIL: 'other@masha7000.iam.gserviceaccount.com' })!, fetch, 5_000, () => '')).rejects.toThrow('no Vercel OIDC token')
+  })
+})
+

@@ -2,51 +2,116 @@ import { createSign } from 'node:crypto'
 
 // Shali's voice through Google's EU endpoint on Vertex AI (owner's hosting decision, 2026-11-28: shifts and
 // storage in Israel, AI processed in Europe; spikes/vertex-eu, plan docs/specs/israel-hosting-migration-PLAN.md
-// stage 2). Signs in with a service account (VERTEX_SA_KEY = the key's JSON, role Vertex AI User only) and calls
-// Gemini TTS at aiplatform.eu.rep.googleapis.com. Off unless VERTEX_SA_KEY is set; any failure falls back to the
+// stage 2). Signs in keyless (Vercel OIDC -> Workload Identity Federation -> service account, role Vertex AI User only:
+// VERTEX_WIF_AUDIENCE + VERTEX_SA_EMAIL + VERTEX_PROJECT) or with a key (VERTEX_SA_KEY) and calls
+// Gemini TTS at aiplatform.eu.rep.googleapis.com. Off unless one of them is set; any failure falls back to the
 // AI Studio key / Chirp exactly as before.
 
 export interface VertexConfig {
   project: string
-  clientEmail: string
-  privateKey: string
+  /** Key mode (a service-account JSON key). Org policy may forbid keys; then use the federation mode below. */
+  clientEmail?: string
+  privateKey?: string
+  /** Federation mode (no key file): Vercel's OIDC token is exchanged for a short-lived Google token. */
+  audience?: string
+  serviceAccount?: string
 }
 
 export function vertexConfig(e: NodeJS.ProcessEnv = process.env): VertexConfig | null {
+  const project = (e.VERTEX_PROJECT ?? '').trim()
+  const audience = (e.VERTEX_WIF_AUDIENCE ?? '').trim()
+  const serviceAccount = (e.VERTEX_SA_EMAIL ?? '').trim()
+  if (audience && serviceAccount && project) return { project, audience, serviceAccount }
   const raw = (e.VERTEX_SA_KEY ?? '').trim()
   if (!raw) return null
   try {
     const j = JSON.parse(raw) as { client_email?: string; private_key?: string; project_id?: string }
-    const project = (e.VERTEX_PROJECT ?? j.project_id ?? '').trim()
-    if (!j.client_email || !j.private_key || !project) return null
-    return { project, clientEmail: j.client_email, privateKey: j.private_key }
+    const p = project || (j.project_id ?? '').trim()
+    if (!j.client_email || !j.private_key || !p) return null
+    return { project: p, clientEmail: j.client_email, privateKey: j.private_key }
   } catch {
     return null
   }
 }
 
 const b64u = (b: Buffer | string) => Buffer.from(b).toString('base64url')
+const SCOPE = 'https://www.googleapis.com/auth/cloud-platform'
 
 let cached: { token: string; until: number; who: string } | null = null
 
-/** An OAuth access token for the service account (kept ~50 minutes in memory). */
-export async function vertexToken(cfg: VertexConfig, fetchFn: typeof fetch = fetch, now = Date.now()): Promise<string> {
-  if (cached && cached.who === cfg.clientEmail && cached.until > now) return cached.token
-  const iat = Math.floor(now / 1000)
-  const claim = { iss: cfg.clientEmail, scope: 'https://www.googleapis.com/auth/cloud-platform', aud: 'https://oauth2.googleapis.com/token', iat, exp: iat + 3600 }
-  const unsigned = `${b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${b64u(JSON.stringify(claim))}`
-  const sig = createSign('RSA-SHA256').update(unsigned).sign(cfg.privateKey).toString('base64url')
-  const res = await fetchFn('https://oauth2.googleapis.com/token', {
+/** Vercel hands each request its own OIDC token (header), also exposed in env for local runs. */
+export function vercelOidcToken(e: NodeJS.ProcessEnv = process.env): string {
+  const ctx = (globalThis as Record<symbol, unknown>)[Symbol.for('@vercel/request-context')] as
+    | { get?: () => { headers?: Record<string, string | undefined> } | undefined }
+    | undefined
+  const h = ctx?.get?.()?.headers?.['x-vercel-oidc-token']
+  return (h || e.VERCEL_OIDC_TOKEN || '').trim()
+}
+
+async function federatedToken(cfg: VertexConfig, fetchFn: typeof fetch, oidc: string): Promise<string> {
+  const sts = await fetchFn('https://sts.googleapis.com/v1/token', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${unsigned}.${sig}` }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      grantType: 'urn:ietf:params:oauth:grant-type:token-exchange',
+      audience: cfg.audience,
+      scope: SCOPE,
+      requestedTokenType: 'urn:ietf:params:oauth:token-type:access_token',
+      subjectTokenType: 'urn:ietf:params:oauth:token-type:jwt',
+      subjectToken: oidc,
+    }),
     signal: AbortSignal.timeout(5000),
   })
-  if (!res.ok) throw new Error(`vertex token ${res.status}`)
-  const { access_token } = (await res.json()) as { access_token?: string }
-  if (!access_token) throw new Error('vertex token empty')
-  cached = { token: access_token, until: now + 50 * 60_000, who: cfg.clientEmail }
-  return access_token
+  if (!sts.ok) throw new Error(`vertex sts ${sts.status}`)
+  const { access_token: federated } = (await sts.json()) as { access_token?: string }
+  if (!federated) throw new Error('vertex sts empty')
+  const res = await fetchFn(
+    `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(cfg.serviceAccount ?? '')}:generateAccessToken`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${federated}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope: [SCOPE], lifetime: '3600s' }),
+      signal: AbortSignal.timeout(5000),
+    },
+  )
+  if (!res.ok) throw new Error(`vertex impersonate ${res.status}`)
+  const { accessToken } = (await res.json()) as { accessToken?: string }
+  if (!accessToken) throw new Error('vertex impersonate empty')
+  return accessToken
+}
+
+/** An OAuth access token for the service account (kept ~50 minutes in memory). */
+export async function vertexToken(
+  cfg: VertexConfig,
+  fetchFn: typeof fetch = fetch,
+  now = Date.now(),
+  oidc: () => string = vercelOidcToken,
+): Promise<string> {
+  const who = cfg.audience ? `wif:${cfg.serviceAccount}` : (cfg.clientEmail ?? '')
+  if (cached && cached.who === who && cached.until > now) return cached.token
+  let token: string
+  if (cfg.audience) {
+    const t = oidc()
+    if (!t) throw new Error('vertex: no Vercel OIDC token')
+    token = await federatedToken(cfg, fetchFn, t)
+  } else {
+    const iat = Math.floor(now / 1000)
+    const claim = { iss: cfg.clientEmail, scope: SCOPE, aud: 'https://oauth2.googleapis.com/token', iat, exp: iat + 3600 }
+    const unsigned = `${b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))}.${b64u(JSON.stringify(claim))}`
+    const sig = createSign('RSA-SHA256').update(unsigned).sign(cfg.privateKey ?? '').toString('base64url')
+    const res = await fetchFn('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${unsigned}.${sig}` }),
+      signal: AbortSignal.timeout(5000),
+    })
+    if (!res.ok) throw new Error(`vertex token ${res.status}`)
+    const { access_token } = (await res.json()) as { access_token?: string }
+    if (!access_token) throw new Error('vertex token empty')
+    token = access_token
+  }
+  cached = { token, until: now + 50 * 60_000, who }
+  return token
 }
 
 const isWav = (b: Uint8Array) => b.length > 12 && String.fromCharCode(...b.subarray(0, 4)) === 'RIFF'
