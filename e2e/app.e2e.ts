@@ -259,7 +259,7 @@ test('muting my microphone after talking still gets an answer', async ({ page })
       }
       abort() {}
     }
-    Object.assign(window, { webkitSpeechRecognition: FakeRecognition, SpeechRecognition: FakeRecognition })
+    Object.assign(globalThis, { webkitSpeechRecognition: FakeRecognition, SpeechRecognition: FakeRecognition })
   })
   await openWithFakeDrive(page)
   await page.getByRole('button', { name: 'דבר עם Shali' }).click()
