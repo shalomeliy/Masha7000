@@ -1,4 +1,5 @@
 import type { Pronunciation } from '../types/models'
+import { sayNickname } from './nickname'
 
 // How the assistant says words the phone's voice gets wrong. Niqqud did not help on the owner's phone
 // (2026-11-08 test); writing the word another way did, sometimes only in English letters. So each
@@ -55,7 +56,8 @@ const HEBREW_NAME = 'שאלי'
 export function pronounce(text: string, entries: readonly Omit<Pronunciation, 'id'>[] = table): string {
   // The name first, also the old spelling "Shaly", only as a whole word.
   const name = nameSay(entries)
-  let out = text.replace(/\bShal[iy]\b/g, name)
+  // The manager's own name for the assistant (src/lib/nickname.ts), the way he picked for the voice.
+  let out = sayNickname(text).replace(/\bShal[iy]\b/g, name)
   entries = [...entries.filter((p) => p.word !== NAME && p.word !== HEBREW_NAME), { word: HEBREW_NAME, say: name }]
   // Two-word entries first ("באר שבע"), as a whole, only between non-letters.
   for (const { word, say } of entries)

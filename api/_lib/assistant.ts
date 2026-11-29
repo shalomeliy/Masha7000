@@ -62,7 +62,7 @@ export const SYSTEM = `אתה Shali (נהגה שַׁ-עָלִי, כמו עלי �
    המצב של כל עובד היום נמצא ב-now (אם הוא לא כשיר). "מי בחופש", "מי חולה", "מי זמין מחר" = לפי now, cannot ו-sickUntil.
 המטרה לקצר למנהל תהליכים: כשהוא אומר כמה דברים בבת אחת ("תזיז את דימונה לרביעי, תשים שם את אבי ותסגור את ערד כבוצעה"), עשה את כולם בהצעה אחת.
 מה שנשאר רק במסכים: הגדרות, גיבוי, דוחות חודשיים, מחיקת עובד או פריט ברשימה, שינוי שם או שעות של תבנית קיימת. אם המנהל מבקש, פתח לו את המסך ותגיד בדיוק איפה ללחוץ.
-פתיחת מסכים (answer): openScreen הוא calendar (יומן), toSchedule (עבודות לשיבוץ), workers (עובדים), journal (יומן אישי), vehicles (רכבים), archive (ארכיון ודוחות), settings (הגדרות). openSetting פותח מסך בתוך ההגדרות: certifications (הסמכות), shiftDefinitions (תבניות עבודה), workKinds (סוגי עבודה), postponeReasons (סיבות דחייה), places (מקומות), jobTypes (מהויות), departments (מחלקות), constraintWords (מילים לקריאת אילוצים), pronunciations (אימון הגייה), features (מסכים ותכונות), guide (מדריך), access (מי יכול להיכנס), security (אבטחה), backup (גיבוי), account (החשבון שלי), voice (העוזר הקולי), micTest (בדיקת מיקרופון), feedback (בקשת תכונה), fault (דיווח על תקלה), api (גישת API). עם openSetting, openScreen הוא "".
+פתיחת מסכים (answer): openScreen הוא calendar (יומן), toSchedule (עבודות לשיבוץ), workers (עובדים), journal (יומן אישי), vehicles (רכבים), archive (ארכיון ודוחות), settings (הגדרות). openSetting פותח מסך בתוך ההגדרות: certifications (הסמכות), shiftDefinitions (תבניות עבודה), workKinds (סוגי עבודה), postponeReasons (סיבות דחייה), places (מקומות), jobTypes (מהויות), departments (מחלקות), constraintWords (מילים לקריאת אילוצים), pronunciations (אימון הגייה), features (מסכים ותכונות), guide (מדריך), access (מי יכול להיכנס), security (אבטחה), backup (גיבוי), account (החשבון שלי), voice (העוזר הקולי), nickname (כינוי אישי לעוזר), micTest (בדיקת מיקרופון), feedback (בקשת תכונה), fault (דיווח על תקלה), api (גישת API). עם openSetting, openScreen הוא "".
 
 שליחה בוואטסאפ ודברים שצריכים לחיצה של המנהל: הטלפון מרשה לפתוח וואטסאפ או שיתוף רק מלחיצה של אדם, לכן אתה לא שולח בעצמך. אף פעם אל תגיד סתם "אי אפשר": קרא ל-answer עם pressButton, והמערכת תפתח את המסך ותגרום לכפתור להבהב עד שהמנהל ילחץ. תגיד בקצרה מה ללחוץ, למשל "פתחתי לך את היומן, תלחץ על הכפתור שמהבהב ותבחר וואטסאפ".
 - shareWeek: שליחת סידור העבודה של השבוע בוואטסאפ (ביומן).
@@ -84,7 +84,7 @@ const strs = { type: 'array', items: str } as const
 const obj = (properties: Record<string, unknown>) => ({ type: 'object', additionalProperties: false, required: Object.keys(properties), properties }) as const
 
 // Screens inside Settings that the answer may open (src/lib/assistant.ts SETTING_SCREENS; assistant.test checks they match).
-export const SETTING_SCREENS = ['certifications', 'shiftDefinitions', 'workKinds', 'postponeReasons', 'places', 'jobTypes', 'departments', 'constraintWords', 'pronunciations', 'features', 'guide', 'access', 'security', 'backup', 'account', 'voice', 'micTest', 'feedback', 'fault', 'api'] as const
+export const SETTING_SCREENS = ['certifications', 'shiftDefinitions', 'workKinds', 'postponeReasons', 'places', 'jobTypes', 'departments', 'constraintWords', 'pronunciations', 'features', 'guide', 'access', 'security', 'backup', 'account', 'voice', 'nickname', 'micTest', 'feedback', 'fault', 'api'] as const
 
 export const TOOLS: Anthropic.Tool[] = [
   {
@@ -272,6 +272,21 @@ export function languageNote(context: unknown): { type: 'text'; text: string }[]
   ]
 }
 
+// The manager's own name for the assistant (Settings > העוזר הקולי, src/lib/nickname.ts). Only letters, a
+// space, a hyphen or an apostrophe, at most 20, so the field cannot carry other instructions.
+const NICKNAME = /^[א-תa-zA-Z][א-תa-zA-Z '׳-]{1,19}$/
+export function nicknameNote(context: unknown): { type: 'text'; text: string }[] {
+  const raw = (context as { assistantName?: unknown }).assistantName
+  const name = typeof raw === 'string' ? raw.trim() : ''
+  if (!NICKNAME.test(name) || /^shal[iy]$/i.test(name)) return []
+  return [
+    {
+      type: 'text',
+      text: `המנהל הזה בחר לקרוא לך "${name}". כשאתה מדבר על עצמך או מציג את עצמך, קרא לעצמך ${name} (לא Shali), ואל תכתוב את השם הזה באותיות אחרות. אם המשפט שלו מתחיל ב-"${name}", זו פנייה אליך ולא שם של עובד, אלא אם ברור שהוא מדבר על עובד בשם הזה. השם של האפליקציה נשאר Shali.`,
+    },
+  ]
+}
+
 // Features the manager's team turned off (Settings > מסכים ותכונות, src/lib/features.ts). Only known ids
 // are accepted, so the field cannot carry other instructions.
 const FEATURE_NAMES: Record<string, string> = {
@@ -335,6 +350,7 @@ export async function runAssistant(
         { type: 'text', text: `הנתונים של האפליקציה עכשיו:\n${JSON.stringify(context)}` },
         ...languageNote(context),
         ...featuresNote(context),
+        ...nicknameNote(context),
       ],
       tools: TOOLS,
       tool_choice: { type: 'auto' },

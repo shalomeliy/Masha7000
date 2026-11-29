@@ -182,6 +182,15 @@ export interface Vehicle {
 // "דני לא נוסע לאילת"). Sent with every turn; the model itself does not learn or change.
 // A word the phone's voice says wrong, and how to write it so it comes out right (Settings, "הגייה").
 // `say` may be in English letters: on some phones only that works ("טפסן" -> "Tapsan").
+/** A manager's own name for the voice assistant (src/lib/nickname.ts); one per manager email. */
+export interface AssistantNickname {
+  id: string
+  email: string
+  name: string // as shown ("משה")
+  say: string // as written for the voice; the name itself when it sounds right
+  heard: string[] // how speech recognition wrote it when he said it, so a request that starts with it is recognized
+}
+
 export interface Pronunciation {
   id: string
   word: string

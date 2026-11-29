@@ -24,7 +24,8 @@ export const HOLD_MS = 1000
 
 // `onHold`: the Shali button was held HOLD_MS; `onHoldEnd`: it was let go after that (a tap the phone
 // counts, so the sound of the answer may start from it). A short tap still opens the Shali screen.
-export function BottomNav({ active, onChange, voice, journal = true, onHold, onHoldEnd }: { active: Tab; onChange: (tab: Tab) => void; voice: boolean; journal?: boolean; onHold?: () => void; onHoldEnd?: () => void }) {
+// `voiceLabel`: the manager's own name for the assistant, or Shali (src/lib/nickname.ts).
+export function BottomNav({ active, onChange, voice, voiceLabel = 'Shali', journal = true, onHold, onHoldEnd }: { active: Tab; onChange: (tab: Tab) => void; voice: boolean; voiceLabel?: string; journal?: boolean; onHold?: () => void; onHoldEnd?: () => void }) {
   const hold = useRef<{ timer?: ReturnType<typeof setTimeout>; fired: boolean; ended?: boolean }>({ fired: false })
   const holdStart = () => {
     clearTimeout(hold.current.timer)
@@ -68,7 +69,7 @@ export function BottomNav({ active, onChange, voice, journal = true, onHold, onH
                   onChange(id)
                 }}
                 aria-current={active === id ? 'page' : undefined}
-                aria-description={onHold ? tx('לחיצה ארוכה: Shali מקשיב בלי לעזוב את המסך') : undefined}
+                aria-description={onHold ? tx('לחיצה ארוכה: {name} מקשיב בלי לעזוב את המסך', { name: voiceLabel }) : undefined}
                 className="flex w-full touch-none select-none flex-col items-center gap-0.5 pb-2 text-xs font-semibold text-amber-300 [-webkit-touch-callout:none]"
               >
                 <span
@@ -78,7 +79,7 @@ export function BottomNav({ active, onChange, voice, journal = true, onHold, onH
                 >
                   <Icon size={26} aria-hidden />
                 </span>
-                {label}
+                <span className="max-w-full truncate">{voiceLabel}</span>
               </button>
             ) : (
             <button

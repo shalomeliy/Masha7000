@@ -1,3 +1,4 @@
+import { asksName, assistantName, PRODUCT_NAME, stripCall } from '../lib/nickname'
 import { language, tx } from '../i18n'
 import { useFeatures } from '../lib/data/useFeatures'
 import { FEATURE_IDS } from '../lib/features'
@@ -417,9 +418,23 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   }
 
   const handleSaid = (said: string) => {
-    const text = said.trim()
-    if (!text) return
-    setLines((l) => [...l, { who: 'me', text }])
+    const heardText = said.trim()
+    if (!heardText) return
+    setLines((l) => [...l, { who: 'me', text: heardText }])
+    // Called by name at the start ("משה, מי פנוי מחר", src/lib/nickname.ts): the request is what comes after.
+    // The name alone is never acted on: Shali only answers that it is listening.
+    const call = stripCall(heardText, data.workers.map((w) => w.firstName))
+    const text = call.rest
+    if (call.onlyName) {
+      setError(null)
+      say(tx('כן, אני כאן. מה צריך?'))
+      return
+    }
+    if (!proposal && !advice && asksName(text)) {
+      setError(null)
+      say(assistantName() === PRODUCT_NAME ? tx('קוראים לי Shali.') : tx('קוראים לי {name}. השם של האפליקציה הוא Shali.', { name: assistantName() }))
+      return
+    }
     if (proposal && asksReturn) {
       const choice = returnChoice(text)
       if (choice) {
@@ -719,7 +734,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
 
   const busy = phase === 'thinking' || phase === 'saving' || loading
   const status =
-    phase === 'listening' ? tx('מקשיב... אפשר לדבר') : phase === 'thinking' ? tx('חושב...') : phase === 'saving' ? tx('שומר...') : loading ? tx('טוען נתונים...') : speaking ? tx('Shali מדבר...') : proposal ? tx('לאשר, או לתקן?') : advice ? tx('איזה פתרון לעשות?') : talking ? tx('לחץ וענה') : tx('לחץ ודבר')
+    phase === 'listening' ? tx('מקשיב... אפשר לדבר') : phase === 'thinking' ? tx('חושב...') : phase === 'saving' ? tx('שומר...') : loading ? tx('טוען נתונים...') : speaking ? tx('{name} מדבר...', { name: assistantName() }) : proposal ? tx('לאשר, או לתקן?') : advice ? tx('איזה פתרון לעשות?') : talking ? tx('לחץ וענה') : tx('לחץ ודבר')
 
   return (
     <section className="flex min-h-[calc(100dvh-6rem)] flex-col items-center px-4 pt-10">
@@ -729,7 +744,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
           onClick={toggleMic}
           disabled={busy}
           aria-pressed={phase === 'listening'}
-          aria-label={phase === 'listening' ? tx('עצירת ההקשבה') : tx('דבר עם Shali')}
+          aria-label={phase === 'listening' ? tx('עצירת ההקשבה') : tx('דבר עם {name}', { name: assistantName() })}
           className={`flex size-44 items-center justify-center rounded-full border-4 shadow-xl transition active:scale-95 disabled:opacity-50 ${
             phase === 'listening'
               ? 'animate-pulse border-red-400 bg-red-500/20 text-red-100'
@@ -996,14 +1011,14 @@ function QuickCard(p: {
   onClose: () => void
 }) {
   return (
-    <div role="dialog" aria-label="Shali" className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-amber-400/70 bg-slate-900/95 p-3 text-slate-100 shadow-xl shadow-black/40 backdrop-blur">
+    <div role="dialog" aria-label={assistantName()} className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-amber-400/70 bg-slate-900/95 p-3 text-slate-100 shadow-xl shadow-black/40 backdrop-blur">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={p.onMic}
           disabled={p.busy}
           aria-pressed={p.listeningNow}
-          aria-label={p.listeningNow ? tx('עצירת ההקשבה') : tx('דבר עם Shali')}
+          aria-label={p.listeningNow ? tx('עצירת ההקשבה') : tx('דבר עם {name}', { name: assistantName() })}
           className={`flex size-12 shrink-0 items-center justify-center rounded-full border-2 disabled:opacity-60 ${
             p.listeningNow ? 'animate-pulse border-red-400 bg-red-500/20 text-red-100' : p.speaking ? 'animate-pulse border-emerald-400 bg-emerald-500/15 text-emerald-100' : 'border-amber-400 text-amber-300'
           }`}
@@ -1013,7 +1028,7 @@ function QuickCard(p: {
         <p className="min-w-0 flex-1 text-sm font-semibold text-amber-200" role="status">
           {p.status}
         </p>
-        <button type="button" onClick={p.onOpen} aria-label={tx('פתח את Shali')} className="flex size-11 items-center justify-center rounded-xl text-slate-300">
+        <button type="button" onClick={p.onOpen} aria-label={tx('פתח את {name}', { name: assistantName() })} className="flex size-11 items-center justify-center rounded-xl text-slate-300">
           <Maximize2 size={18} aria-hidden />
         </button>
         <button type="button" onClick={p.onClose} aria-label={tx('סגירה')} className="flex size-11 items-center justify-center rounded-xl text-slate-300">

@@ -6,6 +6,8 @@ import { BottomNav } from './components/BottomNav'
 import type { Tab } from './components/BottomNav'
 import { ensureDailyCopy } from './lib/backup'
 import { applyWordSettings } from './lib/constraintWords'
+import { assistantName } from './lib/nickname'
+import { useNickname } from './lib/data/useNickname'
 import { applyPronunciations, BUILT_IN, unknownWords } from './lib/pronounce'
 import { onSpoken, unlockSpeech } from './lib/speech'
 import { language } from './i18n'
@@ -74,6 +76,8 @@ function SignedIn() {
   const who = useAuth((s) => s.who)
   const { isOn, settings, loaded, flags } = useFeatures()
   const workers = useDriveList('workers')
+  // The manager's own name for the assistant, on the yellow button (Settings > העוזר הקולי).
+  const nick = useNickname().mine
   const forced = useOnboarding((s) => s.forced)
   // The wizard: a new team (no onboarding record and no workers ever saved), or asked for again from Settings.
   // Teams from before the wizard (the owner's) never see it on their own: no onboarding record = everything on.
@@ -156,7 +160,7 @@ function SignedIn() {
           {(shown === 'settings' || shown === 'archive') && <Settings key={`${shown}-${settingsRound}`} openArchive={shown === 'archive'} openItem={shown === 'settings' ? settingsItem : undefined} />}
         </Suspense>
       </CrashGuard>
-      <BottomNav active={shown} onChange={go} voice={voice} journal={isOn('journal')} onHold={holdShali} onHoldEnd={unlockSpeech} />
+      <BottomNav active={shown} onChange={go} voice={voice} voiceLabel={assistantName(nick ?? null)} journal={isOn('journal')} onHold={holdShali} onHoldEnd={unlockSpeech} />
     </div>
   )
 }

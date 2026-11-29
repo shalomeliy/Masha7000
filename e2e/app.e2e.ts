@@ -241,3 +241,21 @@ test('the daily report opens from the calendar and opens a worker from a line', 
   await expect(page.getByText('משהו השתבש במסך הזה')).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+// A manager's own name for the assistant (Settings > העוזר הקולי, owner 2026-11-29): saved, it is the
+// yellow button's label; "חזרה ל-Shali" brings the product name back.
+test('a nickname for the assistant shows on the yellow button', async ({ page }) => {
+  await openWithFakeDrive(page)
+  await tab(page, 'הגדרות').click()
+  await page.getByRole('button', { name: /^העוזר הקולי/ }).click()
+  await page.getByRole('button', { name: /^כינוי אישי לעוזר/ }).click()
+  await page.getByLabel('הכינוי').fill('משה')
+  await page.getByLabel('איך העוזר אומר אותו').fill('Moshe')
+  await page.getByRole('button', { name: 'שמור כינוי' }).click()
+  await expect(page.getByText('נשמר.')).toBeVisible()
+  await expect(tab(page, 'משה')).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({ path: 'test-results/nickname-settings.png' })
+  await page.getByRole('button', { name: 'חזרה ל-Shali' }).click()
+  await expect(tab(page, 'Shali')).toBeVisible()
+})
