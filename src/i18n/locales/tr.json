@@ -1601,5 +1601,7 @@
  "שומעים, ואם זה לא נשמע נכון כותבים אחרת ושומעים שוב. אותיות באנגלית עובדות לרוב טוב יותר מניקוד (למשל Moshe).": "Dinle, doğru gelmezse farklı yaz ve tekrar dinle. İngilizce harfler genelde ünlü işaretlerinden daha iyi çalışır (örneğin Moshe).",
  "שמור כינוי": "Takma adı kaydet",
  "כינוי אישי: בהגדרות > העוזר הקולי > כינוי אישי לעוזר נותנים לעוזר שם משלך, מקליטים אותו בקול ובוחרים איך הוא נאמר. השם מופיע על הכפתור הצהוב ואפשר לפתוח בו בקשה. אצל שאר המנהלים הוא נשאר Shali.": "Kişisel takma ad: Ayarlar > Sesli asistan > Asistan için kişisel takma ad bölümünde asistana kendi adını ver, sesinle kaydet ve nasıl söyleneceğini seç. Ad sarı düğmede görünür ve bir isteğe bu adla başlayabilirsin. Diğer yöneticilerde Shali olarak kalır.",
- "שם משלך לעוזר, רק אצלך": "Asistan için kendi adın, sadece senin için"
+ "שם משלך לעוזר, רק אצלך": "Asistan için kendi adın, sadece senin için",
+ "{n} מתוך {max} אותיות": "{n} / {max} harf",
+ "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Kayıtlı takma ad {max} harften uzun ve düğmeye sığmıyor, bu yüzden şimdilik Shali görünüyor. Daha kısa bir takma ad seç."
 }

@@ -65,7 +65,7 @@ export function NicknameSection() {
           if (!err) setMicError(tx('לא נשמע דיבור. נסה שוב.'))
           return
         }
-        if (!name.trim()) setName(got.slice(0, NICKNAME_MAX))
+        if (!name.trim()) setName(got.split(/\s+/)[0].slice(0, NICKNAME_MAX))
         setHeard((h) => (h.includes(got) ? h : [...h, got].slice(-MAX_HEARD)))
       },
     )
@@ -98,11 +98,14 @@ export function NicknameSection() {
       </p>
       {saveError != null && <DriveError error={saveError} action="save" />}
       <label className="block space-y-1">
-        <span className="text-sm text-slate-300">{tx('הכינוי')}</span>
+        <span className="flex justify-between text-sm text-slate-300">
+          <span>{tx('הכינוי')}</span>
+          <span className={name.trim().length > NICKNAME_MAX ? 'text-red-300' : 'text-slate-500'}>{tx('{n} מתוך {max} אותיות', { n: name.trim().length, max: NICKNAME_MAX })}</span>
+        </span>
         <input
           className={inputClass}
           value={name}
-          maxLength={NICKNAME_MAX + 5}
+          maxLength={Math.max(NICKNAME_MAX, mine?.name.length ?? 0)}
           onChange={(e) => {
             setName(e.target.value)
             setSaved(false)
@@ -111,6 +114,7 @@ export function NicknameSection() {
           dir="auto"
         />
       </label>
+      {mine && nicknameError(mine.name) === 'long' && <p className="text-sm text-amber-300">{tx('הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.', { max: NICKNAME_MAX })}</p>}
       {name.trim() && error && <p className="text-sm text-red-300">{ERRORS[error]}</p>}
       {canListen && (
         <div className="space-y-1">

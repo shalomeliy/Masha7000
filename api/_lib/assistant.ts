@@ -273,8 +273,8 @@ export function languageNote(context: unknown): { type: 'text'; text: string }[]
 }
 
 // The manager's own name for the assistant (Settings > העוזר הקולי, src/lib/nickname.ts). Only letters, a
-// space, a hyphen or an apostrophe, at most 20, so the field cannot carry other instructions.
-const NICKNAME = /^[א-תa-zA-Z][א-תa-zA-Z '׳-]{1,19}$/
+// space, a hyphen or an apostrophe, at most 5 (to fit the button), so the field cannot carry other instructions.
+const NICKNAME = /^[א-תa-zA-Z][א-תa-zA-Z '׳-]{1,4}$/
 export function nicknameNote(context: unknown): { type: 'text'; text: string }[] {
   const raw = (context as { assistantName?: unknown }).assistantName
   const name = typeof raw === 'string' ? raw.trim() : ''

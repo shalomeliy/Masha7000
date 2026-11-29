@@ -1601,5 +1601,7 @@
  "שומעים, ואם זה לא נשמע נכון כותבים אחרת ושומעים שוב. אותיות באנגלית עובדות לרוב טוב יותר מניקוד (למשל Moshe).": "Anhören, und wenn es nicht richtig klingt, anders schreiben und nochmal anhören. Englische Buchstaben funktionieren meist besser als Vokalzeichen (zum Beispiel Moshe).",
  "שמור כינוי": "Spitznamen speichern",
  "כינוי אישי: בהגדרות > העוזר הקולי > כינוי אישי לעוזר נותנים לעוזר שם משלך, מקליטים אותו בקול ובוחרים איך הוא נאמר. השם מופיע על הכפתור הצהוב ואפשר לפתוח בו בקשה. אצל שאר המנהלים הוא נשאר Shali.": "Persönlicher Spitzname: Unter Einstellungen > Sprachassistent > Persönlicher Spitzname für den Assistenten gibst du dem Assistenten einen eigenen Namen, nimmst ihn mit deiner Stimme auf und wählst die Aussprache. Der Name steht auf dem gelben Knopf, und du kannst eine Anfrage damit beginnen. Bei den anderen Managern bleibt er Shali.",
- "שם משלך לעוזר, רק אצלך": "Ein eigener Name für den Assistenten, nur bei dir"
+ "שם משלך לעוזר, רק אצלך": "Ein eigener Name für den Assistenten, nur bei dir",
+ "{n} מתוך {max} אותיות": "{n} von {max} Buchstaben",
+ "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Der gespeicherte Spitzname hat mehr als {max} Buchstaben und passt nicht auf den Knopf, daher steht vorerst Shali da. Wähle einen kürzeren Spitznamen."
 }

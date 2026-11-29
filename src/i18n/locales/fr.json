@@ -1601,5 +1601,7 @@
  "שומעים, ואם זה לא נשמע נכון כותבים אחרת ושומעים שוב. אותיות באנגלית עובדות לרוב טוב יותר מניקוד (למשל Moshe).": "Écoutez, et si ça ne sonne pas juste, écrivez-le autrement et réécoutez. Les lettres anglaises marchent souvent mieux que les voyelles hébraïques (par exemple Moshe).",
  "שמור כינוי": "Enregistrer le surnom",
  "כינוי אישי: בהגדרות > העוזר הקולי > כינוי אישי לעוזר נותנים לעוזר שם משלך, מקליטים אותו בקול ובוחרים איך הוא נאמר. השם מופיע על הכפתור הצהוב ואפשר לפתוח בו בקשה. אצל שאר המנהלים הוא נשאר Shali.": "Surnom personnel : dans Paramètres > Assistant vocal > Surnom personnel de l'assistant, donnez à l'assistant votre propre nom, enregistrez-le avec votre voix et choisissez sa prononciation. Le nom s'affiche sur le bouton jaune et vous pouvez commencer une demande par lui. Pour les autres responsables, il reste Shali.",
- "שם משלך לעוזר, רק אצלך": "Un nom à vous pour l'assistant, seulement pour vous"
+ "שם משלך לעוזר, רק אצלך": "Un nom à vous pour l'assistant, seulement pour vous",
+ "{n} מתוך {max} אותיות": "{n} sur {max} lettres",
+ "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Le surnom enregistré dépasse {max} lettres et ne tient pas sur le bouton, donc Shali s'affiche pour l'instant. Choisissez un surnom plus court."
 }

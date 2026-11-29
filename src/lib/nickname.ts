@@ -7,9 +7,11 @@ import type { AssistantNickname } from '../types/models'
 // it follows him to every phone. Empty = Shali, as before.
 
 export const PRODUCT_NAME = 'Shali'
-export const NICKNAME_MAX = 20
+// Up to 5 letters, so it fits on the yellow button (owner, 2026-11-29). A longer one saved before is not
+// used (Shali instead) until he picks a shorter one.
+export const NICKNAME_MAX = 5
 // Letters (Hebrew or English), a space, a hyphen or an apostrophe ("ג'ו"). Nothing else, so the name
-// sent to the server (api/_lib/assistant.ts nicknameNote, which checks the same) cannot carry instructions.
+// sent to the server (api/_lib/assistant.ts nicknameNote, which checks the same, up to 5) cannot carry instructions.
 const NICK_RE = /^[א-תa-zA-Z][א-תa-zA-Z '׳-]*$/
 
 /** Why this nickname cannot be saved, or null. An empty one is fine: it means Shali. */

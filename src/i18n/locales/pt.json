@@ -1601,5 +1601,7 @@
  "שומעים, ואם זה לא נשמע נכון כותבים אחרת ושומעים שוב. אותיות באנגלית עובדות לרוב טוב יותר מניקוד (למשל Moshe).": "Ouça, e se não soar certo, escreva de outro jeito e ouça de novo. Letras em inglês costumam funcionar melhor que sinais vocálicos (por exemplo Moshe).",
  "שמור כינוי": "Salvar apelido",
  "כינוי אישי: בהגדרות > העוזר הקולי > כינוי אישי לעוזר נותנים לעוזר שם משלך, מקליטים אותו בקול ובוחרים איך הוא נאמר. השם מופיע על הכפתור הצהוב ואפשר לפתוח בו בקשה. אצל שאר המנהלים הוא נשאר Shali.": "Apelido pessoal: em Configurações > Assistente de voz > Apelido pessoal para o assistente você dá ao assistente um nome seu, grava com sua voz e escolhe como é pronunciado. O nome aparece no botão amarelo e você pode começar um pedido com ele. Para os outros gerentes continua Shali.",
- "שם משלך לעוזר, רק אצלך": "Um nome seu para o assistente, só para você"
+ "שם משלך לעוזר, רק אצלך": "Um nome seu para o assistente, só para você",
+ "{n} מתוך {max} אותיות": "{n} de {max} letras",
+ "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "O apelido salvo tem mais de {max} letras e não cabe no botão, então por enquanto aparece Shali. Escolha um apelido mais curto."
 }
