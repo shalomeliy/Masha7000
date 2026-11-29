@@ -669,8 +669,6 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
       setPhase('idle')
       // Stopped by leaving the screen: half a sentence is not acted on (unless it was said from another screen).
       if (!shownNow.current && !quickRef.current) return
-      // Cut off by turning the microphone off: what it heard (maybe the people around) is not acted on.
-      if (micOffRef.current) return
       if (err) setError(err)
       handleSaid(text)
     })
@@ -718,6 +716,8 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     const off = !micOff
     vlog(`tap: mic ${off ? 'off' : 'on'}`)
     micOffRef.current = off
+    // Muting the manager's own microphone while he talks ends his turn: what he said goes to Shali,
+    // who answers aloud (owner, 2026-11-29: the button is HIS microphone, not Shali's).
     if (off) listening.current?.stop()
     setMicOff(off)
     setMicOffState(off)
@@ -759,7 +759,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
 
   const busy = phase === 'thinking' || phase === 'saving' || loading
   const status =
-    phase === 'listening' ? tx('מקשיב... אפשר לדבר') : phase === 'thinking' ? tx('חושב...') : phase === 'saving' ? tx('שומר...') : loading ? tx('טוען נתונים...') : speaking ? tx('{name} מדבר...', { name: assistantName() }) : proposal ? tx('לאשר, או לתקן?') : advice ? tx('איזה פתרון לעשות?') : micOff ? tx('המיקרופון כבוי. מקלידים למטה, או לוחצים על העיגול כדי לדבר') : talking ? tx('לחץ וענה') : tx('לחץ ודבר')
+    phase === 'listening' ? tx('מקשיב... אפשר לדבר') : phase === 'thinking' ? tx('חושב...') : phase === 'saving' ? tx('שומר...') : loading ? tx('טוען נתונים...') : speaking ? tx('{name} מדבר...', { name: assistantName() }) : proposal ? tx('לאשר, או לתקן?') : advice ? tx('איזה פתרון לעשות?') : micOff ? tx('המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר') : talking ? tx('לחץ וענה') : tx('לחץ ודבר')
 
   return (
     <section className="flex min-h-[calc(100dvh-6rem)] flex-col items-center px-4 pt-10">
@@ -942,7 +942,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
               className={`flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm ${micOff ? 'border-red-400 text-red-200' : 'border-slate-700 text-slate-200'}`}
             >
               {micOff ? <MicOff size={18} aria-hidden /> : <Mic size={18} aria-hidden />}
-              {micOff ? tx('המיקרופון כבוי') : tx('השתקת מיקרופון')}
+              {micOff ? tx('המיקרופון שלי מושתק') : tx('השתקת המיקרופון שלי')}
             </button>
           )}
           {canListen && !micOff && (

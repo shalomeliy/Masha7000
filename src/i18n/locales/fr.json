@@ -1604,9 +1604,9 @@
  "שם משלך לעוזר, רק אצלך": "Un nom à vous pour l'assistant, seulement pour vous",
  "{n} מתוך {max} אותיות": "{n} sur {max} lettres",
  "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Le surnom enregistré dépasse {max} lettres et ne tient pas sur le bouton, donc Shali s'affiche pour l'instant. Choisissez un surnom plus court.",
- "השתקת מיקרופון": "Couper le micro",
- "המיקרופון כבוי": "Micro coupé",
- "המיקרופון כבוי. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Micro coupé. Tapez en bas, ou touchez le cercle pour parler",
+ "השתקת המיקרופון שלי": "Couper mon micro",
+ "המיקרופון שלי מושתק": "Mon micro est coupé",
+ "המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Votre micro est coupé. Tapez en bas, ou touchez le cercle pour parler",
  "הדלקת המיקרופון ודיבור עם {name}": "Activer le micro et parler à {name}",
- "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. לחיצה על העיגול הגדול מדליקה אותו שוב.": "Entouré de monde : \"Couper le micro\" sur l'écran de Shali coupe le micro. Vous tapez, et Shali répond à voix haute sans entendre les gens autour de vous. Toucher le grand cercle le réactive."
+ "ליד אנשים: \"השתקת המיקרופון שלי\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Entouré de monde : \"Couper mon micro\" sur l'écran de Shali coupe votre micro. Ce que vous avez déjà dit est envoyé, et Shali répond à voix haute sans entendre les gens autour de vous. Vous pouvez continuer à taper, et toucher le grand cercle réactive le micro."
 }

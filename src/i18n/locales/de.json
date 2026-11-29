@@ -1604,9 +1604,9 @@
  "שם משלך לעוזר, רק אצלך": "Ein eigener Name für den Assistenten, nur bei dir",
  "{n} מתוך {max} אותיות": "{n} von {max} Buchstaben",
  "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Der gespeicherte Spitzname hat mehr als {max} Buchstaben und passt nicht auf den Knopf, daher steht vorerst Shali da. Wähle einen kürzeren Spitznamen.",
- "השתקת מיקרופון": "Mikrofon stummschalten",
- "המיקרופון כבוי": "Mikrofon aus",
- "המיקרופון כבוי. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Mikrofon aus. Unten tippen oder auf den Kreis tippen, um zu sprechen",
+ "השתקת המיקרופון שלי": "Mein Mikrofon stummschalten",
+ "המיקרופון שלי מושתק": "Mein Mikrofon ist stumm",
+ "המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Dein Mikrofon ist stumm. Unten tippen oder auf den Kreis tippen, um zu sprechen",
  "הדלקת המיקרופון ודיבור עם {name}": "Mikrofon einschalten und mit {name} sprechen",
- "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. לחיצה על העיגול הגדול מדליקה אותו שוב.": "Unter Leuten: \"Mikrofon stummschalten\" im Shali-Bildschirm schaltet das Mikrofon aus. Du tippst, und Shali antwortet laut, ohne die Leute um dich herum zu hören. Ein Tipp auf den großen Kreis schaltet es wieder ein."
+ "ליד אנשים: \"השתקת המיקרופון שלי\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Unter Leuten: \"Mein Mikrofon stummschalten\" im Shali-Bildschirm schaltet dein Mikrofon stumm. Was du schon gesagt hast, wird gesendet, und Shali antwortet laut, ohne die Leute um dich herum zu hören. Du kannst weiter tippen, und ein Tipp auf den großen Kreis schaltet das Mikrofon wieder ein."
 }
