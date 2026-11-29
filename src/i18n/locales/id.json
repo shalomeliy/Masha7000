@@ -1606,7 +1606,7 @@
  "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Nama panggilan yang tersimpan lebih dari {max} huruf dan tidak muat di tombol, jadi untuk sementara tampil Shali. Pilih nama yang lebih pendek.",
  "השתקת מיקרופון": "Bisukan mikrofon",
  "המיקרופון כבוי": "Mikrofon mati",
- "המיקרופון כבוי. מקלידים, ו-{name} עונה בקול": "Mikrofon mati. Ketik, dan {name} menjawab dengan suara keras",
- "הקלדה ל-{name}": "Ketik ke {name}",
- "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב.": "Di dekat orang lain: \"Bisukan mikrofon\" di layar Shali mematikan mikrofon. Anda mengetik, dan Shali menjawab dengan suara keras tanpa mendengar orang di sekitar Anda."
+ "המיקרופון כבוי. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Mikrofon mati. Ketik di bawah, atau ketuk lingkaran untuk bicara",
+ "הדלקת המיקרופון ודיבור עם {name}": "Nyalakan mikrofon dan bicara dengan {name}",
+ "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. לחיצה על העיגול הגדול מדליקה אותו שוב.": "Di dekat orang lain: \"Bisukan mikrofon\" di layar Shali mematikan mikrofon. Anda mengetik, dan Shali menjawab dengan suara keras tanpa mendengar orang di sekitar Anda. Mengetuk lingkaran besar menyalakannya kembali."
 }

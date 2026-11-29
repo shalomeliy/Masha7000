@@ -1606,7 +1606,7 @@
  "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "The saved nickname is longer than {max} letters and doesn't fit on the button, so Shali shows for now. Pick a shorter nickname.",
  "השתקת מיקרופון": "Mute microphone",
  "המיקרופון כבוי": "Microphone off",
- "המיקרופון כבוי. מקלידים, ו-{name} עונה בקול": "Microphone off. Type, and {name} answers aloud",
- "הקלדה ל-{name}": "Type to {name}",
- "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב.": "Around people: \"Mute microphone\" on the Shali screen turns the microphone off. You type, and Shali answers out loud without hearing the people around you."
+ "המיקרופון כבוי. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Microphone off. Type below, or tap the circle to talk",
+ "הדלקת המיקרופון ודיבור עם {name}": "Turn the microphone on and talk to {name}",
+ "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. לחיצה על העיגול הגדול מדליקה אותו שוב.": "Around people: \"Mute microphone\" on the Shali screen turns the microphone off. You type, and Shali answers out loud without hearing the people around you. Tapping the big circle turns it back on."
 }
