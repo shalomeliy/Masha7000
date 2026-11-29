@@ -885,8 +885,8 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
           </ol>
         )}
         {talking && phase === 'idle' && (
-          <button type="button" onClick={cancel} className="min-h-11 px-3 text-sm text-slate-400 underline underline-offset-4">
-            {proposal ? tx('ביטול, לסגור בלי לשמור') : tx('לסגור את השיחה')}
+          <button type="button" onClick={cancel} aria-label={proposal ? tx('ביטול, לסגור בלי לשמור') : tx('לסגור את השיחה')} className="min-h-11 px-3 text-sm text-slate-400 underline underline-offset-4">
+            {proposal ? tx('ביטול') : tx('סגירה')}
           </button>
         )}
       </div>
@@ -931,9 +931,9 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
             </p>
           )}
           {lines.length > 0 && (
-            <button type="button" onClick={() => setShowText((s) => !s)} aria-expanded={showText} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 px-4 text-sm text-slate-200">
+            <button type="button" onClick={() => setShowText((s) => !s)} aria-expanded={showText} aria-label={showText ? tx('הסתר טקסט') : tx('הצג טקסט')} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 px-4 text-sm text-slate-200">
               <MessageSquareText size={18} aria-hidden />
-              {showText ? tx('הסתר טקסט') : tx('הצג טקסט')}
+              {tx('טקסט')}
             </button>
           )}
           {canListen && (
@@ -941,10 +941,11 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
               type="button"
               onClick={switchMic}
               aria-pressed={micOff}
+              aria-label={micOff ? tx('המיקרופון שלי מושתק') : tx('השתקת המיקרופון שלי')}
               className={`flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm ${micOff ? 'border-red-400 text-red-200' : 'border-slate-700 text-slate-200'}`}
             >
               {micOff ? <MicOff size={18} aria-hidden /> : <Mic size={18} aria-hidden />}
-              {micOff ? tx('המיקרופון שלי מושתק') : tx('השתקת המיקרופון שלי')}
+              {micOff ? tx('מושתק') : tx('השתק')}
             </button>
           )}
           {canListen && !micOff && (
@@ -953,14 +954,14 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
               {tx('הקלדה')}
             </button>
           )}
-          <button type="button" onClick={sendLog} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 px-4 text-sm text-slate-200">
+          <button type="button" onClick={sendLog} aria-label={logState ?? tx('שליחת יומן תקלות')} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 px-4 text-sm text-slate-200">
             <LifeBuoy size={18} aria-hidden />
-            {logState ?? tx('שליחת יומן תקלות')}
+            {logState ?? tx('תקלות')}
           </button>
           {data.assistantNotes.length > 0 && (
-            <button type="button" onClick={() => setShowNotes((s) => !s)} aria-expanded={showNotes} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 px-4 text-sm text-slate-200">
+            <button type="button" onClick={() => setShowNotes((s) => !s)} aria-expanded={showNotes} aria-label={tx('מה אני זוכר ({length})', { length: data.assistantNotes.length })} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 px-4 text-sm text-slate-200">
               <BookMarked size={18} aria-hidden />
-              {tx('מה אני זוכר ({length})', { length: data.assistantNotes.length })}
+              {tx('זיכרון ({length})', { length: data.assistantNotes.length })}
             </button>
           )}
         </div>

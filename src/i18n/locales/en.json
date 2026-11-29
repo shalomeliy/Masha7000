@@ -1608,5 +1608,10 @@
  "המיקרופון שלי מושתק": "My microphone is muted",
  "המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Your microphone is muted. Type below, or tap the circle to talk",
  "הדלקת המיקרופון ודיבור עם {name}": "Turn the microphone on and talk to {name}",
- "ליד אנשים: \"השתקת המיקרופון שלי\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Around people: \"Mute my microphone\" on the Shali screen mutes your microphone. What you already said is sent, and Shali answers out loud without hearing the people around you. You can go on typing, and tapping the big circle turns the microphone back on."
+ "ליד אנשים: \"השתק\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Around people: \"Mute\" on the Shali screen mutes your microphone. What you already said is sent, and Shali answers out loud without hearing the people around you. You can go on typing, and tapping the big circle turns the microphone back on.",
+ "טקסט": "Text",
+ "השתק": "Mute",
+ "מושתק": "Muted",
+ "תקלות": "Faults",
+ "זיכרון ({length})": "Memory ({length})"
 }

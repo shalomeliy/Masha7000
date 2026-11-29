@@ -1608,5 +1608,10 @@
  "המיקרופון שלי מושתק": "Mikrofonum sessizde",
  "המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Mikrofonunuz sessizde. Aşağıya yazın veya konuşmak için daireye dokunun",
  "הדלקת המיקרופון ודיבור עם {name}": "Mikrofonu aç ve {name} ile konuş",
- "ליד אנשים: \"השתקת המיקרופון שלי\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "İnsanların yanındayken: Shali ekranındaki \"Mikrofonumu sessize al\" mikrofonunuzu sessize alır. Söyledikleriniz gönderilir ve Shali çevrenizdekileri duymadan sesli yanıt verir. Yazmaya devam edebilirsiniz; büyük daireye dokunmak mikrofonu yeniden açar."
+ "ליד אנשים: \"השתק\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "İnsanların yanındayken: Shali ekranındaki \"Sessize al\" mikrofonunuzu sessize alır. Söyledikleriniz gönderilir ve Shali çevrenizdekileri duymadan sesli yanıt verir. Yazmaya devam edebilirsiniz; büyük daireye dokunmak mikrofonu yeniden açar.",
+ "טקסט": "Metin",
+ "השתק": "Sessize al",
+ "מושתק": "Sessizde",
+ "תקלות": "Arızalar",
+ "זיכרון ({length})": "Hafıza ({length})"
 }

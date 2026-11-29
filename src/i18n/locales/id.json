@@ -1608,5 +1608,10 @@
  "המיקרופון שלי מושתק": "Mikrofon saya dibisukan",
  "המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Mikrofon Anda dibisukan. Ketik di bawah, atau ketuk lingkaran untuk bicara",
  "הדלקת המיקרופון ודיבור עם {name}": "Nyalakan mikrofon dan bicara dengan {name}",
- "ליד אנשים: \"השתקת המיקרופון שלי\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Di dekat orang lain: \"Bisukan mikrofon saya\" di layar Shali membisukan mikrofon Anda. Apa yang sudah Anda katakan dikirim, dan Shali menjawab dengan suara keras tanpa mendengar orang di sekitar Anda. Anda bisa lanjut mengetik, dan mengetuk lingkaran besar menyalakan mikrofon lagi."
+ "ליד אנשים: \"השתק\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Di dekat orang lain: \"Bisukan\" di layar Shali membisukan mikrofon Anda. Apa yang sudah Anda katakan dikirim, dan Shali menjawab dengan suara keras tanpa mendengar orang di sekitar Anda. Anda bisa lanjut mengetik, dan mengetuk lingkaran besar menyalakan mikrofon lagi.",
+ "טקסט": "Teks",
+ "השתק": "Bisukan",
+ "מושתק": "Dibisukan",
+ "תקלות": "Gangguan",
+ "זיכרון ({length})": "Memori ({length})"
 }

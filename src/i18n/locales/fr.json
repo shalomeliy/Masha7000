@@ -1608,5 +1608,10 @@
  "המיקרופון שלי מושתק": "Mon micro est coupé",
  "המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Votre micro est coupé. Tapez en bas, ou touchez le cercle pour parler",
  "הדלקת המיקרופון ודיבור עם {name}": "Activer le micro et parler à {name}",
- "ליד אנשים: \"השתקת המיקרופון שלי\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Entouré de monde : \"Couper mon micro\" sur l'écran de Shali coupe votre micro. Ce que vous avez déjà dit est envoyé, et Shali répond à voix haute sans entendre les gens autour de vous. Vous pouvez continuer à taper, et toucher le grand cercle réactive le micro."
+ "ליד אנשים: \"השתק\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Entouré de monde : \"Muet\" sur l'écran de Shali coupe votre micro. Ce que vous avez déjà dit est envoyé, et Shali répond à voix haute sans entendre les gens autour de vous. Vous pouvez continuer à taper, et toucher le grand cercle réactive le micro.",
+ "טקסט": "Texte",
+ "השתק": "Muet",
+ "מושתק": "Coupé",
+ "תקלות": "Pannes",
+ "זיכרון ({length})": "Mémoire ({length})"
 }
