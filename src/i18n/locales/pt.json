@@ -1603,5 +1603,10 @@
  "כינוי אישי: בהגדרות > העוזר הקולי > כינוי אישי לעוזר נותנים לעוזר שם משלך, מקליטים אותו בקול ובוחרים איך הוא נאמר. השם מופיע על הכפתור הצהוב ואפשר לפתוח בו בקשה. אצל שאר המנהלים הוא נשאר Shali.": "Apelido pessoal: em Configurações > Assistente de voz > Apelido pessoal para o assistente você dá ao assistente um nome seu, grava com sua voz e escolhe como é pronunciado. O nome aparece no botão amarelo e você pode começar um pedido com ele. Para os outros gerentes continua Shali.",
  "שם משלך לעוזר, רק אצלך": "Um nome seu para o assistente, só para você",
  "{n} מתוך {max} אותיות": "{n} de {max} letras",
- "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "O apelido salvo tem mais de {max} letras e não cabe no botão, então por enquanto aparece Shali. Escolha um apelido mais curto."
+ "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "O apelido salvo tem mais de {max} letras e não cabe no botão, então por enquanto aparece Shali. Escolha um apelido mais curto.",
+ "השתקת מיקרופון": "Silenciar microfone",
+ "המיקרופון כבוי": "Microfone desligado",
+ "המיקרופון כבוי. מקלידים, ו-{name} עונה בקול": "Microfone desligado. Digite, e {name} responde em voz alta",
+ "הקלדה ל-{name}": "Digitar para {name}",
+ "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב.": "Perto de pessoas: \"Silenciar microfone\" na tela do Shali desliga o microfone. Você digita, e o Shali responde em voz alta sem ouvir as pessoas ao redor."
 }

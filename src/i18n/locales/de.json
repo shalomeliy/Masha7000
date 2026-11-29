@@ -1603,5 +1603,10 @@
  "כינוי אישי: בהגדרות > העוזר הקולי > כינוי אישי לעוזר נותנים לעוזר שם משלך, מקליטים אותו בקול ובוחרים איך הוא נאמר. השם מופיע על הכפתור הצהוב ואפשר לפתוח בו בקשה. אצל שאר המנהלים הוא נשאר Shali.": "Persönlicher Spitzname: Unter Einstellungen > Sprachassistent > Persönlicher Spitzname für den Assistenten gibst du dem Assistenten einen eigenen Namen, nimmst ihn mit deiner Stimme auf und wählst die Aussprache. Der Name steht auf dem gelben Knopf, und du kannst eine Anfrage damit beginnen. Bei den anderen Managern bleibt er Shali.",
  "שם משלך לעוזר, רק אצלך": "Ein eigener Name für den Assistenten, nur bei dir",
  "{n} מתוך {max} אותיות": "{n} von {max} Buchstaben",
- "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Der gespeicherte Spitzname hat mehr als {max} Buchstaben und passt nicht auf den Knopf, daher steht vorerst Shali da. Wähle einen kürzeren Spitznamen."
+ "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Der gespeicherte Spitzname hat mehr als {max} Buchstaben und passt nicht auf den Knopf, daher steht vorerst Shali da. Wähle einen kürzeren Spitznamen.",
+ "השתקת מיקרופון": "Mikrofon stummschalten",
+ "המיקרופון כבוי": "Mikrofon aus",
+ "המיקרופון כבוי. מקלידים, ו-{name} עונה בקול": "Mikrofon aus. Tippen, und {name} antwortet laut",
+ "הקלדה ל-{name}": "An {name} tippen",
+ "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב.": "Unter Leuten: \"Mikrofon stummschalten\" im Shali-Bildschirm schaltet das Mikrofon aus. Du tippst, und Shali antwortet laut, ohne die Leute um dich herum zu hören."
 }

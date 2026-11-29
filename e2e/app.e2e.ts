@@ -222,6 +222,25 @@ test('a conversation with Shali waits while another tab is looked at', async ({ 
   await expect(page.getByRole('button', { name: 'אשר' })).toBeVisible()
 })
 
+// Owner, 2026-11-29: among people the microphone is turned off; Shali is typed to and answers aloud.
+test('with the microphone off, the big button opens typing and the choice stays', async ({ page }) => {
+  await openWithFakeDrive(page)
+  await page.getByRole('button', { name: 'השתקת מיקרופון' }).click()
+  const off = page.getByRole('button', { name: 'המיקרופון כבוי' })
+  await expect(off).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'הקלדה', exact: true })).toBeHidden()
+  await expect(page.getByRole('status').filter({ hasText: 'המיקרופון כבוי' })).toBeVisible()
+  await page.getByRole('button', { name: 'הקלדה ל-Shali' }).click()
+  await page.getByPlaceholder('אפשר גם להקליד').fill('יוסי חולה מחר')
+  await page.getByRole('button', { name: 'שלח' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'לאשר, או לתקן?' })).toBeVisible()
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await expect(page.getByRole('button', { name: 'המיקרופון כבוי' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'המיקרופון כבוי' }).click()
+  await expect(page.getByRole('button', { name: 'השתקת מיקרופון' })).toHaveAttribute('aria-pressed', 'false')
+})
+
 test('the daily report opens from the calendar and opens a worker from a line', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))

@@ -5,7 +5,7 @@ import { FEATURE_IDS } from '../lib/features'
 import { offFeatureAnswer, offFeatureSaid } from '../lib/featureSpeech'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AlertTriangle, AudioLines, BookMarked, Check, Keyboard, LifeBuoy, Loader2, Maximize2, Mic, MessageSquareText, Pencil, Square, Trash2, X } from 'lucide-react'
+import { AlertTriangle, AudioLines, BookMarked, Check, Keyboard, LifeBuoy, Loader2, Maximize2, Mic, MicOff, MessageSquareText, Pencil, Square, Trash2, X } from 'lucide-react'
 import { inputClass } from '../components/Sheet'
 import { applyProposal, isYes, returnAsk, returnChoice, MAX_EXAMPLES, normalizeProposal, proposalConflicts, proposalDangers, proposalErrors, proposalVehicles, snapshot, summaryWith, summaryWithConflicts, type AppData, type Proposal, type Screen, type SettingScreen, SETTING_SCREENS } from '../lib/assistant'
 import { newId } from '../lib/catalog'
@@ -23,6 +23,7 @@ import { cloudOff } from '../lib/cloudVoice'
 import { hasAiConsent, setAiConsent } from '../lib/aiConsent'
 import { AiConsentCard } from '../components/AiConsentCard'
 import { bargeInOn, canBargeIn, watchBargeIn } from '../lib/bargeIn'
+import { micOffOn, micTap, setMicOff } from '../lib/micOff'
 import { warmServer } from '../lib/serverListen'
 import { canListen, currentVoice, iosHomeApp, isIOS, listen, viaServer, unlockSpeech, onSpeaking, onVoicesChanged, prepare, speak, speakAtOnce, stopSpeaking, voiceName, type Listening } from '../lib/speech'
 
@@ -85,7 +86,10 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   const [lines, setLines] = useState<Line[]>([])
   const [showText, setShowText] = useState(false)
   const [showNotes, setShowNotes] = useState(false)
-  const [typing, setTyping] = useState(!canListen)
+  // The manager's microphone off (src/lib/micOff.ts): Shali is typed to and answers aloud.
+  const [micOff, setMicOffState] = useState(micOffOn)
+  const micOffRef = useRef(micOff)
+  const [typing, setTyping] = useState(!canListen || micOffOn())
   const [typed, setTyped] = useState('')
   // A turn for Claude held back until the manager agrees to send to an outside AI (src/lib/aiConsent.ts).
   // What waits for the consent: a turn for Claude, or (iPhone home-screen app) the listening itself.
@@ -648,23 +652,25 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     }
     setError(null)
     setHeard('')
-    if (viaServer && !hasAiConsent()) {
+    if (micTap(micOff, canListen) === 'listen' && viaServer && !hasAiConsent()) {
       setConsentFor({ mic: true })
       return
     }
-    const l = listen(setHeard, (text, err) => {
+    const l = micTap(micOff, canListen) === 'type' ? null : listen(setHeard, (text, err) => {
       listening.current = null
       setHeard('')
       setPhase('idle')
       // Stopped by leaving the screen: half a sentence is not acted on (unless it was said from another screen).
       if (!shownNow.current && !quickRef.current) return
+      // Cut off by turning the microphone off: what it heard (maybe the people around) is not acted on.
+      if (micOffRef.current) return
       if (err) setError(err)
       handleSaid(text)
     })
     if (!l) {
       // From another screen: the Shali screen, with its typing line.
       if (quickRef.current && !shownNow.current) onOpen?.()
-      // No listening here (iPhone home-screen app): the typing line, so the keyboard's mic can be used.
+      // Microphone off, or no listening here (iPhone home-screen app): the typing line.
       setTyping(true)
       typedRef.current?.focus()
       return
@@ -691,7 +697,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   const micRef = useRef(toggleMic)
   micRef.current = toggleMic
   useEffect(() => {
-    if (!speaking || phase !== 'idle' || !(shownNow.current || quickRef.current) || !canBargeIn(isIOS) || !bargeInOn()) return
+    if (!speaking || phase !== 'idle' || !(shownNow.current || quickRef.current) || micOff || !canBargeIn(isIOS) || !bargeInOn()) return
     return watchBargeIn(
       () => {
         vlog('tap: voice over Shali')
@@ -699,7 +705,20 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
       },
       () => shownNow.current || quickRef.current,
     )
-  }, [speaking, phase])
+  }, [speaking, phase, micOff])
+
+  const switchMic = () => {
+    const off = !micOff
+    vlog(`tap: mic ${off ? 'off' : 'on'}`)
+    micOffRef.current = off
+    if (off) listening.current?.stop()
+    setMicOff(off)
+    setMicOffState(off)
+    if (off) {
+      setTyping(true)
+      setTimeout(() => typedRef.current?.focus(), 0)
+    }
+  }
 
   // What the small card cannot show (the consent to send to Claude) is on the Shali screen.
   useEffect(() => {
@@ -723,7 +742,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   // "תקן": the manager says (or types) the correction; it goes to the assistant as the next turn.
   const correct = () => {
     stopSpeaking()
-    if (typing || !canListen) {
+    if (typing || micOff || !canListen) {
       if (quickRef.current && !shownNow.current) onOpen?.()
       setTyping(true)
       setTimeout(() => typedRef.current?.focus(), 0)
@@ -734,7 +753,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
 
   const busy = phase === 'thinking' || phase === 'saving' || loading
   const status =
-    phase === 'listening' ? tx('מקשיב... אפשר לדבר') : phase === 'thinking' ? tx('חושב...') : phase === 'saving' ? tx('שומר...') : loading ? tx('טוען נתונים...') : speaking ? tx('{name} מדבר...', { name: assistantName() }) : proposal ? tx('לאשר, או לתקן?') : advice ? tx('איזה פתרון לעשות?') : talking ? tx('לחץ וענה') : tx('לחץ ודבר')
+    phase === 'listening' ? tx('מקשיב... אפשר לדבר') : phase === 'thinking' ? tx('חושב...') : phase === 'saving' ? tx('שומר...') : loading ? tx('טוען נתונים...') : speaking ? tx('{name} מדבר...', { name: assistantName() }) : proposal ? tx('לאשר, או לתקן?') : advice ? tx('איזה פתרון לעשות?') : micOff ? tx('המיקרופון כבוי. מקלידים, ו-{name} עונה בקול', { name: assistantName() }) : talking ? tx('לחץ וענה') : tx('לחץ ודבר')
 
   return (
     <section className="flex min-h-[calc(100dvh-6rem)] flex-col items-center px-4 pt-10">
@@ -744,7 +763,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
           onClick={toggleMic}
           disabled={busy}
           aria-pressed={phase === 'listening'}
-          aria-label={phase === 'listening' ? tx('עצירת ההקשבה') : tx('דבר עם {name}', { name: assistantName() })}
+          aria-label={phase === 'listening' ? tx('עצירת ההקשבה') : micOff ? tx('הקלדה ל-{name}', { name: assistantName() }) : tx('דבר עם {name}', { name: assistantName() })}
           className={`flex size-44 items-center justify-center rounded-full border-4 shadow-xl transition active:scale-95 disabled:opacity-50 ${
             phase === 'listening'
               ? 'animate-pulse border-red-400 bg-red-500/20 text-red-100'
@@ -759,6 +778,8 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
             <Square size={56} aria-hidden />
           ) : speaking ? (
             <AudioLines size={72} aria-hidden />
+          ) : micOff ? (
+            <MicOff size={72} aria-hidden />
           ) : (
             <Mic size={72} aria-hidden />
           )}
@@ -908,6 +929,17 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
             </button>
           )}
           {canListen && (
+            <button
+              type="button"
+              onClick={switchMic}
+              aria-pressed={micOff}
+              className={`flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm ${micOff ? 'border-red-400 text-red-200' : 'border-slate-700 text-slate-200'}`}
+            >
+              {micOff ? <MicOff size={18} aria-hidden /> : <Mic size={18} aria-hidden />}
+              {micOff ? tx('המיקרופון כבוי') : tx('השתקת מיקרופון')}
+            </button>
+          )}
+          {canListen && !micOff && (
             <button type="button" onClick={() => setTyping((t) => !t)} aria-pressed={typing} className="flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 px-4 text-sm text-slate-200">
               <Keyboard size={18} aria-hidden />
               {tx('הקלדה')}
@@ -971,6 +1003,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
             listeningNow={phase === 'listening'}
             busy={busy && phase !== 'idle'}
             speaking={speaking}
+            micOff={micOff}
             conflicts={proposal && phase === 'idle' ? conflicts : []}
             choices={
               proposal && phase === 'idle'
@@ -1003,6 +1036,7 @@ function QuickCard(p: {
   listeningNow: boolean
   busy: boolean
   speaking: boolean
+  micOff: boolean
   conflicts: string[]
   choices: { label: string; act: () => void }[]
   onFix?: () => void
@@ -1023,7 +1057,7 @@ function QuickCard(p: {
             p.listeningNow ? 'animate-pulse border-red-400 bg-red-500/20 text-red-100' : p.speaking ? 'animate-pulse border-emerald-400 bg-emerald-500/15 text-emerald-100' : 'border-amber-400 text-amber-300'
           }`}
         >
-          {p.busy ? <Loader2 className="animate-spin" size={24} aria-hidden /> : p.listeningNow ? <Square size={20} aria-hidden /> : p.speaking ? <AudioLines size={24} aria-hidden /> : <Mic size={24} aria-hidden />}
+          {p.busy ? <Loader2 className="animate-spin" size={24} aria-hidden /> : p.listeningNow ? <Square size={20} aria-hidden /> : p.speaking ? <AudioLines size={24} aria-hidden /> : p.micOff ? <MicOff size={24} aria-hidden /> : <Mic size={24} aria-hidden />}
         </button>
         <p className="min-w-0 flex-1 text-sm font-semibold text-amber-200" role="status">
           {p.status}
