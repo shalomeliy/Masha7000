@@ -1604,9 +1604,9 @@
  "שם משלך לעוזר, רק אצלך": "Your own name for the assistant, only for you",
  "{n} מתוך {max} אותיות": "{n} of {max} letters",
  "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "The saved nickname is longer than {max} letters and doesn't fit on the button, so Shali shows for now. Pick a shorter nickname.",
- "השתקת מיקרופון": "Mute microphone",
- "המיקרופון כבוי": "Microphone off",
- "המיקרופון כבוי. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Microphone off. Type below, or tap the circle to talk",
+ "השתקת המיקרופון שלי": "Mute my microphone",
+ "המיקרופון שלי מושתק": "My microphone is muted",
+ "המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Your microphone is muted. Type below, or tap the circle to talk",
  "הדלקת המיקרופון ודיבור עם {name}": "Turn the microphone on and talk to {name}",
- "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. לחיצה על העיגול הגדול מדליקה אותו שוב.": "Around people: \"Mute microphone\" on the Shali screen turns the microphone off. You type, and Shali answers out loud without hearing the people around you. Tapping the big circle turns it back on."
+ "ליד אנשים: \"השתקת המיקרופון שלי\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "Around people: \"Mute my microphone\" on the Shali screen mutes your microphone. What you already said is sent, and Shali answers out loud without hearing the people around you. You can go on typing, and tapping the big circle turns the microphone back on."
 }

@@ -1604,9 +1604,9 @@
  "שם משלך לעוזר, רק אצלך": "Asistan için kendi adın, sadece senin için",
  "{n} מתוך {max} אותיות": "{n} / {max} harf",
  "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Kayıtlı takma ad {max} harften uzun ve düğmeye sığmıyor, bu yüzden şimdilik Shali görünüyor. Daha kısa bir takma ad seç.",
- "השתקת מיקרופון": "Mikrofonu kapat",
- "המיקרופון כבוי": "Mikrofon kapalı",
- "המיקרופון כבוי. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Mikrofon kapalı. Aşağıya yazın veya konuşmak için daireye dokunun",
+ "השתקת המיקרופון שלי": "Mikrofonumu sessize al",
+ "המיקרופון שלי מושתק": "Mikrofonum sessizde",
+ "המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Mikrofonunuz sessizde. Aşağıya yazın veya konuşmak için daireye dokunun",
  "הדלקת המיקרופון ודיבור עם {name}": "Mikrofonu aç ve {name} ile konuş",
- "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. לחיצה על העיגול הגדול מדליקה אותו שוב.": "İnsanların yanındayken: Shali ekranındaki \"Mikrofonu kapat\" mikrofonu kapatır. Siz yazarsınız, Shali de çevrenizdekileri duymadan sesli yanıt verir. Büyük daireye dokunmak onu yeniden açar."
+ "ליד אנשים: \"השתקת המיקרופון שלי\" במסך של Shali משתיקה את המיקרופון שלך. מה שכבר אמרת נשלח, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. אפשר להמשיך בהקלדה, ולחיצה על העיגול הגדול מדליקה את המיקרופון שוב.": "İnsanların yanındayken: Shali ekranındaki \"Mikrofonumu sessize al\" mikrofonunuzu sessize alır. Söyledikleriniz gönderilir ve Shali çevrenizdekileri duymadan sesli yanıt verir. Yazmaya devam edebilirsiniz; büyük daireye dokunmak mikrofonu yeniden açar."
 }

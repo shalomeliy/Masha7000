@@ -226,11 +226,11 @@ test('a conversation with Shali waits while another tab is looked at', async ({ 
 // The keyboard opens only when the typing line is tapped; a tap on the big circle turns the microphone back on.
 test('with the microphone off, Shali is typed to, and the big circle turns it back on', async ({ page }) => {
   await openWithFakeDrive(page)
-  await page.getByRole('button', { name: 'השתקת מיקרופון' }).click()
-  const off = page.getByRole('button', { name: 'המיקרופון כבוי' })
+  await page.getByRole('button', { name: 'השתקת המיקרופון שלי' }).click()
+  const off = page.getByRole('button', { name: 'המיקרופון שלי מושתק' })
   await expect(off).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('button', { name: 'הקלדה', exact: true })).toBeHidden()
-  await expect(page.getByRole('status').filter({ hasText: 'המיקרופון כבוי' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'המיקרופון שלך מושתק' })).toBeVisible()
   const line = page.getByPlaceholder('אפשר גם להקליד')
   await expect(line).not.toBeFocused()
   await line.fill('יוסי חולה מחר')
@@ -238,9 +238,34 @@ test('with the microphone off, Shali is typed to, and the big circle turns it ba
   await expect(page.getByRole('status').filter({ hasText: 'לאשר, או לתקן?' })).toBeVisible()
   await page.reload()
   await page.getByRole('navigation').waitFor()
-  await expect(page.getByRole('button', { name: 'המיקרופון כבוי' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'המיקרופון שלי מושתק' })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'הדלקת המיקרופון ודיבור עם Shali' }).click()
-  await expect(page.getByRole('button', { name: 'השתקת מיקרופון' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', { name: 'השתקת המיקרופון שלי' })).toHaveAttribute('aria-pressed', 'false')
+})
+
+// Owner, 2026-11-29: the button is HIS microphone. Muting it right after talking sends what he said.
+test('muting my microphone after talking still gets an answer', async ({ page }) => {
+  await page.addInitScript(() => {
+    // A stand-in for the phone's speech recognition: it hears one sentence and waits.
+    class FakeRecognition {
+      onresult: ((e: unknown) => void) | null = null
+      onend: (() => void) | null = null
+      onerror: (() => void) | null = null
+      start() {
+        setTimeout(() => this.onresult?.({ results: [[{ transcript: 'יוסי חולה מחר' }]] }), 100)
+      }
+      stop() {
+        setTimeout(() => this.onend?.(), 50)
+      }
+      abort() {}
+    }
+    Object.assign(globalThis, { webkitSpeechRecognition: FakeRecognition, SpeechRecognition: FakeRecognition })
+  })
+  await openWithFakeDrive(page)
+  await page.getByRole('button', { name: 'דבר עם Shali' }).click()
+  await expect(page.getByText('יוסי חולה מחר')).toBeVisible()
+  await page.getByRole('button', { name: 'השתקת המיקרופון שלי' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'לאשר, או לתקן?' })).toBeVisible()
 })
 
 test('the daily report opens from the calendar and opens a worker from a line', async ({ page }) => {
