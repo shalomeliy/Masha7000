@@ -1603,5 +1603,10 @@
  "כינוי אישי: בהגדרות > העוזר הקולי > כינוי אישי לעוזר נותנים לעוזר שם משלך, מקליטים אותו בקול ובוחרים איך הוא נאמר. השם מופיע על הכפתור הצהוב ואפשר לפתוח בו בקשה. אצל שאר המנהלים הוא נשאר Shali.": "Surnom personnel : dans Paramètres > Assistant vocal > Surnom personnel de l'assistant, donnez à l'assistant votre propre nom, enregistrez-le avec votre voix et choisissez sa prononciation. Le nom s'affiche sur le bouton jaune et vous pouvez commencer une demande par lui. Pour les autres responsables, il reste Shali.",
  "שם משלך לעוזר, רק אצלך": "Un nom à vous pour l'assistant, seulement pour vous",
  "{n} מתוך {max} אותיות": "{n} sur {max} lettres",
- "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Le surnom enregistré dépasse {max} lettres et ne tient pas sur le bouton, donc Shali s'affiche pour l'instant. Choisissez un surnom plus court."
+ "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Le surnom enregistré dépasse {max} lettres et ne tient pas sur le bouton, donc Shali s'affiche pour l'instant. Choisissez un surnom plus court.",
+ "השתקת מיקרופון": "Couper le micro",
+ "המיקרופון כבוי": "Micro coupé",
+ "המיקרופון כבוי. מקלידים, ו-{name} עונה בקול": "Micro coupé. Tapez, et {name} répond à voix haute",
+ "הקלדה ל-{name}": "Écrire à {name}",
+ "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב.": "Entouré de monde : \"Couper le micro\" sur l'écran de Shali coupe le micro. Vous tapez, et Shali répond à voix haute sans entendre les gens autour de vous."
 }

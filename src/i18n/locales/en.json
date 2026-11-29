@@ -1603,5 +1603,10 @@
  "כינוי אישי: בהגדרות > העוזר הקולי > כינוי אישי לעוזר נותנים לעוזר שם משלך, מקליטים אותו בקול ובוחרים איך הוא נאמר. השם מופיע על הכפתור הצהוב ואפשר לפתוח בו בקשה. אצל שאר המנהלים הוא נשאר Shali.": "Personal nickname: in Settings > Voice assistant > Personal nickname for the assistant, give the assistant your own name, record it in your voice and choose how it's said. The name shows on the yellow button and you can start a request with it. For the other managers it stays Shali.",
  "שם משלך לעוזר, רק אצלך": "Your own name for the assistant, only for you",
  "{n} מתוך {max} אותיות": "{n} of {max} letters",
- "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "The saved nickname is longer than {max} letters and doesn't fit on the button, so Shali shows for now. Pick a shorter nickname."
+ "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "The saved nickname is longer than {max} letters and doesn't fit on the button, so Shali shows for now. Pick a shorter nickname.",
+ "השתקת מיקרופון": "Mute microphone",
+ "המיקרופון כבוי": "Microphone off",
+ "המיקרופון כבוי. מקלידים, ו-{name} עונה בקול": "Microphone off. Type, and {name} answers aloud",
+ "הקלדה ל-{name}": "Type to {name}",
+ "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב.": "Around people: \"Mute microphone\" on the Shali screen turns the microphone off. You type, and Shali answers out loud without hearing the people around you."
 }

@@ -1603,5 +1603,10 @@
  "כינוי אישי: בהגדרות > העוזר הקולי > כינוי אישי לעוזר נותנים לעוזר שם משלך, מקליטים אותו בקול ובוחרים איך הוא נאמר. השם מופיע על הכפתור הצהוב ואפשר לפתוח בו בקשה. אצל שאר המנהלים הוא נשאר Shali.": "Nama panggilan pribadi: di Pengaturan > Asisten suara > Nama panggilan pribadi untuk asisten, beri asisten nama milikmu, rekam dengan suaramu dan pilih cara pengucapannya. Nama muncul di tombol kuning dan kamu bisa memulai permintaan dengannya. Bagi manajer lain tetap Shali.",
  "שם משלך לעוזר, רק אצלך": "Nama milikmu untuk asisten, hanya untukmu",
  "{n} מתוך {max} אותיות": "{n} dari {max} huruf",
- "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Nama panggilan yang tersimpan lebih dari {max} huruf dan tidak muat di tombol, jadi untuk sementara tampil Shali. Pilih nama yang lebih pendek."
+ "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Nama panggilan yang tersimpan lebih dari {max} huruf dan tidak muat di tombol, jadi untuk sementara tampil Shali. Pilih nama yang lebih pendek.",
+ "השתקת מיקרופון": "Bisukan mikrofon",
+ "המיקרופון כבוי": "Mikrofon mati",
+ "המיקרופון כבוי. מקלידים, ו-{name} עונה בקול": "Mikrofon mati. Ketik, dan {name} menjawab dengan suara keras",
+ "הקלדה ל-{name}": "Ketik ke {name}",
+ "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב.": "Di dekat orang lain: \"Bisukan mikrofon\" di layar Shali mematikan mikrofon. Anda mengetik, dan Shali menjawab dengan suara keras tanpa mendengar orang di sekitar Anda."
 }
