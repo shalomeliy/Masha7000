@@ -223,21 +223,23 @@ test('a conversation with Shali waits while another tab is looked at', async ({ 
 })
 
 // Owner, 2026-11-29: among people the microphone is turned off; Shali is typed to and answers aloud.
-test('with the microphone off, the big button opens typing and the choice stays', async ({ page }) => {
+// The keyboard opens only when the typing line is tapped; a tap on the big circle turns the microphone back on.
+test('with the microphone off, Shali is typed to, and the big circle turns it back on', async ({ page }) => {
   await openWithFakeDrive(page)
   await page.getByRole('button', { name: 'השתקת מיקרופון' }).click()
   const off = page.getByRole('button', { name: 'המיקרופון כבוי' })
   await expect(off).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('button', { name: 'הקלדה', exact: true })).toBeHidden()
   await expect(page.getByRole('status').filter({ hasText: 'המיקרופון כבוי' })).toBeVisible()
-  await page.getByRole('button', { name: 'הקלדה ל-Shali' }).click()
-  await page.getByPlaceholder('אפשר גם להקליד').fill('יוסי חולה מחר')
+  const line = page.getByPlaceholder('אפשר גם להקליד')
+  await expect(line).not.toBeFocused()
+  await line.fill('יוסי חולה מחר')
   await page.getByRole('button', { name: 'שלח' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'לאשר, או לתקן?' })).toBeVisible()
   await page.reload()
   await page.getByRole('navigation').waitFor()
   await expect(page.getByRole('button', { name: 'המיקרופון כבוי' })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('button', { name: 'המיקרופון כבוי' }).click()
+  await page.getByRole('button', { name: 'הדלקת המיקרופון ודיבור עם Shali' }).click()
   await expect(page.getByRole('button', { name: 'השתקת מיקרופון' })).toHaveAttribute('aria-pressed', 'false')
 })
 

@@ -1606,7 +1606,7 @@
  "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "Der gespeicherte Spitzname hat mehr als {max} Buchstaben und passt nicht auf den Knopf, daher steht vorerst Shali da. Wähle einen kürzeren Spitznamen.",
  "השתקת מיקרופון": "Mikrofon stummschalten",
  "המיקרופון כבוי": "Mikrofon aus",
- "המיקרופון כבוי. מקלידים, ו-{name} עונה בקול": "Mikrofon aus. Tippen, und {name} antwortet laut",
- "הקלדה ל-{name}": "An {name} tippen",
- "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב.": "Unter Leuten: \"Mikrofon stummschalten\" im Shali-Bildschirm schaltet das Mikrofon aus. Du tippst, und Shali antwortet laut, ohne die Leute um dich herum zu hören."
+ "המיקרופון כבוי. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Mikrofon aus. Unten tippen oder auf den Kreis tippen, um zu sprechen",
+ "הדלקת המיקרופון ודיבור עם {name}": "Mikrofon einschalten und mit {name} sprechen",
+ "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. לחיצה על העיגול הגדול מדליקה אותו שוב.": "Unter Leuten: \"Mikrofon stummschalten\" im Shali-Bildschirm schaltet das Mikrofon aus. Du tippst, und Shali antwortet laut, ohne die Leute um dich herum zu hören. Ein Tipp auf den großen Kreis schaltet es wieder ein."
 }

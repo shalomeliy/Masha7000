@@ -1606,7 +1606,7 @@
  "הכינוי השמור ארוך מ-{max} אותיות ולא נכנס בכפתור, אז בינתיים מופיע Shali. בחר כינוי קצר יותר.": "El apodo guardado tiene más de {max} letras y no cabe en el botón, así que por ahora aparece Shali. Elige un apodo más corto.",
  "השתקת מיקרופון": "Silenciar micrófono",
  "המיקרופון כבוי": "Micrófono apagado",
- "המיקרופון כבוי. מקלידים, ו-{name} עונה בקול": "Micrófono apagado. Escribe y {name} responde en voz alta",
- "הקלדה ל-{name}": "Escribir a {name}",
- "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב.": "Entre gente: \"Silenciar micrófono\" en la pantalla de Shali apaga el micrófono. Escribes y Shali responde en voz alta sin oír a la gente de alrededor."
+ "המיקרופון כבוי. מקלידים למטה, או לוחצים על העיגול כדי לדבר": "Micrófono apagado. Escribe abajo o toca el círculo para hablar",
+ "הדלקת המיקרופון ודיבור עם {name}": "Encender el micrófono y hablar con {name}",
+ "ליד אנשים: \"השתקת מיקרופון\" במסך של Shali מכבה את המיקרופון. מקלידים, ו-Shali עונה בקול רם בלי לשמוע את מי שמסביב. לחיצה על העיגול הגדול מדליקה אותו שוב.": "Entre gente: \"Silenciar micrófono\" en la pantalla de Shali apaga el micrófono. Escribes y Shali responde en voz alta sin oír a la gente de alrededor. Tocar el círculo grande lo vuelve a encender."
 }
