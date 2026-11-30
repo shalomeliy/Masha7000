@@ -47,8 +47,7 @@ export function readTtsRequest(body: Record<string, unknown> | null): TtsRequest
  */
 export async function takeChars(env: Env, chars: number, now = new Date(), e: NodeJS.ProcessEnv = process.env): Promise<boolean> {
   const key = charsKey(now)
-  const used = await kv.incrBy(env, key, chars)
-  if (used === chars) await kv.expire(env, key, KEEP)
+  const used = await kv.incrBy(env, key, chars, KEEP)
   return used <= ttsMonthlyLimit(e)
 }
 

@@ -44,7 +44,6 @@ export async function overLimit(env: Env, bucket: keyof typeof LIMITS, id: strin
   // The window's number is in the key, so a counter that somehow kept no expiry stops counting anyway.
   const window = Math.floor(Date.now() / 1000 / windowSeconds)
   const key = KEYS.rate(bucket, `${id.toLowerCase().slice(0, 200)}:${window}`)
-  const n = await kv.incr(env, key)
-  if (n === 1) await kv.expire(env, key, windowSeconds + 60)
+  const n = await kv.incr(env, key, windowSeconds + 60)
   return n > max
 }

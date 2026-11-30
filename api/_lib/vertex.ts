@@ -15,12 +15,16 @@ export interface VertexConfig {
   /** Federation mode (no key file): Vercel's OIDC token is exchanged for a short-lived Google token. */
   audience?: string
   serviceAccount?: string
+  /** Cloud Run mode: the service's own service account, from Google's metadata server (no key, no federation). */
+  metadata?: boolean
 }
 
 export function vertexConfig(e: NodeJS.ProcessEnv = process.env): VertexConfig | null {
   const project = (e.VERTEX_PROJECT ?? '').trim()
   const audience = (e.VERTEX_WIF_AUDIENCE ?? '').trim()
   const serviceAccount = (e.VERTEX_SA_EMAIL ?? '').trim()
+  // On Cloud Run (stage 3) the service runs as its own service account: the simplest keyless way.
+  if (e.K_SERVICE && project) return { project, metadata: true }
   if (audience && serviceAccount && project) return { project, audience, serviceAccount }
   const raw = (e.VERTEX_SA_KEY ?? '').trim()
   if (!raw) return null
@@ -87,10 +91,19 @@ export async function vertexToken(
   now = Date.now(),
   oidc: () => string = vercelOidcToken,
 ): Promise<string> {
-  const who = cfg.audience ? `wif:${cfg.serviceAccount}` : (cfg.clientEmail ?? '')
+  const who = cfg.metadata ? 'metadata' : cfg.audience ? `wif:${cfg.serviceAccount}` : (cfg.clientEmail ?? '')
   if (cached && cached.who === who && cached.until > now) return cached.token
   let token: string
-  if (cfg.audience) {
+  if (cfg.metadata) {
+    const res = await fetchFn('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token', {
+      headers: { 'Metadata-Flavor': 'Google' },
+      signal: AbortSignal.timeout(3000),
+    })
+    if (!res.ok) throw new Error(`vertex metadata ${res.status}`)
+    const { access_token } = (await res.json()) as { access_token?: string }
+    if (!access_token) throw new Error('vertex metadata empty')
+    token = access_token
+  } else if (cfg.audience) {
     const t = oidc()
     if (!t) throw new Error('vertex: no Vercel OIDC token')
     token = await federatedToken(cfg, fetchFn, t)

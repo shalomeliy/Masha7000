@@ -57,8 +57,7 @@ export function readSttRequest(body: Record<string, unknown> | null): { wav: Buf
 export async function takeSeconds(env: Env, seconds: number, now = new Date(), e: NodeJS.ProcessEnv = process.env): Promise<boolean> {
   const add = Math.max(1, Math.ceil(seconds))
   const key = secondsKey(now)
-  const used = await kv.incrBy(env, key, add)
-  if (used === add) await kv.expire(env, key, KEEP)
+  const used = await kv.incrBy(env, key, add, KEEP)
   return used <= sttMonthlyLimit(e)
 }
 

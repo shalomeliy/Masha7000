@@ -1,0 +1,70 @@
+# Stage 3 (docs/plans/israel-stage3-PLAN.md): after `verify` is green on master, build the app's image and
+# deploy it to Cloud Run in Tel Aviv. Signs in to Google with GitHub's OIDC token (no stored key).
+# Off until the owner ran deploy/cloudrun/setup.sh, which sets the repository variables used here.
+# Vercel keeps deploying on its own; this does not touch it.
+name: deploy-cloudrun
+
+on:
+  workflow_run:
+    workflows: [verify]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-cloudrun
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # Only a green verify of a push to master in this repository (never a pull request, not even a fork's
+    # branch named master), or a manual run.
+    if: >-
+      vars.GCP_WIF_PROVIDER != '' && (github.event_name == 'workflow_dispatch' || (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_branch == 'master' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      REGION: me-west1
+      SERVICE: masha7000
+      IMAGE: me-west1-docker.pkg.dev/masha7000/app/masha7000
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+      - name: The public sign-in id must be set (else the site cannot sign anyone in)
+        run: test -n "${{ vars.VITE_GOOGLE_CLIENT_ID }}" || { echo "Set the repository variable VITE_GOOGLE_CLIENT_ID"; exit 1; }
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - run: gcloud auth configure-docker me-west1-docker.pkg.dev --quiet
+      # Only public values go in as build args (the browser sees them anyway).
+      - run: >
+          docker build
+          --build-arg VITE_GOOGLE_CLIENT_ID="${{ vars.VITE_GOOGLE_CLIENT_ID }}"
+          --build-arg VITE_SENTRY_DSN="${{ vars.VITE_SENTRY_DSN }}"
+          --build-arg GIT_SHA="$SHA"
+          -t "$IMAGE:$SHA" .
+      - run: docker push "$IMAGE:$SHA"
+      # Settings and secrets are set once by deploy/cloudrun/setup.sh and kept by every deploy.
+      - run: >
+          gcloud run deploy "$SERVICE" --image "$IMAGE:$SHA" --region "$REGION"
+          --service-account "masha7000-run@masha7000.iam.gserviceaccount.com"
+          --allow-unauthenticated --min-instances 0 --max-instances 3
+          --cpu 1 --memory 512Mi --concurrency 40 --timeout 70
+          --update-env-vars MASHA_HOST=cloudrun,KV_BACKEND=firestore,VERTEX_PROJECT=masha7000
+          --quiet
+      - name: Health check
+        run: |
+          URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')
+          curl -fsS "$URL/healthz"

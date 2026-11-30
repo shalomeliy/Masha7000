@@ -38,3 +38,21 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
+
+  # The server's Firestore store (Cloud Run, Tel Aviv) against Google's Firestore emulator: the same checks the
+  # spike passed in me-west1 (api/_lib/kvFirestore.test.ts; skipped in the plain test run).
+  kv-firestore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx -y firebase-tools@latest emulators:exec --only firestore --project demo-kv "npx vitest run api/_lib/kvFirestore.test.ts"

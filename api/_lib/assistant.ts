@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { onVercel } from './spendGuard.js'
+import { onTrustedHost } from './spendGuard.js'
 
 // The voice assistant's brain. The app sends what the manager said (the whole conversation so far)
 // and a snapshot of its lists; Claude answers with exactly one tool call: a question back, a spoken
@@ -332,7 +332,7 @@ export async function runAssistant(
   if (!validConversation(messages) || !context || typeof context !== 'object') return { ok: false, reason: 'bad-body' }
   // Paid calls only from Vercel: on this machine nothing is sent, whatever key is given (spendGuard.ts),
   // except the owner's own manual test in the dev server with the switch on (vite.config.ts).
-  if (!onVercel() && !manualLocal) return { ok: false, reason: 'no-key' }
+  if (!onTrustedHost() && !manualLocal) return { ok: false, reason: 'no-key' }
   // Vercel stops the function at 60 s (vercel.json maxDuration). One deadline covers the first try and
   // the retry together, so the turn always ends in time to say "it took too long" instead of being cut.
   const deadline = new AbortController()

@@ -184,3 +184,19 @@ describe('Shali voice through Vertex EU, keyless (Workload Identity Federation)'
   })
 })
 
+
+describe('Shali voice through Vertex EU on Cloud Run (the service account of the service itself)', () => {
+  it('takes the token from the metadata server, with no key and no federation', async () => {
+    const { vertexConfig, vertexToken } = await import('./vertex.js')
+    const cfg = vertexConfig({ K_SERVICE: 'masha7000', VERTEX_PROJECT: 'masha7000', VERTEX_WIF_AUDIENCE: 'ignored', VERTEX_SA_EMAIL: 'x' })!
+    expect(cfg).toEqual({ project: 'masha7000', metadata: true })
+    const seen: { url: string; flavor?: string }[] = []
+    const f = (async (url: string, init: RequestInit) => {
+      seen.push({ url, flavor: (init.headers as Record<string, string>)['Metadata-Flavor'] })
+      return new Response(JSON.stringify({ access_token: 'run-token' }))
+    }) as unknown as typeof fetch
+    expect(await vertexToken(cfg, f, 10_000)).toBe('run-token')
+    expect(seen).toEqual([{ url: 'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token', flavor: 'Google' }])
+    expect(vertexConfig({ K_SERVICE: 'masha7000' })).toBeNull()
+  })
+})

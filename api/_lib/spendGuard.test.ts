@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mockAssistantStream } from './assistantMock.js'
-import { assertPaidCallAllowed, onVercel } from './spendGuard.js'
+import { assertPaidCallAllowed, onCloudRun, onVercel } from './spendGuard.js'
 import { runAssistant } from './assistant.js'
 
 async function lines(stream: ReadableStream<Uint8Array>) {
@@ -14,6 +14,20 @@ describe('spend guard', () => {
     expect(onVercel({})).toBe(false)
     expect(() => assertPaidCallAllowed({})).toThrow(/blocked outside Vercel/)
     expect(() => assertPaidCallAllowed({ VERCEL: '1' })).not.toThrow()
+  })
+
+  it("allows the app's Cloud Run service only with all three marks", () => {
+    const run = { K_SERVICE: 'masha7000', K_REVISION: 'masha7000-00001', MASHA_HOST: 'cloudrun' }
+    expect(onCloudRun(run)).toBe(true)
+    expect(() => assertPaidCallAllowed(run)).not.toThrow()
+    expect(onCloudRun({ K_SERVICE: 'x', K_REVISION: 'y' })).toBe(false) // someone else's Cloud Run / a lookalike
+    expect(onCloudRun({ MASHA_HOST: 'cloudrun' })).toBe(false) // the mark alone, as on this machine
+    expect(() => assertPaidCallAllowed({ MASHA_HOST: 'cloudrun', K_SERVICE: 'x' })).toThrow(/blocked outside Vercel/)
+  })
+
+  it('is blocked on this machine right now', () => {
+    expect(onCloudRun()).toBe(false)
+    expect(onVercel()).toBe(false)
   })
 
   it('stops the real assistant before any request on this machine, even with a key', async () => {

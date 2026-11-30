@@ -32,3 +32,4 @@ spikes/cloud-tts/out/
 # Playwright (npm run e2e)
 test-results/
 playwright-report/
+/build

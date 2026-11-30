@@ -1,0 +1,99 @@
+import { firestoreKv } from '../api/_lib/kvFirestore.js'
+
+// One-time copy of the server's small store from Upstash to Firestore in Tel Aviv (stage 3, step 9).
+// Runs as a Cloud Run Job from the app's own image (deploy/cloudrun/migrate.sh), so the Upstash keys come
+// from Secret Manager and never pass through a chat or a screen. Only READS Upstash.
+//   --dry-run   counts keys by kind and by prefix, prints no value, writes nothing
+//   (no flag)   copies; each key is mirrored (a set or list is cleared on the Firestore side first),
+//               so running it again before the switch (stage 4) brings over only the newest state.
+// Not copied: sign-in sessions (everyone signs in again once, as planned), rate-limit counters, 2FA setups
+// that were in progress (15 minutes).
+
+const SKIP = [/^sess:/, /^sessions:/, /^rl:/, /^mfa-setup:/, /^t:[^:]+:rl:/]
+const INTEGER = /^(0|-?[1-9]\d{0,14})$/
+
+type Upstash = <T>(...args: (string | number)[]) => Promise<T>
+
+export function upstash(url: string, token: string, fetchFn: typeof fetch = fetch): Upstash {
+  return async <T>(...args: (string | number)[]) => {
+    const res = await fetchFn(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args.map(String)),
+    })
+    if (!res.ok) throw new Error(`upstash ${res.status}`)
+    return ((await res.json()) as { result: T }).result
+  }
+}
+
+/** A short label for counting, with no ids or emails in it. */
+export const prefixOf = (key: string) => {
+  const parts = key.split(':')
+  if (parts[0] === 't') return `t:*:${parts[2] ?? ''}`
+  return parts[0]
+}
+
+export interface Target {
+  set(key: string, value: string, exSeconds?: number): Promise<void>
+  incrBy(key: string, by: number, exSeconds?: number): Promise<number>
+  add(key: string, value: string): Promise<void>
+  pushKeep(key: string, value: string, keep: number): Promise<void>
+  del(...keys: string[]): Promise<void>
+}
+
+export async function migrate(src: Upstash, dst: Target | null, log: (line: string) => void = console.log) {
+  const counts: Record<string, number> = {}
+  const bump = (k: string) => (counts[k] = (counts[k] ?? 0) + 1)
+  let cursor = '0'
+  do {
+    const [next, keys] = await src<[string, string[]]>('SCAN', cursor, 'COUNT', 500)
+    cursor = next
+    for (const key of keys) {
+      if (SKIP.some((re) => re.test(key))) {
+        bump('skipped')
+        continue
+      }
+      const type = await src<string>('TYPE', key)
+      bump(`${type} ${prefixOf(key)}`)
+      if (!dst) continue
+      if (type === 'string') {
+        const [value, pttl] = await Promise.all([src<string | null>('GET', key), src<number>('PTTL', key)])
+        if (value === null || pttl === -2) continue
+        const ex = pttl > 0 ? Math.ceil(pttl / 1000) : undefined
+        await dst.del(key)
+        // Numbers stay numbers, so a counter keeps adding up on Firestore (get() still reads "123").
+        if (INTEGER.test(value)) await dst.incrBy(key, Number(value), ex)
+        else await dst.set(key, value, ex)
+      } else if (type === 'set') {
+        const members = await src<string[]>('SMEMBERS', key)
+        await dst.del(key)
+        for (const m of members) await dst.add(key, m)
+      } else if (type === 'list') {
+        const items = await src<string[]>('LRANGE', key, 0, -1)
+        await dst.del(key)
+        // Oldest first, so the newest ends up first, as in Redis.
+        for (const v of [...items].reverse()) await dst.pushKeep(key, v, Math.max(items.length, 1))
+      } else {
+        bump(`unknown-type ${type}`)
+      }
+    }
+  } while (cursor !== '0')
+  for (const [k, n] of Object.entries(counts).sort()) log(`${k}: ${n}`)
+  log(dst ? 'COPIED' : 'DRY RUN (nothing written)')
+  return counts
+}
+
+async function main() {
+  const url = (process.env.UPSTASH_URL ?? '').trim()
+  const token = (process.env.UPSTASH_TOKEN ?? '').trim()
+  if (!url || !token) throw new Error('UPSTASH_URL and UPSTASH_TOKEN are needed (from Secret Manager)')
+  const dry = process.argv.includes('--dry-run')
+  await migrate(upstash(url, token), dry ? null : firestoreKv((process.env.FIRESTORE_DB ?? '').trim() || '(default)'))
+}
+
+if (process.argv[1]?.endsWith('migrateKv.js')) {
+  main().catch((e) => {
+    console.error('FAILED', (e as Error).message)
+    process.exit(1)
+  })
+}

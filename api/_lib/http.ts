@@ -64,6 +64,10 @@ export async function readJson(req: Request, maxBytes = 8_000): Promise<Record<s
   }
 }
 
-/** The caller's address. On Vercel these headers are set by Vercel itself, not by the browser. */
-export const clientIp = (req: Request) =>
-  req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown'
+/** The caller's address, for rate limits. On Vercel these headers are set by Vercel itself, not by the browser.
+ *  On Cloud Run a browser may send its own X-Real-IP and X-Forwarded-For; Google appends the real address at
+ *  the end of X-Forwarded-For, so only that last entry counts there (a forged one would dodge every limit). */
+export const clientIp = (req: Request, e: NodeJS.ProcessEnv = process.env) => {
+  if (e.K_SERVICE) return req.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() || 'unknown'
+  return req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'unknown'
+}

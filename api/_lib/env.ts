@@ -20,7 +20,9 @@ const bySuffix = (e: NodeJS.ProcessEnv, ...suffixes: string[]) => {
 
 // Storage is either Upstash over REST (url + token) or a plain Redis connection string (REDIS_URL,
 // e.g. Vercel Marketplace "Redis"); for the latter kvUrl holds redis://... and kvToken is 'tcp'.
+// On Cloud Run in Tel Aviv: KV_BACKEND=firestore (+ FIRESTORE_DB, the database id); kvToken is then 'firestore'.
 function collect(e: NodeJS.ProcessEnv) {
+  const firestore = (e.KV_BACKEND ?? '').trim() === 'firestore'
   const restUrl = bySuffix(e, 'KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL')
   const restToken = bySuffix(e, 'KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN')
   const redisUrl = restUrl && restToken ? '' : bySuffix(e, 'REDIS_URL')
@@ -29,8 +31,8 @@ function collect(e: NodeJS.ProcessEnv) {
     clientSecret: (e.GOOGLE_CLIENT_SECRET ?? '').trim(),
     sessionKey: (e.SESSION_KEY ?? '').trim(),
     ownerEmail: (e.OWNER_EMAIL ?? '').trim().toLowerCase(),
-    kvUrl: redisUrl || restUrl,
-    kvToken: redisUrl ? 'tcp' : restToken,
+    kvUrl: firestore ? (e.FIRESTORE_DB ?? '').trim() || '(default)' : redisUrl || restUrl,
+    kvToken: firestore ? 'firestore' : redisUrl ? 'tcp' : restToken,
     appOrigin: e.APP_ORIGIN ?? 'https://masha7000.vercel.app',
   }
 }
