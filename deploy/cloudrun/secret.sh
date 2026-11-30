@@ -10,8 +10,12 @@ read -s -r -p "Paste $NAME and press Enter (it will not show): " V; echo
 [ -n "$V" ] || { echo "nothing pasted"; exit 1; }
 # Forgive what a copy usually brings along: NAME= in front, quotes, spaces.
 V=$(printf '%s' "$V" | sed -E 's/^[A-Za-z_]+=//; s/^["'"'"' ]+//; s/["'"'"' ]+$//')
+# Pasted twice by accident (Ctrl+V and a right-click paste): keep one copy.
+H=$(( ${#V} / 2 ))
+if (( ${#V} % 2 == 0 )) && [[ "${V:0:H}" == "${V:H}" ]]; then V=${V:0:H}; echo "(it was pasted twice; kept one copy)"; fi
 if [[ "$NAME" == *REDIS_URL ]]; then
   case "$V" in
+    *redis://*redis://*|*rediss://*rediss://*) echo "NOT SAVED: two addresses were pasted. Paste only one."; exit 1 ;;
     redis://*|rediss://*) ;;
     *\**) echo "NOT SAVED: these are the stars Vercel shows. Click the eye icon first, then copy."; exit 1 ;;
     *) echo "NOT SAVED: it should start with redis://. Copy the whole line value from Vercel."; exit 1 ;;
