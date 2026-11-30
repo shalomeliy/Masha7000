@@ -1,16 +1,17 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { ClipboardList } from 'lucide-react'
-import { ChoiceList } from '../../components/ChoiceList'
 import { Sheet } from '../../components/Sheet'
-import { useSaveSettings, useSettings } from '../../lib/data/useFeatures'
-import { dailyReport, DEFAULT_REPORT_HOUR, REPORT_HOURS, reportDue, type ReportItem } from '../../lib/dailyReport'
+import { useSettings } from '../../lib/data/useFeatures'
+import { dailyReport, scheduleOf, sendDue, type ReportItem } from '../../lib/dailyReport'
+import { onReportOpen, takeReportOpen } from '../../lib/dailyReportOpen'
 import type { GapContext } from '../../lib/gaps'
 import type { ShiftRecord, Worker } from '../../types/models'
 import { tx } from '../../i18n'
 
 // "דוח יומי" on the calendar (the owner's request, 2026-11-28): the jobs of the next two days that
-// still have a problem, and missing data. Computed here, free. From the chosen hour (settings.json,
-// default 18:00) the button turns orange while something is open, until opened that day.
+// still have a problem, and missing data. Computed here, free. With the schedule on (Settings > עבודות
+// ושיבוץ > דוח יומי, off by default) the report opens by itself at its hour, and the button is orange
+// while something is open, until opened that day.
 
 // The worker's form loads only when a worker line is tapped, so the calendar stays light.
 const WorkerSheet = lazy(() => import('../workers/WorkersSection').then((m) => ({ default: m.WorkerSheet })))
@@ -33,18 +34,23 @@ const markSeen = (today: string) => {
 
 export function DailyReport({ ctx, today, onOpenShift }: { ctx: GapContext; today: string; onOpenShift: (r: ShiftRecord) => void }) {
   const settings = useSettings()
-  const save = useSaveSettings()
-  const hour = settings.data?.dailyReportHour ?? DEFAULT_REPORT_HOUR
+  const schedule = scheduleOf(settings.data)
   const [open, setOpen] = useState(false)
   const [seen, setSeen] = useState(seenOn)
   const [worker, setWorker] = useState<Worker | null>(null)
   const items = dailyReport(ctx, today)
-  const alert = items.length > 0 && reportDue(new Date(), hour) && seen !== today
+  const alert = items.length > 0 && sendDue(schedule, new Date()) && seen !== today
   const show = () => {
     setOpen(true)
     markSeen(today)
     setSeen(today)
   }
+  // The schedule asked for the report (src/App.tsx ReportSchedule): open it here.
+  useEffect(() => {
+    if (takeReportOpen()) show()
+    return onReportOpen(() => takeReportOpen() && show())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const pick = (i: ReportItem) => {
     const r = i.shiftId && ctx.records.find((x) => x.id === i.shiftId)
     const w = i.workerId && ctx.workers.find((x) => x.id === i.workerId)
@@ -86,13 +92,7 @@ export function DailyReport({ ctx, today, onOpenShift }: { ctx: GapContext; toda
           {items.length === 0 && <p className="text-sm text-emerald-300">{tx('אין חוסרים ואין בעיות למחר ולמחרתיים.')}</p>}
           {group('urgent', tx('דחוף: מחר ומחרתיים'))}
           {group('data', tx('פרטים חסרים'))}
-          <ChoiceList
-            label={tx('שעת הדוח')}
-            value={hour}
-            options={REPORT_HOURS.map((h) => ({ value: h, label: h }))}
-            onChange={(v) => save.mutate({ dailyReportHour: v })}
-          />
-          <p className="text-xs text-slate-400">{tx('מהשעה הזו הכפתור ביומן נצבע כתום כשיש מה לטפל. אפשר גם לשאול את Shali "מה בדוח היומי".')}</p>
+          <p className="text-xs text-slate-400">{tx('שליחה אוטומטית, שעה ותדירות: בהגדרות > עבודות ושיבוץ > דוח יומי. אפשר גם לשאול את Shali "מה בדוח היומי".')}</p>
         </div>
       </Sheet>
       {worker && (
