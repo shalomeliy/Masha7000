@@ -1,3 +1,4 @@
+import { createClient } from 'redis'
 import { openWith } from '../api/_lib/crypto.js'
 import { KEYS } from '../api/_lib/kv.js'
 import { firestoreKv } from '../api/_lib/kvFirestore.js'
@@ -26,6 +27,15 @@ export function upstash(url: string, token: string, fetchFn: typeof fetch = fetc
     if (!res.ok) throw new Error(`upstash ${res.status}`)
     return ((await res.json()) as { result: T }).result
   }
+}
+
+/** The live store over a plain Redis connection (Vercel's Redis, `REDIS_URL`): the same commands, read only. */
+export async function redisSource(url: string): Promise<{ src: Upstash; close: () => Promise<void> }> {
+  const client = createClient({ url, RESP: 2 })
+  client.on('error', () => {})
+  await client.connect()
+  const src = (async (...args: (string | number)[]) => client.sendCommand(args.map(String))) as Upstash
+  return { src, close: async () => void (await client.quit()) }
 }
 
 /** A short label for counting, with no ids or emails in it. */
@@ -86,22 +96,28 @@ export async function migrate(src: Upstash, dst: Target | null, log: (line: stri
 }
 
 async function main() {
+  const redisUrl = (process.env.SOURCE_REDIS_URL ?? '').trim()
   const url = (process.env.UPSTASH_URL ?? '').trim()
   const token = (process.env.UPSTASH_TOKEN ?? '').trim()
-  if (!url || !token) throw new Error('UPSTASH_URL and UPSTASH_TOKEN are needed (from Secret Manager)')
+  if (!redisUrl && !(url && token)) throw new Error('SOURCE_REDIS_URL, or UPSTASH_URL and UPSTASH_TOKEN, are needed (from Secret Manager)')
+  const tcp = redisUrl ? await redisSource(redisUrl) : null
   const dry = process.argv.includes('--dry-run')
   // The copied data is sealed with SESSION_KEY: the Cloud Run copy is useless unless it has the same key.
   const key = (process.env.SESSION_KEY ?? '').trim()
-  const src = upstash(url, token)
+  const src = tcp?.src ?? upstash(url, token)
   const sample = await src<string | null>('GET', KEYS.refresh)
   const matches = !!key && !!sample && (await openWith(key, sample)) !== null
   console.log(`SESSION_KEY matches the live data: ${matches ? 'yes' : 'NO'}`)
   if (!matches && !dry) throw new Error('not copying: SESSION_KEY on Cloud Run is not the one the live data was sealed with')
-  await migrate(upstash(url, token), dry ? null : firestoreKv((process.env.FIRESTORE_DB ?? '').trim() || '(default)'))
+  try {
+    await migrate(src, dry ? null : firestoreKv((process.env.FIRESTORE_DB ?? '').trim() || '(default)'))
+  } finally {
+    await tcp?.close()
+  }
 }
 
 if (process.argv[1]?.endsWith('migrateKv.js')) {
-  main().catch((e) => {
+  main().then(() => process.exit(0), (e) => {
     console.error('FAILED', (e as Error).message)
     process.exit(1)
   })
