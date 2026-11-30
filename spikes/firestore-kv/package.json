@@ -1,0 +1,8 @@
+{
+  "name": "firestore-kv-spike",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22" },
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "@google-cloud/firestore": "^7.11.0" }
+}
