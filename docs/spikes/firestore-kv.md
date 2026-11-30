@@ -25,13 +25,32 @@ correct under races (2FA one-time codes, rate limits) and fast enough from Cloud
    window's expiry into `incr` (rate.ts, budget, stt, tts already put the time window in the key).
 3. Emulator timings mean nothing for production. The real numbers come from Cloud Run in `me-west1`.
 
-## Waiting for: the real run in Tel Aviv
+## The real run in Tel Aviv (2026-11-30, Cloud Run me-west1 -> Firestore me-west1)
+
+All 16 checks pass, twice. Milliseconds, run 2 (run 1, with the wake-up, was the same except two slow outliers):
+
+| op | p50 | p95 | max |
+|---|---|---|---|
+| get | 13 | 17 | 20 |
+| get (missing) | 12 | 15 | 16 |
+| set | 17 | 19 | 20 |
+| isMember | 12 | 16 | 17 |
+| claim | 17 | 20 | 20 |
+| incr | 31 | 36 | 37 |
+| pushKeep (keep 1000) | 34 | 48 | 48 |
+| list 50 | 19 | 28 | 28 |
+
+1100 writes of ~600 bytes, 110 at a time: 1.7 s. The named database came up with `freeTier: true`.
+
+## How it was run
 
 `deploy.sh` (separate test database `kv-spike`, private Cloud Run service), `test.sh`, then `cleanup.sh`.
 
 Target for GO: every check passes in Tel Aviv, and `get` p50 under 20 ms, `claim`/`incr` p50 under 40 ms
 (Upstash from Vercel today is a cross-region call, so this should be the same or faster).
 
-## Verdict
+## Verdict: GO
 
-Pending the Tel Aviv run.
+Every target met (`get` 13 ms < 20, `claim` 17 and `incr` 31 < 40). For the port: `incr` reads back after the add
+(two calls, 31 ms); `pushKeep` counts on every push (34 ms) and could count only every few pushes if it matters.
+Next: `architecture-plan` for stage 3, after the owner's go. Clean up with `cleanup.sh`.
