@@ -67,9 +67,12 @@ test('deleting the account wipes the app data and keeps the language', async ({ 
   const go = page.getByRole('button', { name: 'כן, למחוק לצמיתות' })
   await expect(go).toBeDisabled()
   await page.getByLabel('כדי לאשר, כתוב: מחק').fill('מחק')
+  // The app deletes, then reloads at the start; the fake Drive then sets up its sample files again.
+  // Wait for that new load: waitForLoadState('load') alone returns at once on the page still open,
+  // and read the storage before the delete ran (failed CI on and off, 2026-11-28..29).
+  const reloaded = page.waitForEvent('load', { timeout: 15_000 })
   await go.click()
-  // The app reloads at the start; the fake Drive then sets up its sample files again.
-  await page.waitForLoadState('load')
+  await reloaded
   await page.getByRole('navigation').waitFor()
   await page.waitForLoadState('networkidle')
   const left = await page.evaluate(() => ({
