@@ -11,6 +11,7 @@ import { solve, type SolverOption } from './solvers'
 import type { AssistantExample, ExampleAction, Vehicle } from '../types/models'
 import { answerCar, CAR_WORD, carText, pickCar, plateDigits, readCar, type CarRef } from './vehicleRef'
 import { normalize, type Reader } from './voiceNormalize'
+import { absence, assignToJob, closeJob } from './freeEdits'
 
 // Voice commands the app does by itself, free and instant, without asking Claude (the user's request,
 // 2026-11-07: spend the Anthropic credit only on what really needs it). Two kinds:
@@ -40,9 +41,9 @@ export const WORK_START = /^(?:בדיק|בני|ביצוע|ביקור|בירור|
 // Places of two words: towns ("באר שבע", "קרית גת") and named sites ("קניון הדרים", "תחנת הכוח").
 const TOWN_FIRST = /^(?:קניון|תחנת|מרכז|אזור|פארק|מתחם|בניין|נמל|כביש|מחלף|צומת|רחוב|שכונת|מפעל|חוות|קיבוץ|מושב|מושבת|באר|קרית|קריית|בית|מצפה|ראש|תל|כפר|נווה|גבעת|רמת|מעלה|אור|עין|מגדל|נוף|שדה|פתח|ראשון|נס|גן|יד|מבשרת|זכרון|אבן|קצרין|רמת)$/
 // "העבודה" is a job that exists, "עבודות" more than one: not one new job.
-const OTHER_JOB = /^(?:ו?ה|של|ו?ב|ו?ל)עבוד(?:ה|ות)$|^ו?עבודות$/
+export const OTHER_JOB = /^(?:ו?ה|של|ו?ב|ו?ל)עבוד(?:ה|ות)$|^ו?עבודות$/
 // Small words that carry no meaning in a command.
-const FILLER = new Set(['לי', 'את', 'עם', 'של', 'גם', 'ו', 'אני', 'צריך', 'רוצה', 'בבקשה', 'יש', 'עוד', 'ועוד', 'כולל', 'אתר', 'ה', 'אחד', 'אחת', 'הוא', 'היא', 'תודה', 'טוב', 'אוקיי'])
+export const FILLER = new Set(['לי', 'את', 'עם', 'של', 'גם', 'ו', 'אני', 'צריך', 'רוצה', 'בבקשה', 'יש', 'עוד', 'ועוד', 'כולל', 'אתר', 'ה', 'אחד', 'אחת', 'הוא', 'היא', 'תודה', 'טוב', 'אוקיי'])
 // Words that are never a worker's name, even when one sounds close ("חולה" is not "חולדה").
 const NOT_NAMES = ['מישהו', 'מישהי', 'כולם', 'אף', 'הבן', 'הבת', 'הילד', 'הילדה', 'אשתי', 'בעלי', 'אמא', 'אבא', 'הם', 'הן', 'אתה', 'את', 'שלי', 'שלו', 'שלה']
 const COMMON = new Set([
@@ -889,7 +890,8 @@ function newWorker(text: string, d: AppData, now: Date): Local {
 
 /** The first sentence of a conversation: handled here, or null for Claude. */
 export function handleFree(text: string, d: AppData, L: Learned, now = new Date()): Local {
-  const done = fixed(text, d, now) ?? newWorker(text, d, now) ?? moveJob(text, d, L, now)
+  // Read before layer 1: "לא יכול" and "לא בוצעה" are values here, not corrections.
+  const done = fixed(text, d, now) ?? newWorker(text, d, now) ?? moveJob(text, d, L, now) ?? absence(text, d, L, now) ?? closeJob(text, d, L, now) ?? assignToJob(text, d, L, now)
   if (done) return done
   // Layer 1 of the templates: corrections inside the sentence, a start time, labels and filler.
   const n = normalize(text, reader(d, L, now))

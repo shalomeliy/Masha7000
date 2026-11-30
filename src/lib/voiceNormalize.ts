@@ -17,6 +17,9 @@ export type Norm = { text: string; startTime?: string; notes: string[] } | { cla
 // Words that start a correction. "אתה יודע מה" is one, said as three words.
 const MARK = /^(?:לא|בעצם|רגע|סליחה|טעיתי|אופס|במקום|אלא|תתקן|תקן)$/
 const MARK3 = /^אתה יודע מה$/
+// Soft words: a correction when a value of the same kind comes before and after, otherwise only filler
+// (the owner, 2026-11-30: "רגע" is a filler word, never the job's description).
+const SOFT = /^(?:רגע|אה|אהה|אמ|אממ|אממם|אהמ)$/
 // Filler that changes nothing in a command (on top of the free path's own).
 const FILL = new Set(['תקשיב', 'תשמע', 'אנחנו', 'אז', 'עכשיו', 'בסדר', 'כזה', 'ככה', 'שם', 'בשביל', 'אצלנו'])
 const FILL2 = [/^את זה$/, /^יש לי$/, /^אני רוצה$/, /^אני צריך$/]
@@ -119,8 +122,8 @@ export function normalize(text: string, reader: Reader): Norm {
       i++
       continue
     }
-    // "יום שני מטפסים" after a day was said, or before a certification: "יום" and "2 מטפסים", not Monday.
-    if (/^ב?יום$/.test(ws[i]) && ws[i + 1] === 'שני' && countWord(ws[i + 2] ?? '')) {
+    // "יום שני מטפסים" / "לילה שני מטפסים" before a certification: the kind and "2 מטפסים", not Monday.
+    if (/^ב?(?:יום|לילה)$/.test(ws[i]) && ws[i + 1] === 'שני' && countWord(ws[i + 2] ?? '')) {
       out.push(ws[i], '2')
       i++
       continue
@@ -138,8 +141,13 @@ export function normalize(text: string, reader: Reader): Norm {
   // 2. Corrections: marker(s), then one value; the value of the same kind before it is dropped.
   for (let i = 0; i < ws.length; i++) {
     let k = i
-    while (k < ws.length && (MARK.test(ws[k]) || MARK3.test(ws.slice(k, k + 3).join(' ')))) k += MARK.test(ws[k]) ? 1 : 3
+    while (k < ws.length && (MARK.test(ws[k]) || SOFT.test(ws[k]) || MARK3.test(ws.slice(k, k + 3).join(' ')))) k += MARK.test(ws[k]) || SOFT.test(ws[k]) ? 1 : 3
     if (k === i) continue
+    const soft = ws.slice(i, k).every((w) => SOFT.test(w))
+    const asFiller = () => {
+      ws = [...ws.slice(0, i), ...ws.slice(k)]
+      i--
+    }
     // The new value: the longest run of 1-4 words right after the markers that is one value.
     let len = 0
     let kind: Kind | null = null
@@ -149,6 +157,10 @@ export function normalize(text: string, reader: Reader): Norm {
         len = n
         break
       }
+    }
+    if (!kind && soft) {
+      asFiller()
+      continue
     }
     if (!kind) {
       // "לא" before a known value-less phrase ("לא יודע", "לא חולה") is not a correction this pass understands.
@@ -166,6 +178,10 @@ export function normalize(text: string, reader: Reader): Norm {
           break
         }
       }
+    }
+    if (!dropped && soft) {
+      asFiller()
+      continue
     }
     if (!dropped) return { claude: `a correction ("${ws.slice(k, k + len).join(' ')}") with nothing of its kind before it` }
   }

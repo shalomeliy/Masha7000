@@ -135,7 +135,7 @@ describe('jobs learned from Claude', () => {
       'תזכור שאבי לא עושה לילות בכלל',
       'מי בדרך כלל עובד באילת?',
       // Moving a job is free since 2026-11-30 ("templates: move a job").
-      'תסגור את העבודה באילת אתר 123, הסתיימה',
+      // Closing a night job is free since 2026-11-30 ("templates: absences, closing, a worker into a job").
       'תמחק את העבודה של מחר בערד 17',
       // A worker named for a new job is free since 2026-11-30 ("templates: workers named for a new job").
       'כמה מטפסים יש לי מחר',
@@ -852,5 +852,54 @@ describe('templates: words learned from repeats', () => {
       ],
     })
     expect([...(learn(e.assistantExamples, e).filler ?? [])]).toEqual([])
+  })
+})
+
+// Templates, layer 2, round 2 (the owner, 2026-11-30).
+describe('templates: "רגע" is filler unless it corrects', () => {
+  it('drops it when no value of its kind comes before', () => {
+    expect(job(run('תפתח עבודה רגע מחר במצפה רמון לילה שני מטפסים'))).toMatchObject({ date: '2026-11-08', jobDescription: '' })
+    expect(job(run('תפתח עבודה מחר במצפה רמון לילה שני מטפסים רגע'))).toMatchObject({ jobDescription: '' })
+    expect(job(run('תפתח עבודה מחר במצפה רמון לילה רגע יום'))?.shiftKindId).toBe('s1') // still a correction
+  })
+})
+
+describe('templates: absences, closing, a worker into a job', () => {
+  const S = (id: string, date: string, location: string, kind: string, crew: string[] = []) => ({ ...shift(id, date, location, crew.map((c) => [c, 'r1'] as [string, string]), ['r1']), shiftDefinitionId: kind })
+  const d = () => data({ shifts: [S('n', '2026-11-06', 'אילת אתר 123', 's2', ['w1']), S('t', '2026-11-08', 'ערד 17', 's1', ['w2']), S('x', '2026-11-07', 'מצפה רמון', 's1')] })
+  const p = (r: Local) => (r?.kind === 'propose' ? r.proposal : null)
+  it('an absence: kind, one day or a range, nights only', () => {
+    expect(p(run('תכניס אילוץ דני לוי מחר בחופש'))?.addConstraints).toEqual([{ workerId: 'w1', from: '2026-11-08', to: '2026-11-08', nightsOnly: false, note: '', kind: 'vacation' }])
+    expect(p(run('יוסי כהן במילואים מיום ראשון עד חמישי'))?.addConstraints).toEqual([expect.objectContaining({ workerId: 'w2', from: '2026-11-08', to: '2026-11-12', kind: 'reserve' })])
+    expect(p(run('אלי פרץ לא יכול מחר'))?.addConstraints).toEqual([expect.objectContaining({ workerId: 'w3', kind: '', nightsOnly: false })])
+    expect(p(run('רון מזרחי לא יכול מחר רק בלילות'))?.addConstraints).toEqual([expect.objectContaining({ workerId: 'w4', nightsOnly: true })])
+    const r = p(run('יוסי כהן בחופש מחר', d()))
+    expect(r?.summary).toBe('יוסי כהן בחופש מחר. שים לב, הוא משובץ בעבודה בערד 17 מחר. לאשר, או שיש עוד תיקון?')
+    expect(proposalErrors(r!, d())).toEqual([])
+  })
+  it('closes the one open night job, free', () => {
+    const r = p(run('תסגור את העבודה של אתמול באילת, הסתיימה', d()))
+    expect(r?.closeJobs).toEqual([{ shiftId: 'n', outcome: 'done', note: '', reasonIds: [] }])
+    expect(p(run('העבודה באילת אתר 123 נדחתה', d()))?.closeJobs[0].outcome).toBe('postponed')
+    expect(p(run('העבודה באילת אתר 123 בוצעה חלקית', d()))?.closeJobs[0].outcome).toBe('partial')
+    expect(p(run('העבודה באילת אתר 123 לא בוצעה', d()))?.closeJobs[0].outcome).toBe('postponed')
+    expect(run('תסגור את העבודה במצפה רמון, הסתיימה', d())).toEqual({ kind: 'say', text: expect.stringContaining('עבודת יום') })
+  })
+  it('puts a worker into a job that exists', () => {
+    const r = p(run('תשבץ את אלי פרץ לעבודה של מחר בערד 17', d()))
+    expect(r?.setCrews).toEqual([{ shiftId: 't', crew: [{ workerId: 'w2' }, { workerId: 'w3' }] }])
+    expect(r?.summary).toBe('אשבץ את אלי פרץ בעבודה בערד 17 מחר. לאשר, או שיש עוד תיקון?')
+    expect(run('תשבץ את יוסי כהן לעבודה של מחר בערד 17', d())).toEqual({ kind: 'say', text: 'יוסי כהן כבר בעבודה בערד 17.' })
+  })
+  it('anything unclear goes to Claude', () => {
+    for (const said of [
+      'תזכור שאבי לא עושה לילות בכלל',
+      'דני בחופש', // no day
+      'דני ויוסי בחופש מחר', // two workers
+      'תסגור את העבודה באילת', // how did it end?
+      'תשבץ את אלי במקום יוסי לעבודה של מחר בערד 17',
+      'תשבץ את אלי לעבודה', // which job?
+    ])
+      expect(run(said, d()), said).toBeNull()
   })
 })
