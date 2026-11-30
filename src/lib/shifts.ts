@@ -59,7 +59,8 @@ const atMinute = (date: string, hhmm: string) => {
 /** A shift's start and end time: its own (urgent) or its type's. */
 export function shiftTimes(r: ShiftRecord, defs: ShiftDefinition[]): { start: string; end: string } {
   const def = defs.find((d) => d.id === r.shiftDefinitionId)
-  return { start: r.startTime ?? def?.startTime ?? SHIFT_START, end: r.endTime ?? def?.endTime ?? SHIFT_END }
+  // A start time of a job that is not urgent is shown only: the planner keeps the job type's hours.
+  return { start: (r.urgent ? r.startTime : undefined) ?? def?.startTime ?? SHIFT_START, end: r.endTime ?? def?.endTime ?? SHIFT_END }
 }
 
 /**
@@ -106,6 +107,7 @@ export function blankShift(date: string, from?: PendingJob): ShiftRecord {
     workKindIds: from?.workKindIds,
     ...(from?.vehicleId ? { vehicleId: from.vehicleId } : {}),
     ...(from?.vehicleModel ? { vehicleModel: from.vehicleModel } : {}),
+    ...(from?.startTime ? { startTime: from.startTime } : {}),
     fromJobId: from?.id,
   }
 }

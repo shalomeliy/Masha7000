@@ -339,6 +339,7 @@ function ShiftCard({
           {r.urgent && <span className="rounded-full bg-amber-500/20 px-2 py-0.5 font-semibold text-amber-300">{tx('דחופה מ-{startTime}', { startTime: r.startTime })}</span>}
           {def && <span className="rounded-full bg-slate-800 px-2 py-0.5 text-slate-300">{def.name}</span>}
           {def && !r.urgent && featureRules.hours && <span className="text-slate-300" dir="ltr">{hoursRange(def)}</span>}
+          {!r.urgent && r.startTime && <span className="text-slate-300">{tx('משעה {startTime}', { startTime: r.startTime })}</span>}
           {r.fromJobId && <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-sky-300">{tx('המשך של משימה קודמת')}</span>}
           {r.urgent && r.endDate && (
             <span className="text-slate-400">

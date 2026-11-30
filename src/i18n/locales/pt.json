@@ -1624,5 +1624,8 @@
  "שליחה אוטומטית: בהגדרות > עבודות ושיבוץ > דוח יומי מדליקים, בוחרים שעה ותדירות (כל יום, ראשון עד חמישי, או פעם בשבוע). בשעה הזו הדוח נפתח לבד. כברירת מחדל זה כבוי.": "Envio automático: em Configurações > Trabalhos e escala > Relatório diário, ligue e escolha horário e frequência (todos os dias, de domingo a quinta ou uma vez por semana). Nesse horário o relatório abre sozinho. Por padrão está desligado.",
  "שליחת הדוח": "Enviar o relatório",
  "שעת השליחה": "Horário de envio",
- "תדירות": "Frequência"
+ "תדירות": "Frequência",
+ "שעת התחלה (לא חובה)": "Hora de início (opcional)",
+ "משעה {startTime}": "A partir das {startTime}",
+ "אפשר לתקן באמצע המשפט, למשל \"מחר, לא, בעצם מחרתיים\": Shali לוקח את מה שנאמר אחרון. שעה שנאמרת (\"בשעה 7\") נשמרת כשעת ההתחלה של העבודה, ולא חובה להגיד אותה.": "Você pode se corrigir no meio da frase, por exemplo \"amanhã, não, depois de amanhã\": o Shali usa o que foi dito por último. Uma hora dita (\"às 7\") é salva como hora de início do trabalho, e não é obrigatório dizê-la."
 }

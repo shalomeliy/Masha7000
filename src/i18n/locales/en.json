@@ -1624,5 +1624,8 @@
  "שליחה אוטומטית: בהגדרות > עבודות ושיבוץ > דוח יומי מדליקים, בוחרים שעה ותדירות (כל יום, ראשון עד חמישי, או פעם בשבוע). בשעה הזו הדוח נפתח לבד. כברירת מחדל זה כבוי.": "Automatic sending: in Settings > Jobs and staffing > Daily report, turn it on and pick an hour and frequency (every day, Sunday to Thursday, or once a week). At that hour the report opens by itself. It is off by default.",
  "שליחת הדוח": "Send the report",
  "שעת השליחה": "Sending time",
- "תדירות": "Frequency"
+ "תדירות": "Frequency",
+ "שעת התחלה (לא חובה)": "Start time (optional)",
+ "משעה {startTime}": "From {startTime}",
+ "אפשר לתקן באמצע המשפט, למשל \"מחר, לא, בעצם מחרתיים\": Shali לוקח את מה שנאמר אחרון. שעה שנאמרת (\"בשעה 7\") נשמרת כשעת ההתחלה של העבודה, ולא חובה להגיד אותה.": "You can correct yourself mid-sentence, e.g. \"tomorrow, no, actually the day after\": Shali takes what was said last. A time you say (\"at 7\") is saved as the job's start time, and you don't have to say one."
 }

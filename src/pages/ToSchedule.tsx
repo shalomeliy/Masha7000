@@ -77,6 +77,7 @@ export function WaitingJobs() {
                         {tx('חייבים להיות: {v}', { v: fullNames(j.pinnedIds, workers.items).join(', ') })}
                       </span>
                     )}
+                    {j.startTime && <span className="block text-sm text-slate-400">{tx('משעה {startTime}', { startTime: j.startTime })}</span>}
                     {isOn('vehicles') && (j.vehicleId || j.vehicleModel) && <span className="block text-sm text-slate-400">{tx('רכב: {v}', { v: jobVehicleText(j, vehicles.items) })}</span>}
                     <span className="block text-sm text-slate-400">
                       {tx('צריך {v}', { v: staffingText(staffingFor(j.staffing, certs.items.map((c) => c.id)), certs.items) })}</span>
@@ -249,6 +250,9 @@ function JobForm({ job, onDone, onSchedule }: { job: PendingJob; onDone: () => v
   return (
     <>
       <ShiftDefField value={draft.shiftDefinitionId} onChange={(shiftDefinitionId) => setDraft((d) => ({ ...d, shiftDefinitionId }))} />
+      <Field label={tx('שעת התחלה (לא חובה)')}>
+        <input type="time" dir="ltr" value={draft.startTime ?? ''} onChange={(e) => setDraft((d) => ({ ...d, startTime: e.target.value || undefined }))} className={inputClass} />
+      </Field>
       <Field label={tx('מיקום')}>
         <input autoFocus value={draft.location} onChange={(e) => setDraft((d) => ({ ...d, location: e.target.value }))} className={inputClass} />
       </Field>

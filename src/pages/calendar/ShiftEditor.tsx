@@ -255,6 +255,9 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
             </label>
           )}
           <ShiftDefField value={draft.shiftDefinitionId} onChange={(id) => set('shiftDefinitionId', id)} />
+          <Field label={tx('שעת התחלה (לא חובה)')}>
+            <input type="time" dir="ltr" value={draft.startTime ?? ''} onChange={(e) => set('startTime', e.target.value || undefined)} className={inputClass} />
+          </Field>
         </>
       )}
 

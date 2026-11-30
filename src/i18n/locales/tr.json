@@ -1624,5 +1624,8 @@
  "שליחה אוטומטית: בהגדרות > עבודות ושיבוץ > דוח יומי מדליקים, בוחרים שעה ותדירות (כל יום, ראשון עד חמישי, או פעם בשבוע). בשעה הזו הדוח נפתח לבד. כברירת מחדל זה כבוי.": "Otomatik gönderim: Ayarlar > İşler ve planlama > Günlük rapor'da açın, saat ve sıklık seçin (her gün, pazardan perşembeye veya haftada bir). O saatte rapor kendiliğinden açılır. Varsayılan olarak kapalıdır.",
  "שליחת הדוח": "Raporu gönder",
  "שעת השליחה": "Gönderim saati",
- "תדירות": "Sıklık"
+ "תדירות": "Sıklık",
+ "שעת התחלה (לא חובה)": "Başlangıç saati (isteğe bağlı)",
+ "משעה {startTime}": "{startTime} itibarıyla",
+ "אפשר לתקן באמצע המשפט, למשל \"מחר, לא, בעצם מחרתיים\": Shali לוקח את מה שנאמר אחרון. שעה שנאמרת (\"בשעה 7\") נשמרת כשעת ההתחלה של העבודה, ולא חובה להגיד אותה.": "Cümlenin ortasında düzeltebilirsin, örneğin \"yarın, hayır, öbür gün\": Shali en son söyleneni alır. Söylenen saat (\"saat 7'de\") işin başlangıç saati olarak kaydedilir; söylemek zorunlu değil."
 }

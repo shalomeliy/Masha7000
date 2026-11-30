@@ -1624,5 +1624,8 @@
  "שליחה אוטומטית: בהגדרות > עבודות ושיבוץ > דוח יומי מדליקים, בוחרים שעה ותדירות (כל יום, ראשון עד חמישי, או פעם בשבוע). בשעה הזו הדוח נפתח לבד. כברירת מחדל זה כבוי.": "Pengiriman otomatis: di Pengaturan > Pekerjaan dan penjadwalan > Laporan harian, nyalakan lalu pilih jam dan frekuensi (setiap hari, Minggu sampai Kamis, atau seminggu sekali). Pada jam itu laporan terbuka sendiri. Bawaannya mati.",
  "שליחת הדוח": "Kirim laporan",
  "שעת השליחה": "Jam pengiriman",
- "תדירות": "Frekuensi"
+ "תדירות": "Frekuensi",
+ "שעת התחלה (לא חובה)": "Jam mulai (opsional)",
+ "משעה {startTime}": "Mulai {startTime}",
+ "אפשר לתקן באמצע המשפט, למשל \"מחר, לא, בעצם מחרתיים\": Shali לוקח את מה שנאמר אחרון. שעה שנאמרת (\"בשעה 7\") נשמרת כשעת ההתחלה של העבודה, ולא חובה להגיד אותה.": "Anda bisa mengoreksi di tengah kalimat, misalnya \"besok, bukan, lusa\": Shali mengambil yang diucapkan terakhir. Jam yang disebut (\"jam 7\") disimpan sebagai jam mulai pekerjaan, dan tidak wajib disebut."
 }

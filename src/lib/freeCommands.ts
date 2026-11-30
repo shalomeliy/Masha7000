@@ -10,6 +10,7 @@ import { workerState } from './workerState'
 import { solve, type SolverOption } from './solvers'
 import type { AssistantExample, ExampleAction, Vehicle } from '../types/models'
 import { answerCar, CAR_WORD, carText, pickCar, plateDigits, readCar, type CarRef } from './vehicleRef'
+import { normalize, type Reader } from './voiceNormalize'
 
 // Voice commands the app does by itself, free and instant, without asking Claude (the user's request,
 // 2026-11-07: spend the Anthropic credit only on what really needs it). Two kinds:
@@ -93,7 +94,7 @@ export function dayText(date: string, now: Date): string {
   return `ביום ${DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}`
 }
 
-interface Found {
+export interface Found {
   date?: string
   shiftKindId?: string
   location?: string
@@ -109,7 +110,7 @@ interface Found {
 }
 
 /** Everything in the sentence that the app's own lists explain. */
-export function find(said: string, d: AppData, aliases: Record<string, string>, now: Date, protect: Set<string> = new Set()): Found {
+export function find(said: string, d: AppData, aliases: Record<string, string>, now: Date, protect: Set<string> = new Set(), noCars = false): Found {
   const ws = words(said)
   const used = new Array<boolean>(ws.length).fill(false)
   const out: Found = { staffing: [], workerIds: [], unsure: [], rest: [], restAt: [] }
@@ -119,7 +120,8 @@ export function find(said: string, d: AppData, aliases: Record<string, string>, 
   const isDayWord = (w: string) => /^(?:ב|ל)?יום$/.test(w)
   // A vehicle first: its make or model is never read as a worker, a place or a certification.
   const stop = (w: string) => FILLER.has(w) || COMMON.has(w) || JOB_VERBS.has(w) || protect.has(w) || DAYS.includes(w) || /^ו?[בל]?(?:עבודה|עבודת)$/.test(w)
-  out.vehicle = readCar(ws, used, d.vehicles ?? [], stop)
+  // `noCars`: layer 1 reads bits of a sentence many times, and matching makes by sound is slow.
+  out.vehicle = noCars ? undefined : readCar(ws, used, d.vehicles ?? [], stop)
 
   // Places: all the words of a known place, in a row (the first maybe with ב/ל).
   // Places: the list, and every place a job was already at (said once, known from then on).
@@ -341,22 +343,25 @@ export function learn(examples: AssistantExample[], d: AppData): Learned {
     const a = ex.action
     if (!a) continue
     const then = new Date(ex.createdAt)
+    // Learn from the sentence as layer 1 reads it: no filler, labels, time or corrected values in the template.
+    const n = normalize(a.said, reader(d, L, then))
+    const text = 'claude' in n ? a.said : n.text
     if (a.type === 'job') {
-      let f = find(a.said, d, L.aliases, then)
+      let f = find(text, d, L.aliases, then)
       // A certification Claude understood by a word the list does not hold: the word after its count is its name.
       // Examples saved while roles existed have no `certId` and teach nothing here.
-      const ws = words(a.said)
+      const ws = words(text)
       for (const s of a.job.staffing) {
         if (!s.certId || f.staffing.some((x) => x.certId === s.certId)) continue
         const i = ws.findIndex((w, k) => NUMBERS[ws[k - 1] ?? ''] === s.count && f.rest.includes(w))
         if (i >= 0 && !partOfLonger(singular(bare(ws[i])), s.certId, d)) L.aliases[singular(bare(ws[i]))] = s.certId
       }
-      f = find(a.said, d, L.aliases, then)
+      f = find(text, d, L.aliases, then)
       // The action's own values are slots, never part of the template, also when the lists did not explain them.
       const slots = slotWords([a.job.jobDescription, a.job.location])
       L.job.words.push(f.rest.map(bare).filter((w, k) => !slots.has(w) && !slots.has(f.rest[k]) && !isValue(w) && !ASSIGN.test(w)))
     } else {
-      const f = find(a.said, d, L.aliases, then)
+      const f = find(text, d, L.aliases, then)
       const w = d.workers.find((x) => x.id === a.workerId)
       // The worker's name is a slot: it is the name said, however it was spelled.
       const name = f.rest.filter((x) => w && (closeName(x, w.firstName) || closeName(bare(x), w.firstName) || closeName(x, w.lastName)))
@@ -384,7 +389,7 @@ const said = (examples: string[][], rest: string[]) => examples.some((ws) => ws.
 // ---- Handling a sentence ----
 
 export interface PendingJob {
-  job: { date: string; shiftKindId: string; location: string; jobDescription: string; staffing: { count: number; certificationIds?: string[] }[]; autoAssign: boolean; vehicleId?: string }
+  job: { date: string; shiftKindId: string; location: string; jobDescription: string; staffing: { count: number; certificationIds?: string[] }[]; autoAssign: boolean; vehicleId?: string; startTime?: string }
   missing: JobField[]
   note?: string // said first in the read-back: a vehicle whose make or model was said wrong
   kindOpen?: boolean // the manager said he does not know the kind yet: it is not asked again
@@ -523,14 +528,15 @@ function jobProposal(job: PendingJob['job'], d: AppData, now: Date, note = ''): 
     const r = cert || (s.count === 1 ? 'עובד אחד' : 'עובדים')
     return s.count === 1 ? r : `${s.count} ${r}`
   })
-  const when = job.date ? `${kind ? `${kind} ` : ''}${dayText(job.date, now)}` : `${kind ? `${kind}, ` : 'בלי סוג משמרת, '}בלי תאריך, לרשימת לשיבוץ`
+  const at = job.startTime ? ` משעה ${job.startTime}` : ''
+  const when = job.date ? `${kind ? `${kind} ` : ''}${dayText(job.date, now)}${at}` : `${kind ? `${kind}, ` : 'בלי סוג משמרת, '}בלי תאריך${at}, לרשימת לשיבוץ`
   const parts = [when, job.location ? `ב${job.location}` : '', job.jobDescription].filter(Boolean)
   const need = staff.length ? ` צריך ${staff.join(' ו')}.` : ''
   const summary = `${note ? `${note} ` : ''}עבודה חדשה: ${parts.join(', ')}.${need}${carLine(d, job.vehicleId)}${job.autoAssign ? ' ואשבץ אנשים.' : ''} לאשר, או שיש עוד תיקון?`
   return {
     ...normalizeProposal({}),
     summary,
-    jobs: [{ ...job, staffing: job.staffing.map((s) => ({ ...s, certificationIds: s.certificationIds ?? [] })), workKindIds: [], note: '', nextJob: { location: '', jobDescription: '' }, crew: [], vehicleId: job.vehicleId ?? '' }],
+    jobs: [{ ...job, staffing: job.staffing.map((s) => ({ ...s, certificationIds: s.certificationIds ?? [] })), workKindIds: [], note: '', nextJob: { location: '', jobDescription: '' }, crew: [], vehicleId: job.vehicleId ?? '', startTime: job.startTime ?? '' }],
   }
 }
 
@@ -558,7 +564,7 @@ const isJobWord = (w: string, b: string, L: Learned) =>
   JOB_VERBS.has(w) || JOB_VERBS.has(b) || NEW_WORDS.has(b) || b === 'עבודה' || b === 'משמרת' || ASSIGN.test(b) || L.job.words.some((x) => x.includes(b))
 
 /** A new job said the way a learned one was. */
-function learnedJob(text: string, d: AppData, L: Learned, now: Date): Local {
+function learnedJob(text: string, d: AppData, L: Learned, now: Date, startTime = ''): Local {
   const f = find(text, d, L.aliases, now, L.protect)
   if (f.workerIds.length || f.unsure.length) return null // naming workers is beyond what was learned
   if (!jobSaid(f, text, L)) return null
@@ -613,6 +619,7 @@ function learnedJob(text: string, d: AppData, L: Learned, now: Date): Local {
     staffing: f.staffing.map((x) => ({ count: x.count, ...(x.certId ? { certificationIds: [x.certId] } : {}) })),
     autoAssign: rest.some((w) => ASSIGN.test(w)),
     ...(car ? { vehicleId: car.vehicle.id } : {}),
+    ...(startTime ? { startTime } : {}),
   }
   const missing = missingOf(job)
   if (missing.length) return { kind: 'ask', question: QUESTIONS[missing[0]](d), pending: { job, missing, ...(car?.note ? { note: car.note } : {}) } }
@@ -858,7 +865,22 @@ function newWorker(text: string, d: AppData, now: Date): Local {
 
 /** The first sentence of a conversation: handled here, or null for Claude. */
 export function handleFree(text: string, d: AppData, L: Learned, now = new Date()): Local {
-  return fixed(text, d, now) ?? newWorker(text, d, now) ?? freeDates(text, d, L, now) ?? learnedSick(text, d, L, now) ?? carToJob(text, d, L, now) ?? learnedJob(text, d, L, now)
+  const done = fixed(text, d, now) ?? newWorker(text, d, now)
+  if (done) return done
+  // Layer 1 of the templates: corrections inside the sentence, a start time, labels and filler.
+  const n = normalize(text, reader(d, L, now))
+  if ('claude' in n) return null
+  const t = n.text
+  // A start time belongs only to a new job.
+  if (n.startTime) return learnedJob(t, d, L, now, n.startTime)
+  return freeDates(t, d, L, now) ?? learnedSick(t, d, L, now) ?? carToJob(t, d, L, now) ?? learnedJob(t, d, L, now)
+}
+
+/** How layer 1 reads words with this team's lists and what was learned. */
+export const reader = (d: AppData, L: Learned, now: Date): Reader => {
+  // Layer 1 reads only bits of the sentence, many times: without vehicles (slow to match by sound, and a
+  // correction of a vehicle goes to Claude anyway). The whole sentence is read again with them after.
+  return { read: (said) => find(said, d, L.aliases, now, L.protect, true), words }
 }
 
 // ---- Vehicles: "תוסיף לעבודה בערד את רכב 678" (the user's request, 2026-11-15, built in) ----
@@ -1110,7 +1132,12 @@ export function claudePart(split: Split, full: string): string {
  * For a first sentence that handleFree did not do: why not, and what the free path did understand.
  * Written for the developer who reads the log and teaches the next action (skill free-commands), so in English.
  */
-export function whyNotFree(text: string, d: AppData, L: Learned, now = new Date()): { reason: string; understood: string } {
+export function whyNotFree(said: string, d: AppData, L: Learned, now = new Date()): { reason: string; understood: string } {
+  const n = normalize(said, reader(d, L, now))
+  if ('claude' in n) return { reason: `layer 1 (corrections, time, labels): ${n.claude}`, understood: whyNotFreeText(said, d, L, now).understood }
+  return whyNotFreeText(n.text, d, L, now)
+}
+function whyNotFreeText(text: string, d: AppData, L: Learned, now: Date): { reason: string; understood: string } {
   const f = find(text, d, L.aliases, now, L.protect)
   const rest = f.rest.map(bare)
   const q = (ws: string[]) => ws.map((w) => `"${w}"`).join(', ')

@@ -71,6 +71,7 @@ export interface ProposedJob {
   nextJob: { location: string; jobDescription: string } // "לינה" only: the job after the night; empty otherwise
   crew: { workerId: string }[] // workers the manager named for the new job; [] = none named
   vehicleId?: string // the vehicle it goes out with ('' = none)
+  startTime?: string // HH:mm, when the job starts; '' = not said (never required)
 }
 
 export interface Proposal extends Edits {
@@ -242,6 +243,7 @@ export function snapshot(d: AppData, now = new Date(), said = '') {
         ...(s.closure ? { closed: s.closure.outcome, ...(s.closure.note ? { closedNote: s.closure.note } : {}) } : {}),
         ...(s.pinnedIds?.length ? { pinned: s.pinnedIds.map(workerName) } : {}),
         ...(s.vehicleId ? { vehicle: carOf(s.vehicleId) } : {}),
+        ...(s.startTime && !s.urgent ? { startTime: s.startTime } : {}),
       })),
     waitingJobs: d.pendingJobs
       .filter((j) => isWaiting(j, d.shifts))
@@ -252,6 +254,7 @@ export function snapshot(d: AppData, now = new Date(), said = '') {
         kind: name(j.shiftDefinitionId ?? '', d.shiftDefinitions),
         needs: staffingNames(j.staffing),
         ...(j.vehicleId ? { vehicle: carOf(j.vehicleId) } : {}),
+        ...(j.startTime ? { startTime: j.startTime } : {}),
         ...(j.note?.trim() ? { note: j.note.trim().slice(0, 200) } : {}),
         ...(j.reasonIds.length ? { postponedFor: j.reasonIds.map((id) => name(id, d.postponeReasons)).filter(Boolean) } : {}),
         ...(j.pinnedIds?.length ? { pinned: j.pinnedIds.map(workerName) } : {}),
@@ -287,6 +290,7 @@ export function proposalErrors(p: Proposal, d: AppData): string[] {
       if (!w) errors.push(`${n}: אין עובד עם id "${m.workerId}"`)
     }
     if (j.vehicleId && !has(d.vehicles, j.vehicleId)) errors.push(`${n}: אין רכב עם id "${j.vehicleId}"`)
+    if (j.startTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(j.startTime)) errors.push(`${n}: שעת התחלה צריכה להיות HH:mm`)
   })
   for (const id of p.forgetNoteIds) if (!has(d.assistantNotes, id)) errors.push(`אין הערה שמורה עם id "${id}"`)
   for (const id of p.assignShiftIds) if (!has(d.shifts, id)) errors.push(`אין עבודה ביומן עם id "${id}"`)
@@ -463,6 +467,7 @@ export function applyProposal(p: Proposal, before: AppData, now = new Date()): A
       ...(j.shiftKindId ? { shiftDefinitionId: j.shiftKindId } : {}),
       ...(workKindIds.length ? { workKindIds } : {}),
       ...(car ? { vehicleId: car.id, ...(modelOf(car) ? { vehicleModel: modelOf(car) } : {}) } : {}),
+      ...(j.startTime ? { startTime: j.startTime } : {}),
     }
     if (car) report.push(tx('הוספתי לעבודה ב{where} את רכב {car}', { where: base.location || oneLine(base.jobDescription), car: carText(car) }))
     const kind = d.shiftDefinitions.find((s) => s.id === j.shiftKindId)
@@ -718,6 +723,7 @@ export function normalizeProposal(raw: unknown): Proposal {
         nextJob: { location: S(next.location), jobDescription: S(next.jobDescription) },
         crew: A(j.crew, (m) => ({ workerId: S(m.workerId) })).filter((m, k, list) => m.workerId && list.findIndex((x) => x.workerId === m.workerId) === k),
         vehicleId: S(j.vehicleId),
+        startTime: S(j.startTime),
       }
     }),
     assignShiftIds: SS(p.assignShiftIds),

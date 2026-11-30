@@ -703,3 +703,65 @@ describe('a team with shifts by hours (smart onboarding stage 2)', () => {
     expect(job(run('תפתח עבודה מחר בערב בערד 17 החלפת אנטנה', hourly))?.shiftKindId).not.toBe('e')
   })
 })
+
+// Templates, layer 1 (the owner, 2026-11-30; docs/spikes/voice-templates.md): values in any order,
+// corrections inside the sentence (the last value of a kind wins), a start time, label words and filler.
+describe('templates: corrections, start time and labels in one sentence', () => {
+  const sick = (r: Local) => (r?.kind === 'propose' ? r.proposal.summary : r?.kind ?? null)
+  it("the owner's example: corrected day, a time, any order", () => {
+    expect(job(run('אני צריך את זה מחר, לא, אתה יודע מה, מחרתיים, עבודה בערד 17 בשעה 7, ביום, עם 2 מטפסים'))).toMatchObject({
+      date: '2026-11-09',
+      shiftKindId: 's1',
+      location: 'ערד 17',
+      startTime: '07:00',
+      staffing: [{ count: 2, certificationIds: ['r1'] }],
+    })
+  })
+  it('corrects a place, a kind and a count', () => {
+    expect(job(run('תפתח עבודה מחר בערד 17, לא סליחה, במצפה רמון, לילה, 3 מטפסים, החלפת אנטנה'))).toMatchObject({ location: 'מצפה רמון', shiftKindId: 's2', jobDescription: 'החלפת אנטנה' })
+    expect(job(run('תפתח עבודה במצפה רמון לילה, רגע, יום, שני מטפסים, מחר'))).toMatchObject({ shiftKindId: 's1', jobDescription: '', staffing: [{ count: 2, certificationIds: ['r1'] }] })
+    expect(job(run('תפתח עבודה מחר במצפה רמון שני מטפסים לא שלושה מטפסים יום'))).toMatchObject({ staffing: [{ count: 3, certificationIds: ['r1'] }] })
+  })
+  it('"יום שני מטפסים" is a day job with two climbers, not Monday', () => {
+    expect(job(run('תפתח עבודה מחרתיים ב-7 בבוקר במצפה רמון יום שני מטפסים החלפת אנטנה'))).toMatchObject({ date: '2026-11-09', shiftKindId: 's1', startTime: '07:00', staffing: [{ count: 2 }] })
+  })
+  it('reads the start time in words and in the evening, and keeps it in the read-back', () => {
+    const r = run('תפתח עבודה מחר בשבע בערב במצפה רמון לילה שלושה מטפסים')
+    expect(job(r)).toMatchObject({ startTime: '19:00', jobDescription: '' })
+    expect(r?.kind === 'propose' && r.proposal.summary).toContain('משעה 19:00')
+    expect(job(run('תפתח עבודה מחר במצפה רמון יום שני מטפסים בשעה 7 לא בשעה 8'))?.startTime).toBe('08:00')
+    expect(job(run('תפתח עבודה מחר במצפה רמון יום שני מטפסים'))?.startTime).toBe('')
+  })
+  it('keeps the time when a detail is still asked for', () => {
+    const r = run('תפתח עבודה מחר בשעה 6 במצפה רמון')
+    expect(r).toMatchObject({ kind: 'ask', pending: { job: { startTime: '06:00' } } })
+  })
+  it('a date with its month, and filler, label words and verbs with ש', () => {
+    expect(job(run('תפתח עבודה ב-7 לדצמבר בערד 17 יום שני מטפסים'))).toMatchObject({ date: '2026-12-07', shiftKindId: 's1' })
+    expect(job(run('תוסיף עבודה ליום רביעי במצפה רמון לילה שלושה מטפסים מהות עבודה התקנת אנטנה'))).toMatchObject({ jobDescription: 'התקנת אנטנה', date: '2026-11-11' })
+    expect(job(run('תוסיף עבודה מחר לילה המיקום של העבודה זה מצפה רמון שני מטפסים'))).toMatchObject({ location: 'מצפה רמון' })
+    expect(run('אני רוצה שתפתח עבודה חדשה למחר בערד 17')).toMatchObject({ kind: 'ask' })
+    expect(job(run('תקשיב תכניס עבודה להיום במצפה רמון לילה אנחנו נחליף אנטנה'))).toMatchObject({ date: '2026-11-07', jobDescription: 'נחליף אנטנה' })
+  })
+  it('corrects the day or the worker of a sickness', () => {
+    expect(sick(run("משה תורג'מן חולה מחר לא סליחה מחרתיים"))).toContain('9.11')
+    expect(sick(run('דני לוי חולה מחר, לא, אבי אלפסי'))).toMatch(/^אבי אלפסי חולה/)
+  })
+  it('anything not sure goes to Claude', () => {
+    for (const said of [
+      'תפתח עבודה מחר בערד 17 לא', // a correction with nothing after it
+      'תפתח עבודה מחר בערד 17 לא יודע איזה סוג',
+      'דני לוי לא חולה, תבטל לו את המחלה של מחר',
+      'תפתח עבודה מחר בערד 17 ב-7 לדצמבר יום שני מטפסים', // two days, no correction
+      'תפתח עבודה מחר בערד 17 במצפה רמון יום', // two places
+      'תפתח עבודה מחר במצפה רמון יום בשעה 7 בשעה 9', // two times
+      'דני לוי חולה מחר בשעה 7', // a time belongs only to a new job
+      'תפתח עבודה מחר במצפה רמון יום שני מטפסים ואל תשבץ את יוסי',
+    ])
+      expect(run(said), said).toBeNull()
+  })
+  it('says why in the log', () => {
+    const d = data()
+    expect(whyNotFree('תפתח עבודה מחר בערד 17 לא', d, learn(d.assistantExamples, d), NOW).reason).toMatch(/^layer 1/)
+  })
+})

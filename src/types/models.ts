@@ -121,7 +121,9 @@ export interface ShiftRecord {
   staffing: StaffSlot[] // who the job needs; one slot per person, except places of different kinds may share one
   workKindIds?: string[] // the work kinds picked for this job; their places are in `staffing`
   urgent?: boolean // opened "from now"
-  startTime?: string // HH:mm, urgent shifts only: when it was opened
+  // HH:mm. Urgent shifts: when it was opened (required). Other jobs: when it starts, if the manager said
+  // (optional, "שעת התחלה"; shown only, the planner keeps the job type's hours).
+  startTime?: string
   endDate?: string // urgent shifts: default the next day
   endTime?: string // urgent shifts: default 16:00
   fromJobId?: string // scheduled from a job waiting in "לשיבוץ"
@@ -160,6 +162,7 @@ export interface PendingJob {
   pinnedIds?: string[] // workers the job must have ("עובדים שחייבים להיות"); carried into the shift it is scheduled to
   vehicleId?: string // carried into the shift it is scheduled to
   vehicleModel?: string
+  startTime?: string // HH:mm, when it starts, if said (optional); carried into the shift it is scheduled to
 }
 
 // One entry of the manager's personal log ("יומן אישי", the user's request, 2026-11-20): what he did and
