@@ -25,12 +25,43 @@ export interface ReportItem {
 
 export const DEFAULT_REPORT_HOUR = '18:00'
 
-/** Hours the manager can pick for the report, 12:00 to 23:00. */
-export const REPORT_HOURS = Array.from({ length: 12 }, (_, i) => `${String(12 + i).padStart(2, '0')}:00`)
+/** Hours the manager can pick for the report, 06:00 to 23:00. */
+export const REPORT_HOURS = Array.from({ length: 18 }, (_, i) => `${String(6 + i).padStart(2, '0')}:00`)
 
 /** Is the report's hour reached today ("HH:mm", local time). */
 export const reportDue = (now: Date, hour = DEFAULT_REPORT_HOUR) =>
   `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` >= hour
+
+// When the report is sent (the owner, 2026-11-30): a switch, off by default, an hour, and how often.
+// "workdays" = Sunday to Thursday. Saved in the team's settings.json (`dailyReport`).
+export type ReportFrequency = 'daily' | 'workdays' | 'weekly'
+export const REPORT_FREQUENCIES: ReportFrequency[] = ['daily', 'workdays', 'weekly']
+export interface ReportSchedule {
+  on: boolean
+  time: string // "HH:mm"
+  frequency: ReportFrequency
+  weekday: number // 0 = Sunday; `weekly` only
+}
+
+/** The saved schedule, with the defaults (off, 18:00, every day) for what is not saved. */
+export function scheduleOf(s: { dailyReport?: Partial<ReportSchedule>; dailyReportHour?: string } | null | undefined): ReportSchedule {
+  const saved = s?.dailyReport ?? {}
+  return {
+    on: saved.on === true,
+    time: saved.time ?? s?.dailyReportHour ?? DEFAULT_REPORT_HOUR,
+    frequency: saved.frequency && REPORT_FREQUENCIES.includes(saved.frequency) ? saved.frequency : 'daily',
+    weekday: typeof saved.weekday === 'number' && saved.weekday >= 0 && saved.weekday <= 6 ? saved.weekday : 0,
+  }
+}
+
+/** Is `now`'s day one of the report's days. */
+export function reportDay(s: ReportSchedule, now: Date): boolean {
+  const d = now.getDay()
+  return s.frequency === 'daily' || (s.frequency === 'workdays' ? d <= 4 : d === s.weekday)
+}
+
+/** Is the report to be sent now: the switch is on, today is a report day and its hour has come. */
+export const sendDue = (s: ReportSchedule, now: Date) => s.on && reportDay(s, now) && reportDue(now, s.time)
 
 const whenText = (date: string, today: string) =>
   date === addDays(today, 1) ? tx('מחר') : `${dayName(date)} ${showDate(date)}`
