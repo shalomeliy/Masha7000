@@ -1298,7 +1298,7 @@
  "לא זוהו מילים": "No words recognized",
  "זיהוי הדיבור הגיע למכסה של החודש. אפשר להקליד במקום.": "Speech recognition reached this month's limit. You can type instead.",
  "מזהה...": "Recognizing...",
- "באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת ל-Google כדי להפוך לטקסט.": "In the app on an iPhone home screen, the recording of what you say to Shali is sent to Google to become text.",
+ "באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת לשרת זיהוי דיבור בישראל כדי להפוך לטקסט. אם הוא לא זמין, היא נשלחת ל-Google.": "In the app on an iPhone home screen, the recording of what you say to Shali is sent to a speech-recognition server in Israel to become text. If it is unavailable, it is sent to Google.",
  "בלי האישור אפשר להקליד, או ללחוץ על המיקרופון שבמקלדת.": "Without your consent you can type, or tap the microphone on the keyboard.",
  "גם Claude": "Claude too",
  "קולות הטלפון": "Phone voices",

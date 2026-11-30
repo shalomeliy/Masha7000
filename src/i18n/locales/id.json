@@ -1298,7 +1298,7 @@
  "לא זוהו מילים": "Tidak ada kata yang dikenali",
  "זיהוי הדיבור הגיע למכסה של החודש. אפשר להקליד במקום.": "Pengenalan suara mencapai batas bulan ini. Anda bisa mengetik sebagai gantinya.",
  "מזהה...": "Mengenali...",
- "באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת ל-Google כדי להפוך לטקסט.": "Di aplikasi pada layar utama iPhone, rekaman ucapan Anda kepada Shali dikirim ke Google untuk diubah menjadi teks.",
+ "באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת לשרת זיהוי דיבור בישראל כדי להפוך לטקסט. אם הוא לא זמין, היא נשלחת ל-Google.": "Di aplikasi pada layar utama iPhone, rekaman ucapan Anda kepada Shali dikirim ke server pengenalan suara di Israel untuk diubah menjadi teks. Jika tidak tersedia, rekaman dikirim ke Google.",
  "בלי האישור אפשר להקליד, או ללחוץ על המיקרופון שבמקלדת.": "Tanpa persetujuan Anda, Anda bisa mengetik, atau mengetuk mikrofon di keyboard.",
  "גם Claude": "Juga Claude",
  "קולות הטלפון": "Suara ponsel",

@@ -13,7 +13,7 @@ export function AiConsentCard({ onAgree, onDecline }: { onAgree: () => void; onD
       <ul className="list-disc space-y-1 ps-5">
         <li>{tx('מה שאומרים ל-Shali, יחד עם רשימות העבודה (שמות עובדים, טלפונים, הסמכות, אילוצים ועבודות), נשלח ל-Claude של חברת Anthropic. רק כשהאפליקציה לא יודעת לעשות את זה לבד.')}</li>
         <li>{tx('המשפטים ש-Shali אומר בקול נשלחים ל-Google כדי להפוך לקול.')}</li>
-        <li>{tx('באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת ל-Google כדי להפוך לטקסט.')}</li>
+        <li>{tx('באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת לשרת זיהוי דיבור בישראל כדי להפוך לטקסט. אם הוא לא זמין, היא נשלחת ל-Google.')}</li>
         <li>{tx('לפי התנאים שלהן, Anthropic ו-Google לא מאמנות על זה את המודלים שלהן. אפשר לבטל בכל רגע בהגדרות, בחשבון שלי.')}</li>
       </ul>
       <a href="/privacy.html" target="_blank" rel="noopener" className="inline-block text-sky-300 underline">

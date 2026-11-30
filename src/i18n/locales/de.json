@@ -1298,7 +1298,7 @@
  "לא זוהו מילים": "Keine Wörter erkannt",
  "זיהוי הדיבור הגיע למכסה של החודש. אפשר להקליד במקום.": "Die Spracherkennung hat das Monatslimit erreicht. Du kannst stattdessen tippen.",
  "מזהה...": "Wird erkannt...",
- "באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת ל-Google כדי להפוך לטקסט.": "In der App auf dem iPhone-Home-Bildschirm wird die Aufnahme dessen, was du Shali sagst, an Google gesendet und in Text umgewandelt.",
+ "באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת לשרת זיהוי דיבור בישראל כדי להפוך לטקסט. אם הוא לא זמין, היא נשלחת ל-Google.": "In der App auf dem iPhone-Home-Bildschirm wird die Aufnahme dessen, was du Shali sagst, zur Umwandlung in Text an einen Spracherkennungsserver in Israel gesendet. Ist er nicht erreichbar, geht sie an Google.",
  "בלי האישור אפשר להקליד, או ללחוץ על המיקרופון שבמקלדת.": "Ohne deine Zustimmung kannst du tippen oder auf das Mikrofon der Tastatur tippen.",
  "גם Claude": "Auch Claude",
  "קולות הטלפון": "Stimmen des Telefons",

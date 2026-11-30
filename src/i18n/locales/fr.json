@@ -1298,7 +1298,7 @@
  "לא זוהו מילים": "Aucun mot reconnu",
  "זיהוי הדיבור הגיע למכסה של החודש. אפשר להקליד במקום.": "La reconnaissance vocale a atteint la limite du mois. Vous pouvez taper à la place.",
  "מזהה...": "Reconnaissance...",
- "באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת ל-Google כדי להפוך לטקסט.": "Dans l’app sur l’écran d’accueil d’un iPhone, l’enregistrement de ce que vous dites à Shali est envoyé à Google pour devenir du texte.",
+ "באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת לשרת זיהוי דיבור בישראל כדי להפוך לטקסט. אם הוא לא זמין, היא נשלחת ל-Google.": "Dans l’app sur l’écran d’accueil d’un iPhone, l’enregistrement de ce que vous dites à Shali est envoyé à un serveur de reconnaissance vocale en Israël pour devenir du texte. S’il est indisponible, il est envoyé à Google.",
  "בלי האישור אפשר להקליד, או ללחוץ על המיקרופון שבמקלדת.": "Sans votre accord, vous pouvez taper ou toucher le micro du clavier.",
  "גם Claude": "Claude aussi",
  "קולות הטלפון": "Voix du téléphone",

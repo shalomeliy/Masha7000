@@ -1298,7 +1298,7 @@
  "לא זוהו מילים": "Hiç kelime tanınmadı",
  "זיהוי הדיבור הגיע למכסה של החודש. אפשר להקליד במקום.": "Konuşma tanıma bu ayın sınırına ulaştı. Bunun yerine yazabilirsiniz.",
  "מזהה...": "Tanınıyor...",
- "באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת ל-Google כדי להפוך לטקסט.": "iPhone ana ekranındaki uygulamada, Shali’ye söylediklerinizin kaydı metne dönüşmesi için Google’a gönderilir.",
+ "באפליקציה שעל המסך הראשי של אייפון, ההקלטה של מה שאומרים ל-Shali נשלחת לשרת זיהוי דיבור בישראל כדי להפוך לטקסט. אם הוא לא זמין, היא נשלחת ל-Google.": "iPhone ana ekranındaki uygulamada, Shali’ye söylediklerinizin kaydı metne dönüşmesi için İsrail’deki bir konuşma tanıma sunucusuna gönderilir. Sunucu kullanılamazsa Google’a gönderilir.",
  "בלי האישור אפשר להקליד, או ללחוץ על המיקרופון שבמקלדת.": "Onayınız olmadan yazabilir veya klavyedeki mikrofona dokunabilirsiniz.",
  "גם Claude": "Claude da",
  "קולות הטלפון": "Telefon sesleri",
