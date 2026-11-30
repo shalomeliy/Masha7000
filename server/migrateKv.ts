@@ -29,8 +29,21 @@ export function upstash(url: string, token: string, fetchFn: typeof fetch = fetc
   }
 }
 
+/** What an address looks like with every letter and digit hidden (runs become one "x"), so a broken one can be
+ *  fixed from a screenshot without showing its password: "redis://x:x@x-x.x.x:x". */
+export const urlShape = (url: string) =>
+  url
+    .slice(0, 300)
+    .replace(/[A-Za-z0-9]+/g, 'x')
+    .replace(/\s/g, '␣')
+
 /** The live store over a plain Redis connection (Vercel's Redis, `REDIS_URL`): the same commands, read only. */
 export async function redisSource(url: string): Promise<{ src: Upstash; close: () => Promise<void> }> {
+  try {
+    new URL(url)
+  } catch {
+    throw new Error(`SOURCE_REDIS_URL is not an address. Its shape: ${urlShape(url)}`)
+  }
   const client = createClient({ url, RESP: 2 })
   client.on('error', () => {})
   await client.connect()

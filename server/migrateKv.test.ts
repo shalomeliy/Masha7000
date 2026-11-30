@@ -74,3 +74,11 @@ describe('Upstash to Firestore copy', () => {
     expect(prefixOf('t:tm_123:cons:subs')).toBe('t:*:cons')
   })
 })
+
+describe('address shape', () => {
+  it('hides every letter and digit', async () => {
+    const { urlShape } = await import('./migrateKv.js')
+    expect(urlShape('redis://default:s3cr3t@redis-1.c2.eu-west-1.cloud.com:12345')).toBe('x://x:x@x-x.x.x-x-x.x.x:x')
+    expect(urlShape('"redis://a b"')).toBe('"x://x␣x"')
+  })
+})
