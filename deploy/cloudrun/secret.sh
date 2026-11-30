@@ -2,6 +2,7 @@
 # Puts one secret into Secret Manager (stored only in Tel Aviv) with a hidden prompt; the server's account may read it.
 #   bash deploy/cloudrun/secret.sh SOURCE_REDIS_URL
 set -euo pipefail
+gcloud config set project masha7000 >/dev/null 2>&1
 NAME=${1:?name}
 P=masha7000
 RUN_SA=masha7000-run@$P.iam.gserviceaccount.com

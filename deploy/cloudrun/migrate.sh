@@ -4,6 +4,7 @@
 #   bash deploy/cloudrun/migrate.sh              (copies the live store -> Firestore; the live store is only read)
 # Runs inside Google (a Cloud Run Job with the app's own image), so the Upstash keys stay in Secret Manager.
 set -euo pipefail
+gcloud config set project masha7000 >/dev/null 2>&1
 R=me-west1
 RUN_SA=masha7000-run@masha7000.iam.gserviceaccount.com
 MODE=${1:-}
