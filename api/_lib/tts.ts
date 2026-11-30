@@ -135,7 +135,7 @@ export async function speakBest(
 // only, which is what repeats and keeps each entry small (Gemini's WAV is ~48 KB a second).
 export const CACHE_MAX_CHARS = 120
 const CACHE_DAYS = 30
-const CACHE_MAX_BYTES = 250_000
+const CACHE_MAX_BYTES = 90_000
 
 export function cacheTarget(req: TtsRequest, gemini: object | null): string {
   return gemini ? `gemini-styled|${req.voice}` : `chirp|${req.voice}|${req.rate}`
