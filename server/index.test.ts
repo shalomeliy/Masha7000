@@ -130,7 +130,7 @@ describe('Cloud Run server', () => {
   })
 
   it('answers the health check with the caller’s address', async () => {
-    const r = await fetch(base + '/healthz')
+    const r = await fetch(base + '/health')
     expect(await r.json()).toMatchObject({ ok: true })
   })
 })

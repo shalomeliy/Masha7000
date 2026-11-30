@@ -36,7 +36,7 @@ Vercel נשאר האתר האמיתי של כולם עד שלב 4. אף משתמ
 | `api/_lib/http.ts` | `clientIp` לפי המארח: ב-Vercel כמו היום; ב-Cloud Run הכתובת **האחרונה** ב-`x-forwarded-for` (את זו גוגל כותב, את הראשונות הלקוח יכול לזייף), ומתעלמים מ-`x-real-ip` |
 | `api/_lib/vertex.ts` | מצב שלישי: ב-Cloud Run טוקן משרת המטא-דאטה. שני המצבים הקיימים לא משתנים |
 | `api/_lib/env.ts` | אין שינוי. `APP_ORIGIN` נקבע במשתנה של Cloud Run |
-| `server/index.ts` (חדש) | שרת `node:http`: קורא את `vercel.json` (מקור אמת אחד) להפניות ולכותרות, ממיר בקשת Node ל-`Request`, מזרים את ה-`Response` (גם זרם), מגיש `dist/` והפניית SPA, מגביל גוף בקשה, עונה `/healthz` |
+| `server/index.ts` (חדש) | שרת `node:http`: קורא את `vercel.json` (מקור אמת אחד) להפניות ולכותרות, ממיר בקשת Node ל-`Request`, מזרים את ה-`Response` (גם זרם), מגיש `dist/` והפניית SPA, מגביל גוף בקשה, עונה `/health` |
 | `Dockerfile` (חדש) | בונה את האתר ואת השרת, מריץ Node 24, משתמש לא-root |
 | `.github/workflows/deploy-cloudrun.yml` (חדש) | אחרי `verify` ירוק על master: בונה ופורס ל-Cloud Run, נכנס לגוגל דרך GitHub OIDC (בלי מפתח קבוע, כמו ב-Vercel) |
 | `scripts/migrate-kv.mjs` (חדש) | העתקה חד-פעמית מ-Upstash ל-Firestore. רץ כ-Cloud Run Job, כך שהסודות לא עוברים בצ'אט ולא במסך. מצב `--dry-run` שרק סופר. לא מעתיק סשנים (`sess:*`, `sessions:*`) ולא מונים זמניים (`rl:*`). קורא בלבד מ-Upstash |
@@ -82,10 +82,10 @@ Vercel נשאר האתר האמיתי של כולם עד שלב 4. אף משתמ
 2. `spendGuard` ו-`clientIp` לפי מארח. בדיקה: הבדיקות החדשות + `npm run verify`.
 3. `server/index.ts`. בדיקה: הבדיקות שלו + הרצה מקומית על המדמה, כניסה ופתיחת לוח בדפדפן.
 4. מצב מטא-דאטה ב-`vertex.ts`. בדיקה: בדיקת יחידה עם fetch מזויף.
-5. `Dockerfile` + בנייה מקומית של התמונה. בדיקה: התמונה עולה ועונה ל-`/healthz`.
+5. `Dockerfile` + בנייה מקומית של התמונה. בדיקה: התמונה עולה ועונה ל-`/health`.
 6. **[ידיים שלך, פקודות מוכנות ל-Cloud Shell]:** מסד Firestore בתל אביב, חשבון שירות לשרת (Firestore + Vertex בלבד), סודות ב-Secret Manager (אתה מדביק ערכים, אני נותן רק שמות), חיבור GitHub OIDC.
    שמות הסודות: `GOOGLE_CLIENT_SECRET`, `SESSION_KEY`, `SESSION_KEY_PREVIOUS`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_TTS_API_KEY`, `OPENAI_API_KEY`, `RESEND_API_KEY`, `CLAUDE_LOG_TOKEN`, `ISRAEL_STT_TOKEN`.
-7. `deploy-cloudrun.yml` + פריסה ראשונה. בדיקה: `/healthz` בתל אביב, כותרות האבטחה, `slow-network`.
+7. `deploy-cloudrun.yml` + פריסה ראשונה. בדיקה: `/health` בתל אביב, כותרות האבטחה, `slow-network`.
 8. **[ידיים שלך]:** להוסיף ב-Google OAuth את כתובת ה-`run.app` ואת ה-callback שלה.
 9. `migrate-kv.mjs` כ-Job: קודם `--dry-run` (כמה מפתחות מכל סוג), אחר כך העתקה. בדיקה: המספרים תואמים.
 10. בדיקה שלך בכתובת החדשה: כניסה עם 2FA, לוח, טופס אילוצים, Shali (קול ושמיעה). Vercel ממשיך כרגיל.

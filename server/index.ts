@@ -94,7 +94,8 @@ export function makeHandler(opts: { config: VercelConfig; distDir: string; entri
     for (const [k, v] of cfg.headersFor(path)) headers.set(k, v)
 
     try {
-      if (path === '/healthz') {
+      // Not /healthz: Google's front door answers every path ending in z itself, with a 404.
+      if (path === '/health') {
         headers.set('content-type', 'application/json')
         headers.set('cache-control', 'no-store')
         const probe = new Request(url, { headers: req.headers as Record<string, string> })
