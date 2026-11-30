@@ -28,6 +28,7 @@ export const BACKUP_LISTS = [
   'pronunciations',
   'approvedWords',
   'newWords',
+  'assistantNicknames',
   'vehicles',
   'journal',
   'workers',
@@ -48,6 +49,7 @@ export const LIST_TITLES: Record<BackupList, string> = {
   pronunciations: tx('הגייה של מילים'),
   approvedWords: tx('מילים שאושרו באימון הגייה'),
   newWords: tx('מילים חדשות לאימון הגייה'),
+  assistantNicknames: tx('כינויים לעוזר'),
   vehicles: tx('רכבים'),
   journal: tx('יומן אישי'),
   workers: tx('עובדים'),
@@ -103,7 +105,7 @@ export function parseBackup(text: string): Backup {
   for (const k of BACKUP_LISTS) {
     // Backups made before departments existed: the starter list, as the app would read it.
     // Backups made before work kinds or pronunciations existed: none.
-    const list = raw.files[k] === undefined && k === 'departments' ? STARTER_DEPARTMENTS : raw.files[k] === undefined && (k === 'vehicles' || k === 'journal' || k === 'workKinds' || k === 'pronunciations' || k === 'approvedWords' || k === 'newWords') ? [] : raw.files[k]
+    const list = raw.files[k] === undefined && k === 'departments' ? STARTER_DEPARTMENTS : raw.files[k] === undefined && (k === 'vehicles' || k === 'journal' || k === 'workKinds' || k === 'pronunciations' || k === 'approvedWords' || k === 'newWords' || k === 'assistantNicknames') ? [] : raw.files[k]
     if (!Array.isArray(list)) throw new BackupError(tx('{NOT_A_BACKUP} חסרה בו הרשימה "{v}".', { NOT_A_BACKUP, v: LIST_TITLES[k] }))
     for (const item of list)
       if (!isObject(item) || typeof item.id !== 'string' || (k === 'shifts' && typeof item.date !== 'string') || (k === 'vehicles' && !valuesOk(item.values)) || !textFieldsOk(item))

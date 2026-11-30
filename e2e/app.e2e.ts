@@ -222,6 +222,57 @@ test('a conversation with Shali waits while another tab is looked at', async ({ 
   await expect(page.getByRole('button', { name: 'אשר' })).toBeVisible()
 })
 
+// Owner, 2026-11-29: among people the microphone is turned off; Shali is typed to and answers aloud.
+// The keyboard opens only when the typing line is tapped; a tap on the big circle turns the microphone back on.
+test('with the microphone off, Shali is typed to, and the big circle turns it back on', async ({ page }) => {
+  await openWithFakeDrive(page)
+  await page.getByRole('button', { name: 'השתקת המיקרופון שלי' }).click()
+  const off = page.getByRole('button', { name: 'המיקרופון שלי מושתק' })
+  await expect(off).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'הקלדה', exact: true })).toBeHidden()
+  await expect(page.getByRole('status').filter({ hasText: 'המיקרופון שלך מושתק' })).toBeVisible()
+  const line = page.getByPlaceholder('אפשר גם להקליד')
+  await expect(line).not.toBeFocused()
+  await line.fill('יוסי חולה מחר')
+  await page.getByRole('button', { name: 'שלח' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'לאשר, או לתקן?' })).toBeVisible()
+  // "תקן" turns the microphone back on to listen; the keyboard does not jump up.
+  await page.getByRole('button', { name: 'תקן' }).click()
+  await expect(page.getByRole('button', { name: 'השתקת המיקרופון שלי' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(line).not.toBeFocused()
+  await page.getByRole('button', { name: 'השתקת המיקרופון שלי' }).click()
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await expect(page.getByRole('button', { name: 'המיקרופון שלי מושתק' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'הדלקת המיקרופון ודיבור עם Shali' }).click()
+  await expect(page.getByRole('button', { name: 'השתקת המיקרופון שלי' })).toHaveAttribute('aria-pressed', 'false')
+})
+
+// Owner, 2026-11-29: the button is HIS microphone. Muting it right after talking sends what he said.
+test('muting my microphone after talking still gets an answer', async ({ page }) => {
+  await page.addInitScript(() => {
+    // A stand-in for the phone's speech recognition: it hears one sentence and waits.
+    class FakeRecognition {
+      onresult: ((e: unknown) => void) | null = null
+      onend: (() => void) | null = null
+      onerror: (() => void) | null = null
+      start() {
+        setTimeout(() => this.onresult?.({ results: [[{ transcript: 'יוסי חולה מחר' }]] }), 100)
+      }
+      stop() {
+        setTimeout(() => this.onend?.(), 50)
+      }
+      abort() {}
+    }
+    Object.assign(globalThis, { webkitSpeechRecognition: FakeRecognition, SpeechRecognition: FakeRecognition })
+  })
+  await openWithFakeDrive(page)
+  await page.getByRole('button', { name: 'דבר עם Shali' }).click()
+  await expect(page.getByText('יוסי חולה מחר')).toBeVisible()
+  await page.getByRole('button', { name: 'השתקת המיקרופון שלי' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'לאשר, או לתקן?' })).toBeVisible()
+})
+
 test('the daily report opens from the calendar and opens a worker from a line', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -240,4 +291,25 @@ test('the daily report opens from the calendar and opens a worker from a line', 
   }
   await expect(page.getByText('משהו השתבש במסך הזה')).toHaveCount(0)
   expect(errors).toEqual([])
+})
+
+// A manager's own name for the assistant (Settings > העוזר הקולי, owner 2026-11-29): saved, it is the
+// yellow button's label; "חזרה ל-Shali" brings the product name back.
+test('a nickname for the assistant shows on the yellow button', async ({ page }) => {
+  await openWithFakeDrive(page)
+  await tab(page, 'הגדרות').click()
+  await page.getByRole('button', { name: /^העוזר הקולי/ }).click()
+  await page.getByRole('button', { name: /^כינוי אישי לעוזר/ }).click()
+  await page.getByLabel('הכינוי').fill('משה')
+  await page.getByLabel('איך העוזר אומר אותו').fill('Moshe')
+  await page.getByRole('button', { name: 'שמור כינוי' }).click()
+  await expect(page.getByText('נשמר.')).toBeVisible()
+  await expect(tab(page, 'משה')).toBeVisible()
+  // Up to 5 letters: the field takes no more.
+  await page.getByLabel('הכינוי').fill('אברהמי')
+  await expect(page.getByLabel('הכינוי')).toHaveValue('אברהמ')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({ path: 'test-results/nickname-settings.png' })
+  await page.getByRole('button', { name: 'חזרה ל-Shali' }).click()
+  await expect(tab(page, 'Shali')).toBeVisible()
 })

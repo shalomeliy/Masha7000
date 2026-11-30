@@ -1,6 +1,7 @@
 import { language, tx } from '../i18n'
 import { realAssistantOn } from '../dev/realAssistant'
 import { hasAiConsent } from './aiConsent'
+import { currentNickname } from './nickname'
 // Talking to /api/assistant. The conversation is kept here in the shape the Claude API wants
 // (user and assistant turns in order, the assistant's blocks sent back unchanged), and is sent
 // whole each turn: the server keeps nothing.
@@ -113,7 +114,8 @@ async function readTurn(
       // Dev server only: the owner's switch for a real answer (src/dev/realAssistant.ts); else a stand-in.
       headers: { 'Content-Type': 'application/json', ...(import.meta.env.DEV && realAssistantOn() ? { 'X-Dev-Real-Assistant': '1' } : {}) },
       // The language the assistant speaks in: the app's (Settings).
-      body: JSON.stringify({ messages, context: { ...(context as object), replyLanguage: language().english } }),
+      // and the manager's own name for it, if he picked one (src/lib/nickname.ts).
+      body: JSON.stringify({ messages, context: { ...(context as object), replyLanguage: language().english, ...(currentNickname() ? { assistantName: currentNickname()!.name.trim() } : {}) } }),
     })
   } catch {
     throw new Error(tx('אין חיבור לאינטרנט.'))

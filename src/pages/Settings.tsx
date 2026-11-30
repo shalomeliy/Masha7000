@@ -35,6 +35,7 @@ import { ShiftsSection } from './workers/ShiftsSection'
 import { TagSection } from './workers/TagSection'
 import { WorkKindsSection } from './settings/WorkKindsSection'
 import { VoiceSection } from './settings/VoiceSection'
+import { NicknameSection } from './settings/NicknameSection'
 import { MicTestSection } from './settings/MicTestSection'
 
 type StepState = 'idle' | 'running' | 'ok' | 'fail'
@@ -149,7 +150,7 @@ const LISTS: { id: ListId; title: string; explain: string }[] = [
 ]
 
 // Everything else the screen can open besides a list editor.
-type PanelId = 'features' | 'guide' | 'archive' | 'vehicles' | 'access' | 'security' | 'backup' | 'connection' | 'account' | 'feedback' | 'fault' | 'claudeLog' | 'api' | 'micTest' | 'voice'
+type PanelId = 'features' | 'guide' | 'archive' | 'vehicles' | 'access' | 'security' | 'backup' | 'connection' | 'account' | 'feedback' | 'fault' | 'claudeLog' | 'api' | 'micTest' | 'voice' | 'nickname'
 type ItemId = ListId | PanelId
 
 // A row inside a topic: a screen of this app, or a plain page outside it (public/*.html, a mail).
@@ -179,6 +180,7 @@ const PANELS: Record<PanelId, { title: string; explain: string }> = {
   feedback: { title: tx('בקשת תכונות חדשות'), explain: tx('רעיון לשיפור? כותבים או מכתיבים, והוא נשלח למפתח') },
   fault: { title: tx('דיווח על תקלה'), explain: tx('משהו לא עובד? מתארים מה קרה, והדיווח נשלח לתמיכה') },
   api: { title: tx('גישת API'), explain: tx('מפתחות למערכות אחרות שקוראות וכותבות את הנתונים') },
+  nickname: { title: tx('כינוי אישי לעוזר'), explain: tx('שם משלך לעוזר, רק אצלך') },
   voice: { title: tx('קול של Shali'), explain: tx('באיזה קול Shali מדבר בטלפון הזה') },
   micTest: { title: tx('בדיקת הקלטה'), explain: tx('בודקת שהמיקרופון מקליט בטלפון הזה: 5 שניות, ואז השמעה') },
   claudeLog: { title: tx('מה הלך ל-Claude'), explain: tx('בקשות שלא בוצעו בחינם, למה, ומה Claude עשה. עם כפתור העתקה') },
@@ -202,6 +204,7 @@ const ITEM_FEATURE: Partial<Record<ItemId, FeatureId>> = {
   jobTypes: 'quickLists',
   api: 'api',
   voice: 'shali',
+  nickname: 'shali',
   pronunciations: 'shali',
   claudeLog: 'shali',
 }
@@ -300,7 +303,7 @@ function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => bool
       icon: Mic,
       // The voice for everyone who may use Shali (owner, 2026-11-23); the rest is the owner's only (the dev server has no sign-in).
       // The Claude log is the app owner's alone: a customer team's owner never sees it (part 2).
-      items: [panelItem('voice'), ...((isOwner && server) || import.meta.env.DEV ? [listItem('pronunciations'), ...(root ? [panelItem('claudeLog')] : [])] : [])],
+      items: [panelItem('nickname'), panelItem('voice'), ...((isOwner && server) || import.meta.env.DEV ? [listItem('pronunciations'), ...(root ? [panelItem('claudeLog')] : [])] : [])],
     },
     {
       id: 'account',
@@ -419,6 +422,7 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
         {open === 'connection' && <ConnectionCheck />}
         {open === 'micTest' && <MicTestSection />}
         {open === 'voice' && <VoiceSection />}
+        {open === 'nickname' && <NicknameSection />}
         {open === 'feedback' && <FeatureRequestSection />}
         {open === 'fault' && <FaultReportSection />}
         {open === 'claudeLog' && <ClaudeLogSection />}

@@ -56,7 +56,7 @@ export interface AppData {
 export type ListName = 'places' | 'jobTypes' | 'certifications' | 'postponeReasons' | 'departments'
 export type Screen = 'calendar' | 'toSchedule' | 'workers' | 'archive' | 'settings' | 'journal' | 'vehicles'
 /** Screens inside Settings that Shali may open (Settings.tsx ItemId). */
-export const SETTING_SCREENS = ['certifications', 'shiftDefinitions', 'workKinds', 'postponeReasons', 'places', 'jobTypes', 'departments', 'constraintWords', 'pronunciations', 'features', 'guide', 'access', 'security', 'backup', 'account', 'voice', 'micTest', 'feedback', 'fault', 'api'] as const
+export const SETTING_SCREENS = ['certifications', 'shiftDefinitions', 'workKinds', 'postponeReasons', 'places', 'jobTypes', 'departments', 'constraintWords', 'pronunciations', 'features', 'guide', 'access', 'security', 'backup', 'account', 'voice', 'nickname', 'micTest', 'feedback', 'fault', 'api'] as const
 export type SettingScreen = (typeof SETTING_SCREENS)[number]
 
 export interface ProposedJob {
