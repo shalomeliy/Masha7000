@@ -1,3 +1,5 @@
+import { openWith } from '../api/_lib/crypto.js'
+import { KEYS } from '../api/_lib/kv.js'
 import { firestoreKv } from '../api/_lib/kvFirestore.js'
 
 // One-time copy of the server's small store from Upstash to Firestore in Tel Aviv (stage 3, step 9).
@@ -88,6 +90,13 @@ async function main() {
   const token = (process.env.UPSTASH_TOKEN ?? '').trim()
   if (!url || !token) throw new Error('UPSTASH_URL and UPSTASH_TOKEN are needed (from Secret Manager)')
   const dry = process.argv.includes('--dry-run')
+  // The copied data is sealed with SESSION_KEY: the Cloud Run copy is useless unless it has the same key.
+  const key = (process.env.SESSION_KEY ?? '').trim()
+  const src = upstash(url, token)
+  const sample = await src<string | null>('GET', KEYS.refresh)
+  const matches = !!key && !!sample && (await openWith(key, sample)) !== null
+  console.log(`SESSION_KEY matches the live data: ${matches ? 'yes' : 'NO'}`)
+  if (!matches && !dry) throw new Error('not copying: SESSION_KEY on Cloud Run is not the one the live data was sealed with')
   await migrate(upstash(url, token), dry ? null : firestoreKv((process.env.FIRESTORE_DB ?? '').trim() || '(default)'))
 }
 

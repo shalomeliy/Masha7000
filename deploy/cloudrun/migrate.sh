@@ -12,7 +12,7 @@ ARGS=build/server/server/migrateKv.js
 [ "$MODE" = "--dry-run" ] && ARGS="$ARGS,--dry-run"
 gcloud run jobs deploy migrate-kv --image "$IMAGE" --region $R --service-account $RUN_SA \
   --command node --args="$ARGS" --set-env-vars KV_BACKEND=firestore \
-  --set-secrets UPSTASH_URL=UPSTASH_URL:latest,UPSTASH_TOKEN=UPSTASH_TOKEN:latest \
+  --set-secrets UPSTASH_URL=UPSTASH_URL:latest,UPSTASH_TOKEN=UPSTASH_TOKEN:latest,SESSION_KEY=SESSION_KEY:latest \
   --max-retries 0 --task-timeout 1800 --quiet >/dev/null
 gcloud run jobs execute migrate-kv --region $R --wait --quiet >/dev/null || echo "THE JOB FAILED (the lines below say why)"
 sleep 15
