@@ -24,20 +24,32 @@ export function ttsMonthlyLimit(e: NodeJS.ProcessEnv = process.env): number {
 const KEEP = 70 * 86_400
 const charsKey = (now: Date) => `tts-chars:${now.toISOString().slice(0, 7)}`
 
+/**
+ * How long the manager can wait for this piece (owner, 2026-11-30: one answer in two voices). `lead`: the
+ * first piece of an answer, which he waits for, so a slow Gemini is read by Chirp. `patient`: a later piece
+ * or a phrase got ready ahead; it plays only after what comes before it, so Gemini gets its time and Chirp
+ * reads it only if Gemini truly fails. `chirp`: the answer's first piece already came from Chirp, so the
+ * rest is Chirp too: one voice per answer.
+ */
+export type TtsMode = 'lead' | 'patient' | 'chirp'
+const MODES: readonly TtsMode[] = ['lead', 'patient', 'chirp']
+
 export interface TtsRequest {
   text: string
   voice: (typeof CLOUD_VOICES)[number]
   rate: number
+  mode: TtsMode
 }
 
-/** The body checked: text 1..600 chars, a known voice (else the default), rate 0.5..2 (else 1). */
+/** The body checked: text 1..600 chars, a known voice (else the default), rate 0.5..2 (else 1), mode (else lead). */
 export function readTtsRequest(body: Record<string, unknown> | null): TtsRequest | null {
   const text = typeof body?.text === 'string' ? body.text.trim() : ''
   if (!text || text.length > MAX_TTS_CHARS) return null
   const voice = CLOUD_VOICES.find((v) => v === body?.voice) ?? CLOUD_VOICES[0]
   const r = Number(body?.rate)
   const rate = Number.isFinite(r) && r >= 0.5 && r <= 2 ? r : 1
-  return { text, voice, rate }
+  const mode = MODES.find((m) => m === body?.mode) ?? 'lead'
+  return { text, voice, rate, mode }
 }
 
 /**
@@ -56,7 +68,7 @@ export async function readCharsUsed(env: Env, now = new Date()): Promise<number>
 }
 
 /** Asks Google for the sentence as MP3. Throws with the status on any failure. */
-export async function synthesize(apiKey: string, req: TtsRequest, fetchFn: typeof fetch = fetch): Promise<Uint8Array<ArrayBuffer>> {
+export async function synthesize(apiKey: string, req: Pick<TtsRequest, 'text' | 'voice' | 'rate'>, fetchFn: typeof fetch = fetch): Promise<Uint8Array<ArrayBuffer>> {
   const res = await fetchFn('https://texttospeech.googleapis.com/v1/text:synthesize', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey },
@@ -83,6 +95,8 @@ export const mp3 = (bytes: Uint8Array<ArrayBuffer>, type = 'audio/mpeg') =>
 // anything slower or failing (429, outage) is read by Chirp in the same request, so Shali never waits
 // long or goes silent.
 const GEMINI_BUDGET_MS = 4500
+// A piece nobody is waiting on yet (mode `patient`) gets this long, and Vertex a second try, before Chirp.
+const PATIENT_BUDGET_MS = 10_000
 
 // The voice is the one the manager picked with "קול: ענן N": all six names are Gemini voices too (owner,
 // 2026-11-23: "where is Google's voice?" when ענן 1..6 all sounded the same).
@@ -95,6 +109,9 @@ export function voiceEngine(e: NodeJS.ProcessEnv = process.env): { geminiKey: st
   return vertex ? { geminiKey: key, vertex } : { geminiKey: key }
 }
 
+/** Which service actually spoke: the phone logs it, so a fault log shows a voice switch. */
+export type VoiceVia = 'vertex' | 'studio' | 'chirp'
+
 /** One sentence as audio: Gemini when configured, else (or on any trouble) Chirp. */
 export async function speakBest(
   apiKey: string,
@@ -102,27 +119,34 @@ export async function speakBest(
   gemini: { geminiKey: string; vertex?: VertexConfig } | null,
   fetchFn: typeof fetch = fetch,
   now: () => number = Date.now,
-): Promise<{ bytes: Uint8Array<ArrayBuffer>; type: string; engine: 'gemini' | 'chirp' }> {
-  if (gemini) {
+): Promise<{ bytes: Uint8Array<ArrayBuffer>; type: string; engine: 'gemini' | 'chirp'; via: VoiceVia }> {
+  if (gemini && req.mode !== 'chirp') {
     const start = now()
+    const patient = req.mode === 'patient'
+    const budget = patient ? PATIENT_BUDGET_MS : GEMINI_BUDGET_MS
+    const left = () => Math.max(1000, budget - (now() - start))
     try {
       if (gemini.vertex) {
-        try {
-          const { bytes } = await vertexSpeak(req.text, req.voice, gemini.vertex, pcmToWav, fetchFn, GEMINI_BUDGET_MS)
-          return { bytes: new Uint8Array(bytes), type: 'audio/wav', engine: 'gemini' }
-        } catch (e) {
-          console.error('vertex tts failed', (e as Error).message?.slice(0, 200))
-          if (!gemini.geminiKey) throw e
+        for (let attempt = 0; ; attempt++) {
+          try {
+            const { bytes } = await vertexSpeak(req.text, req.voice, gemini.vertex, pcmToWav, fetchFn, left())
+            return { bytes: new Uint8Array(bytes), type: 'audio/wav', engine: 'gemini', via: 'vertex' }
+          } catch (e) {
+            console.error('vertex tts failed', (e as Error).message?.slice(0, 200))
+            // A later piece has time: one more try (pieces are asked together, so Vertex may say 429 to one).
+            if (patient && attempt === 0 && budget - (now() - start) > 2500) continue
+            if (!gemini.geminiKey) throw e
+            break
+          }
         }
       }
-      const left = Math.max(1000, GEMINI_BUDGET_MS - (now() - start))
-      const { bytes } = await geminiSpeak(req.text, req.voice, gemini.geminiKey, fetchFn, left)
-      return { bytes: new Uint8Array(bytes), type: 'audio/wav', engine: 'gemini' }
+      const { bytes } = await geminiSpeak(req.text, req.voice, gemini.geminiKey, fetchFn, left())
+      return { bytes: new Uint8Array(bytes), type: 'audio/wav', engine: 'gemini', via: 'studio' }
     } catch (e) {
       console.error('gemini tts failed, Chirp instead', (e as Error).message?.slice(0, 200))
     }
   }
-  return { bytes: await synthesize(apiKey, req, fetchFn), type: 'audio/mpeg', engine: 'chirp' }
+  return { bytes: await synthesize(apiKey, req, fetchFn), type: 'audio/mpeg', engine: 'chirp', via: 'chirp' }
 }
 
 

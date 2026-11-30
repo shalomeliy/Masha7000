@@ -6,8 +6,11 @@ import type { Env } from './env.js'
 
 describe('cloud voice (server)', () => {
   it('accepts a sentence with a known voice; else the default voice and rate 1; refuses empty or too long', () => {
-    expect(readTtsRequest({ text: ' שלום ', voice: 'Charon', rate: 1.25 })).toEqual({ text: 'שלום', voice: 'Charon', rate: 1.25 })
-    expect(readTtsRequest({ text: 'שלום', voice: 'Kore', rate: 9 })).toEqual({ text: 'שלום', voice: 'Sadaltager', rate: 1 })
+    expect(readTtsRequest({ text: ' שלום ', voice: 'Charon', rate: 1.25 })).toEqual({ text: 'שלום', voice: 'Charon', rate: 1.25, mode: 'lead' })
+    expect(readTtsRequest({ text: 'שלום', voice: 'Kore', rate: 9 })).toEqual({ text: 'שלום', voice: 'Sadaltager', rate: 1, mode: 'lead' })
+    expect(readTtsRequest({ text: 'שלום', mode: 'patient' })?.mode).toBe('patient')
+    expect(readTtsRequest({ text: 'שלום', mode: 'chirp' })?.mode).toBe('chirp')
+    expect(readTtsRequest({ text: 'שלום', mode: 'other' })?.mode).toBe('lead')
     expect(readTtsRequest({ text: '' })).toBeNull()
     expect(readTtsRequest({ text: 'א'.repeat(601) })).toBeNull()
     expect(readTtsRequest(null)).toBeNull()
@@ -46,7 +49,7 @@ describe('cloud voice (server)', () => {
 })
 
 describe('Shali speaks with Gemini, Chirp when it cannot', () => {
-  const req = { text: 'שלום', voice: 'Charon' as const, rate: 1 }
+  const req = { text: 'שלום', voice: 'Charon' as const, rate: 1, mode: 'lead' as const }
   const wav = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(20)]).toString('base64')
   const fake = (gemini: 'ok' | 'fail') => {
     const seen: string[] = []
@@ -90,7 +93,7 @@ describe('Shali speaks with Gemini, Chirp when it cannot', () => {
 
 describe('a sentence said before is not paid for again', () => {
   const env = { sessionKey: Buffer.alloc(32, 7).toString('base64') } as Env
-  const req = { text: 'רגע, בודק.', voice: 'Charon' as const, rate: 1 }
+  const req = { text: 'רגע, בודק.', voice: 'Charon' as const, rate: 1, mode: 'lead' as const }
   const audio = { bytes: new Uint8Array([82, 73, 70, 70, 1, 2]), type: 'audio/wav' }
 
   it('keeps the audio sealed and gives it back for the same engine, voice and text only', async () => {
@@ -148,12 +151,65 @@ describe('Shali voice through Vertex EU', () => {
       return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { data: Buffer.from('RIFF....WAVEdata').toString('base64') } }] } }] }))
     }) as unknown as typeof fetch
     const gem = voiceEngine({ VERTEX_SA_KEY: sa })!
-    const r = await speakBest('k', { text: 'שלום', voice: 'Sadaltager', rate: 1 }, gem, f)
+    const r = await speakBest('k', { text: 'שלום', voice: 'Sadaltager', rate: 1, mode: 'lead' as const }, gem, f)
     expect(r.engine).toBe('gemini')
     expect(calls.some((u) => u.startsWith('https://aiplatform.eu.rep.googleapis.com/v1/projects/masha7000/locations/eu/'))).toBe(true)
     // Vertex failing with no AI Studio key falls through to Chirp.
     const down = (async (url: string) => (url.includes('oauth2') ? new Response(JSON.stringify({ access_token: 'tok' })) : url.includes('aiplatform') ? new Response('x', { status: 500 }) : new Response(JSON.stringify({ audioContent: Buffer.from('mp3').toString('base64') })))) as unknown as typeof fetch
-    expect((await speakBest('k', { text: 'שלום', voice: 'Sadaltager', rate: 1 }, gem, down)).engine).toBe('chirp')
+    expect((await speakBest('k', { text: 'שלום', voice: 'Sadaltager', rate: 1, mode: 'lead' as const }, gem, down)).engine).toBe('chirp')
+  })
+})
+
+describe('one voice per answer (owner, 2026-11-30: two voices in one answer)', () => {
+  const sa = { project: 'p', clientEmail: 'v@p', privateKey: '' }
+  const chirpMp3 = new Response(JSON.stringify({ audioContent: Buffer.from('mp3').toString('base64') }))
+  const wav = JSON.stringify({ candidates: [{ content: { parts: [{ inlineData: { data: Buffer.from('RIFF....WAVEdata').toString('base64') } }] } }] })
+
+  it('a later piece is not handed to Chirp for being slow; Vertex gets a second try', async () => {
+    const vertexMod = await import('./vertex.js')
+    let tries = 0
+    const spy = vi.spyOn(vertexMod, 'vertexSpeak').mockImplementation(async () => {
+      tries++
+      if (tries === 1) throw new Error('vertex tts 429')
+      return { bytes: Buffer.from('RIFF....WAVEdata'), engine: 'x' }
+    })
+    let t = 0
+    const clock = () => (t += 1000)
+    const f = (async () => chirpMp3.clone()) as unknown as typeof fetch
+    const r = await speakBest('k', { text: 'שלום', voice: 'Charon', rate: 1, mode: 'patient' }, { geminiKey: '', vertex: sa }, f, clock)
+    expect(r).toMatchObject({ engine: 'gemini', via: 'vertex' })
+    expect(tries).toBe(2)
+    // The first piece, which the manager waits for, does not retry: Chirp reads it.
+    tries = 0
+    const lead = await speakBest('k', { text: 'שלום', voice: 'Charon', rate: 1, mode: 'lead' }, { geminiKey: '', vertex: sa }, f, clock)
+    expect(lead).toMatchObject({ engine: 'chirp', via: 'chirp' })
+    expect(tries).toBe(1)
+    spy.mockRestore()
+  })
+
+  it('gives a later piece 10 s, the first piece 4.5 s', async () => {
+    const vertexMod = await import('./vertex.js')
+    const budgets: number[] = []
+    const spy = vi.spyOn(vertexMod, 'vertexSpeak').mockImplementation(async (_t, _v, _c, _w, _f, ms) => {
+      budgets.push(ms ?? 0)
+      return { bytes: Buffer.from('RIFF....WAVEdata'), engine: 'x' }
+    })
+    const f = (async () => new Response(wav)) as unknown as typeof fetch
+    await speakBest('k', { text: 'א', voice: 'Charon', rate: 1, mode: 'lead' }, { geminiKey: '', vertex: sa }, f, () => 0)
+    await speakBest('k', { text: 'א', voice: 'Charon', rate: 1, mode: 'patient' }, { geminiKey: '', vertex: sa }, f, () => 0)
+    expect(budgets).toEqual([4500, 10_000])
+    spy.mockRestore()
+  })
+
+  it('after a Chirp first piece, the rest of the answer is Chirp too, without asking Gemini', async () => {
+    const seen: string[] = []
+    const f = (async (url: string) => {
+      seen.push(url)
+      return chirpMp3.clone()
+    }) as unknown as typeof fetch
+    const r = await speakBest('k', { text: 'שלום', voice: 'Charon', rate: 1, mode: 'chirp' }, { geminiKey: 'g', vertex: sa }, f)
+    expect(r.via).toBe('chirp')
+    expect(seen).toEqual(['https://texttospeech.googleapis.com/v1/text:synthesize'])
   })
 })
 

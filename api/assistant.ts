@@ -52,13 +52,14 @@ async function speakSentence(req: Request): Promise<Response> {
   if (!apiKey) return json({ reason: 'no-key' }, 503)
   const tts = readTtsRequest(await readJson(req, 4_000))
   if (!tts) return json({ reason: 'bad-body' }, 400)
-  const engine = voiceEngine()
+  // An answer whose first piece came from Chirp asks the rest from Chirp too (tts.ts TtsMode).
+  const engine = tts.mode === 'chirp' ? null : voiceEngine()
   const target = cacheTarget(tts, engine)
   // A sentence said before plays from the cache: free and at once (tts.ts).
   const kept = await readCachedVoice(env, tts, target)
   if (kept) {
     const res = mp3(kept.bytes, kept.type)
-    res.headers.set('X-Voice-Engine', 'cache')
+    res.headers.set('X-Voice-Engine', engine ? 'cache' : 'cache-chirp')
     return res
   }
   if (!(await takeChars(env, tts.text.length))) return json({ reason: 'over-budget' }, 402)
@@ -66,7 +67,7 @@ async function speakSentence(req: Request): Promise<Response> {
     const spoken = await speakBest(apiKey, tts, engine)
     await keepVoice(env, tts, target, spoken)
     const res = mp3(spoken.bytes, spoken.type)
-    res.headers.set('X-Voice-Engine', spoken.engine)
+    res.headers.set('X-Voice-Engine', spoken.via)
     return res
   } catch (e) {
     console.error('tts failed', (e as Error).message?.slice(0, 200))

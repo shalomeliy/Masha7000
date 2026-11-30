@@ -61,11 +61,26 @@ export const cloudOff = () => off
 // Gemini takes ~2.5 s a sentence and the server switches to Chirp after 4.5 s (api/_lib/tts.ts),
 // so this waits past that before the phone's own voice takes over.
 const FIRST_WAIT_MS = 6000
-const cache = new Map<string, Promise<Blob>>()
+// A later piece gets 10 s on the server before Chirp (mode `patient`), so it is not cut over to another
+// voice just for being slow; the phone waits past that, counted from when the piece before it ended.
+const LATER_WAIT_MS = 12_000
+
+// How the server is asked (api/_lib/tts.ts TtsMode): `lead` the answer's first piece, `patient` a later
+// piece or a phrase got ready ahead, `chirp` the rest of an answer whose first piece came from Chirp.
+type Mode = 'lead' | 'patient' | 'chirp'
+interface Piece {
+  blob: Blob
+  /** Which service spoke (X-Voice-Engine): vertex, studio, chirp, cache, cache-chirp. */
+  engine: string
+}
+const isChirp = (engine: string) => engine === 'chirp' || engine === 'cache-chirp'
+
+const cache = new Map<string, Promise<Piece>>()
 const CACHE_MAX = 80 // fixed phrases ("אשר", "לא מצאתי...") come back without asking again
 
-function fetchPiece(text: string, voice: CloudVoice, rate: number): Promise<Blob> {
-  const key = `${voice}|${rate}|${text}`
+function fetchPiece(text: string, voice: CloudVoice, rate: number, mode: Mode): Promise<Piece> {
+  // A first piece and a later one are the same audio when Gemini speaks: one entry. Chirp-only is apart.
+  const key = `${mode === 'chirp' ? 'chirp' : 'gemini'}|${voice}|${rate}|${text}`
   const hit = cache.get(key)
   if (hit) return hit
   // Without the manager's yes nothing goes to Google's voice: the phone's own voice reads it.
@@ -74,9 +89,15 @@ function fetchPiece(text: string, voice: CloudVoice, rate: number): Promise<Blob
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voice, rate }),
+    body: JSON.stringify({ text, voice, rate, mode }),
   }).then(async (res) => {
-    if (res.ok && res.headers.get('Content-Type')?.includes('audio')) return res.blob()
+    if (res.ok && res.headers.get('Content-Type')?.includes('audio')) {
+      const engine = res.headers.get('X-Voice-Engine') ?? '?'
+      // A Chirp stand-in for a slow Gemini is used once, never kept: kept, "רגע, בודק" would stay in
+      // the other voice for the whole visit (owner, 2026-11-30).
+      if (mode !== 'chirp' && isChirp(engine)) cache.delete(key)
+      return { blob: await res.blob(), engine }
+    }
     const reason = ((await res.json().catch(() => ({}))) as { reason?: string }).reason ?? String(res.status)
     vlog(`cloud: refused ${reason}`)
     if (['no-key', 'over-budget', 'not-owner', 'not-configured', 'free-only'].includes(reason) || res.status === 401) off = reason
@@ -91,7 +112,7 @@ function fetchPiece(text: string, voice: CloudVoice, rate: number): Promise<Blob
 /** Asks for a phrase ahead of time, so saying it later needs no wait ("רגע, בודק"). */
 export function prefetchCloud(text: string, voice: CloudVoice, rate: number) {
   if (off) return
-  for (const piece of splitSentences(text)) fetchPiece(piece, voice, rate).catch(() => {})
+  for (const piece of splitSentences(text)) fetchPiece(piece, voice, rate, 'patient').catch(() => {})
 }
 
 function timeout<T>(p: Promise<T>, ms: number): Promise<T> {
@@ -135,21 +156,33 @@ export function speakCloud(text: string, voice: CloudVoice, rate: number, onDone
   stopCloud()
   const mine = turn
   const pieces = splitSentences(text)
-  const asks = pieces.map((p) => fetchPiece(p, voice, rate))
+  const asks = pieces.map((p, i) => fetchPiece(p, voice, rate, i === 0 ? 'lead' : 'patient'))
   asks.forEach((a) => a.catch(() => {})) // each one's failure is handled where it is played
+  // One voice per answer: when the first piece came from Chirp (Gemini was slow), the rest is asked from
+  // Chirp too, instead of switching to Gemini halfway (owner, 2026-11-30).
+  asks[0]?.then(
+    (first) => {
+      if (mine !== turn || !isChirp(first.engine)) return
+      for (let i = 1; i < pieces.length; i++) {
+        asks[i] = fetchPiece(pieces[i], voice, rate, 'chirp')
+        asks[i].catch(() => {})
+      }
+    },
+    () => {},
+  )
   const rest = (i: number) => pieces.slice(i).join(' ')
   const play = async (i: number) => {
     if (mine !== turn) return
     if (i >= pieces.length) return onDone()
-    let blob: Blob
+    let piece: Piece
     try {
-      blob = await timeout(asks[i], FIRST_WAIT_MS)
+      piece = await timeout(asks[i], i === 0 ? FIRST_WAIT_MS : LATER_WAIT_MS)
     } catch (e) {
       vlog(`cloud: piece ${i} not ready (${(e as Error).message})`)
       return mine === turn ? fallback(rest(i)) : undefined
     }
     if (mine !== turn) return
-    const url = URL.createObjectURL(blob)
+    const url = URL.createObjectURL(piece.blob)
     const a = player ?? new Audio()
     a.src = url
     playing = a
@@ -165,7 +198,7 @@ export function speakCloud(text: string, voice: CloudVoice, rate: number, onDone
     }
     // The phone may refuse to play sound the person did not tap for (iPhone): its own voice reads it then.
     a.play().then(
-      () => vlog(`cloud: playing piece ${i}`),
+      () => vlog(`cloud: playing piece ${i} (${piece.engine})`),
       (e: Error) => {
         vlog(`cloud: play refused ${e.name}`)
         URL.revokeObjectURL(url)
