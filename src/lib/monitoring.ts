@@ -62,14 +62,23 @@ export function startMonitoring(): void {
           dsn: DSN,
           environment: import.meta.env.MODE,
           release: (import.meta.env.VITE_RELEASE as string) || undefined, // the Vercel commit
-          sendDefaultPii: false,
+          // Sentry 11 collects user info, cookies, headers, bodies and query strings by default: all off.
+          dataCollection: {
+            userInfo: false,
+            cookies: false,
+            httpHeaders: false,
+            httpBodies: [],
+            urlQueryParams: false,
+            stackFrameVariables: false,
+          },
           // Speed as real phones feel it (LCP, INP, CLS): one page-load measurement per opening.
           // No tracing headers go to any server (Google's APIs would refuse an unknown header).
           tracesSampleRate: 1,
           tracePropagationTargets: [],
           integrations: (defaults) => [
-            ...defaults.filter((i) => i.name !== 'Breadcrumbs'),
-            Sentry.breadcrumbsIntegration({ console: false, dom: true, fetch: true, history: true, xhr: true }),
+            // No console messages as breadcrumbs: in Sentry 11 they come from the 'Console' integration.
+            ...defaults.filter((i) => i.name !== 'Breadcrumbs' && i.name !== 'Console'),
+            Sentry.breadcrumbsIntegration({ dom: true, fetch: true, history: true, xhr: true }),
             Sentry.browserTracingIntegration({ instrumentNavigation: false, enableLongTask: false }),
           ],
           beforeBreadcrumb(crumb) {
