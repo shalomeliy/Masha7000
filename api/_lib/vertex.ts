@@ -114,6 +114,9 @@ export async function vertexToken(
   return token
 }
 
+const VERTEX_STYLE = 'calm, friendly, professional; casual everyday Israeli speech'
+let styleRejected = false
+
 const isWav = (b: Uint8Array) => b.length > 12 && String.fromCharCode(...b.subarray(0, 4)) === 'RIFF'
 
 /** Gemini 3.8 Flash-Lite TTS on Vertex, EU multi-region. Returns WAV (PCM wrapped when the reply is bare). */
@@ -129,15 +132,26 @@ export async function vertexSpeak(
   const token = await vertexToken(cfg, fetchFn)
   const model = 'gemini-3.8-flash-lite-tts'
   const url = `https://aiplatform.eu.rep.googleapis.com/v1/projects/${encodeURIComponent(cfg.project)}/locations/eu/publishers/google/models/${model}:generateContent`
-  const res = await fetchFn(url, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'x-goog-user-project': cfg.project },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text }] }],
-      generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
-    }),
-    signal: AbortSignal.timeout(Math.max(1000, ms - (Date.now() - started))),
-  })
+  // Same calm Israeli style as the AI Studio path, so every sentence keeps one character (owner, 2026-11-30: the
+  // voice flipped between man and woman). If Vertex rejects the extra fields (400), ask once more without them.
+  const ask = (styled: boolean) =>
+    fetchFn(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'x-goog-user-project': cfg.project },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [styled ? { text, speech_metadata: { style: VERTEX_STYLE } } : { text }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { ...(styled ? { languageCode: 'he-IL' } : {}), voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
+        },
+      }),
+      signal: AbortSignal.timeout(Math.max(1000, ms - (Date.now() - started))),
+    })
+  let res = styleRejected ? await ask(false) : await ask(true)
+  if (res.status === 400 && !styleRejected) {
+    styleRejected = true
+    res = await ask(false)
+  }
   if (!res.ok) throw new Error(`vertex tts ${res.status} ${(await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200)}`)
   const data = (await res.json()) as { candidates?: { content?: { parts?: { inlineData?: { data?: string } }[] } }[] }
   const b64 = data.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data)?.inlineData?.data
