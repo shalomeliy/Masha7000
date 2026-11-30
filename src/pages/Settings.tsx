@@ -22,6 +22,7 @@ import { AccessSection } from './settings/AccessSection'
 import { AccountSection } from './settings/AccountSection'
 import { ApiSection } from './settings/ApiSection'
 import { BackupSection } from './settings/BackupSection'
+import { DailyReportSection } from './settings/DailyReportSection'
 import { SecuritySection } from './settings/SecuritySection'
 import { FeatureRequestSection } from './settings/FeatureRequestSection'
 import { FaultReportSection } from './settings/FaultReportSection'
@@ -150,7 +151,7 @@ const LISTS: { id: ListId; title: string; explain: string }[] = [
 ]
 
 // Everything else the screen can open besides a list editor.
-type PanelId = 'features' | 'guide' | 'archive' | 'vehicles' | 'access' | 'security' | 'backup' | 'connection' | 'account' | 'feedback' | 'fault' | 'claudeLog' | 'api' | 'micTest' | 'voice' | 'nickname'
+type PanelId = 'features' | 'guide' | 'archive' | 'vehicles' | 'access' | 'security' | 'backup' | 'connection' | 'account' | 'feedback' | 'fault' | 'claudeLog' | 'api' | 'micTest' | 'voice' | 'nickname' | 'dailyReport'
 type ItemId = ListId | PanelId
 
 // A row inside a topic: a screen of this app, or a plain page outside it (public/*.html, a mail).
@@ -183,6 +184,7 @@ const PANELS: Record<PanelId, { title: string; explain: string }> = {
   nickname: { title: tx('כינוי אישי לעוזר'), explain: tx('שם משלך לעוזר, רק אצלך') },
   voice: { title: tx('קול של Shali'), explain: tx('באיזה קול Shali מדבר בטלפון הזה') },
   micTest: { title: tx('בדיקת הקלטה'), explain: tx('בודקת שהמיקרופון מקליט בטלפון הזה: 5 שניות, ואז השמעה') },
+  dailyReport: { title: tx('דוח יומי'), explain: tx('שליחה אוטומטית של חוסרים ובעיות למחר: הפעלה, שעה ותדירות') },
   claudeLog: { title: tx('מה הלך ל-Claude'), explain: tx('בקשות שלא בוצעו בחינם, למה, ומה Claude עשה. עם כפתור העתקה') },
 }
 
@@ -223,7 +225,7 @@ function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => bool
       title: tx('עבודות ושיבוץ'),
       explain: tx('מה שבוחרים כשפותחים עבודה ביומן'),
       icon: ClipboardList,
-      items: [listItem('workKinds'), listItem('shiftDefinitions'), listItem('places'), listItem('jobTypes'), listItem('postponeReasons')],
+      items: [panelItem('dailyReport'), listItem('workKinds'), listItem('shiftDefinitions'), listItem('places'), listItem('jobTypes'), listItem('postponeReasons')],
     },
     {
       // Moved here from the bottom bar (the user, 2026-11-20): the list is still where vehicles are added.
@@ -428,6 +430,7 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
         {open === 'claudeLog' && <ClaudeLogSection />}
         {open === 'api' && <ApiSection />}
         {open === 'account' && <AccountSection />}
+        {open === 'dailyReport' && <DailyReportSection />}
       </section>
     )
 

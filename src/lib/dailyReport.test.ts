@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dailyReport, reportDue, reportSpeech } from './dailyReport'
+import { dailyReport, reportDue, reportSpeech, scheduleOf, sendDue } from './dailyReport'
 import type { GapContext } from './gaps'
 import type { ShiftDefinition, ShiftRecord, Worker } from '../types/models'
 
@@ -98,5 +98,23 @@ describe('reportDue and reportSpeech', () => {
     const items = dailyReport(ctx([worker('a', { mobilePhone: '' })], [shift('s', '2026-11-29')]), today)
     expect(reportSpeech(items)).toBe('בעיה אחת בעבודות הקרובות. מחר בערד: אין אף עובד משובץ. ועוד פריט אחד של פרטים חסרים, במסך הדוח היומי.')
     expect(reportSpeech([])).toContain('נקי')
+  })
+})
+
+describe('the report schedule', () => {
+  it('is off by default, at 18:00, every day', () => {
+    expect(scheduleOf(undefined)).toEqual({ on: false, time: '18:00', frequency: 'daily', weekday: 0 })
+    expect(scheduleOf({ dailyReportHour: '20:00' }).time).toBe('20:00')
+  })
+
+  it('is due only when on, on a report day, from its hour', () => {
+    const at = (iso: string) => new Date(iso) // local time
+    const s = { on: true, time: '18:00', frequency: 'workdays' as const, weekday: 0 }
+    expect(sendDue({ ...s, on: false }, at('2026-11-30T19:00'))).toBe(false)
+    expect(sendDue(s, at('2026-11-30T17:59'))).toBe(false) // Monday
+    expect(sendDue(s, at('2026-11-30T18:00'))).toBe(true)
+    expect(sendDue(s, at('2026-12-04T19:00'))).toBe(false) // Friday
+    expect(sendDue({ ...s, frequency: 'weekly', weekday: 5 }, at('2026-12-04T19:00'))).toBe(true)
+    expect(sendDue({ ...s, frequency: 'daily' }, at('2026-12-05T19:00'))).toBe(true)
   })
 })

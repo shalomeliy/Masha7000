@@ -5,6 +5,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { BottomNav } from './components/BottomNav'
 import type { Tab } from './components/BottomNav'
 import { ensureDailyCopy } from './lib/backup'
+import { scheduleOf, sendDue } from './lib/dailyReport'
+import { askReportOpen, markSent, sentOn } from './lib/dailyReportOpen'
+import { todayIso } from './lib/dates'
 import { applyWordSettings } from './lib/constraintWords'
 import { assistantName } from './lib/nickname'
 import { useNickname } from './lib/data/useNickname'
@@ -139,6 +142,7 @@ function SignedIn() {
       <Pronunciations />
       <NewWords />
       <DailyCopy />
+      <ReportSchedule onDue={() => go('calendar')} />
       {/* Workers' answers to the weekly constraints form land in their constraints on any screen. */}
       {isOn('constraintForm') && <ConstraintAnswersSync />}
       {/* "לשיבוץ" is no longer a screen: its waiting jobs are at the top of the calendar. */}
@@ -204,6 +208,38 @@ function NewWords() {
       }),
     [],
   )
+  return null
+}
+
+// The daily report's schedule (Settings > עבודות ושיבוץ > דוח יומי, off by default): at its hour, on its
+// days, the calendar opens with the report, once a day on this device. Checked when the app opens, when
+// it comes back to the front, and every minute while it is open.
+function ReportSchedule({ onDue }: { onDue: () => void }) {
+  const { settings } = useFeatures()
+  const latest = useRef(onDue)
+  useEffect(() => {
+    latest.current = onDue
+  })
+  const schedule = scheduleOf(settings)
+  const key = JSON.stringify(schedule)
+  useEffect(() => {
+    if (!schedule.on) return
+    const check = () => {
+      const today = todayIso()
+      if (document.visibilityState !== 'visible' || sentOn() === today || !sendDue(schedule, new Date())) return
+      markSent(today)
+      latest.current()
+      askReportOpen()
+    }
+    check()
+    const timer = setInterval(check, 60_000)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', check)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the schedule's values, by `key`
+  }, [key])
   return null
 }
 

@@ -277,6 +277,8 @@ export interface AppSettings {
    * needs `restHours` between two shifts. Absent = the day / night-until-16:00 model, checked by whole days as before.
    */
   shiftHours?: { on: boolean; restHours: number }
-  /** When the daily report ("דוח יומי") turns the calendar button orange, "HH:mm". Absent = 18:00. */
+  /** Before 2026-11-30: the daily report's hour. Read as the schedule's hour when `dailyReport` has none. */
   dailyReportHour?: string
+  /** When the daily report is sent (src/lib/dailyReport.ts scheduleOf). Absent = off. */
+  dailyReport?: Partial<import('../lib/dailyReport').ReportSchedule>
 }
