@@ -30,7 +30,8 @@ const gcloud = (args, input) =>
   execFileSync('gcloud', [...args, '--project', P, '--quiet'], { input, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'] }).toString()
 
 function ask(name, hidden) {
-  process.stdout.write(`\n${name} came back empty from Vercel. Paste it and press Enter${hidden ? ' (it will not show)' : ''}, or just Enter to skip: `)
+  const where = WHERE[name] ? ` It is in: ${WHERE[name]}.` : ''
+  process.stdout.write(`\n${name}: Vercel will not give it back.${where}\nPaste it and press Enter${hidden ? ' (it will not show)' : ''}, or just Enter to skip: `)
   const v = execFileSync('bash', ['-c', `read ${hidden ? '-s ' : ''}-r v </dev/tty; printf '%s' "$v"`], { stdio: ['inherit', 'pipe', 'inherit'] }).toString()
   process.stdout.write('\n')
   return v.trim()
