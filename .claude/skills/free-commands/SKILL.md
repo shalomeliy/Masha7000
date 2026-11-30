@@ -9,6 +9,14 @@ The user's goal (2026-11-07): the app's Anthropic credit is spent only on what r
 
 ## How it works today (read before changing)
 
+**Templates (the owner's direction, 2026-11-30; spec `docs/specs/voice-templates.md`, spike `docs/spikes/voice-templates.md`).** A command is a template (an action type) with slots (date, start time, place, kind, staffing, workers, vehicle, description). Three layers:
+
+1. **Layer 1, `src/lib/voiceNormalize.ts`**, runs inside `handleFree` (and on examples in `learn`) before the learned actions: corrections inside a sentence (a marker such as לא/בעצם/רגע/סליחה/"אתה יודע מה", then one value; the earlier value of that kind is dropped), a start time ("בשעה 7", "ב-7 בבוקר", "בשבע בערב" -> `startTime`, a new job only), dates with a month ("ב-7 לדצמבר"), label words ("מהות העבודה", "המיקום זה"), filler and verbs with ש. A marker with no value after it, or two different days/places/kinds with no correction, goes to Claude. It reads bits of the sentence with `find(..., noCars=true)` (matching makes by sound is slow).
+2. **Layer 2, actions written in code:** new job (with named workers: `crew`, each in a place of his own, only with a day, never with "אל/בלי/במקום", a count of others only after "עוד"), sick, vehicle to a job, move a job that exists (`moveJob`: the day after the verb with ל is the target; the rest must name exactly one job). Add the next action type here, one by one (option A; the owner said no to self-invented templates).
+3. **Layer 3, learned:** action words and aliases from confirmed Claude turns (below), and `Learned.filler`: a word left around confirmed requests of both kinds (job and sick) becomes filler everywhere, never a verb, action, question, correction or negation (`fillerOk`).
+
+When a new kind of value comes up, teach layer 1 or `find` to read it as a slot. Never let a value become an action word.
+
 - `src/lib/freeCommands.ts`:
   - `find(said, data, aliases, now, protect)` explains every word it can from the app's own lists: days (היום, מחר, ביום שלישי, ראשון הקרוב, עד מחר, 15.11, בעוד יומיים, בעוד 3 ימים), kinds (יום, לילה, כולל לינה), places, workers (see "Worker names" below), roles with a count (a word or digits), job types. What is left (`rest`) are action words or unknown words.
   - `exampleAction(proposal, asked)` decides what a confirmed Claude proposal teaches and stores it on `AssistantExample.action` (Drive, `assistant_examples.json`). Types today: `job` (one new job) and `sick` (one worker sick, as status or as a dated absence with note מחלה).

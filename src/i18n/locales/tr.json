@@ -1627,5 +1627,6 @@
  "תדירות": "Sıklık",
  "שעת התחלה (לא חובה)": "Başlangıç saati (isteğe bağlı)",
  "משעה {startTime}": "{startTime} itibarıyla",
- "אפשר לתקן באמצע המשפט, למשל \"מחר, לא, בעצם מחרתיים\": Shali לוקח את מה שנאמר אחרון. שעה שנאמרת (\"בשעה 7\") נשמרת כשעת ההתחלה של העבודה, ולא חובה להגיד אותה.": "Cümlenin ortasında düzeltebilirsin, örneğin \"yarın, hayır, öbür gün\": Shali en son söyleneni alır. Söylenen saat (\"saat 7'de\") işin başlangıç saati olarak kaydedilir; söylemek zorunlu değil."
+ "אפשר לתקן באמצע המשפט, למשל \"מחר, לא, בעצם מחרתיים\": Shali לוקח את מה שנאמר אחרון. שעה שנאמרת (\"בשעה 7\") נשמרת כשעת ההתחלה של העבודה, ולא חובה להגיד אותה.": "Cümlenin ortasında düzeltebilirsin, örneğin \"yarın, hayır, öbür gün\": Shali en son söyleneni alır. Söylenen saat (\"saat 7'de\") işin başlangıç saati olarak kaydedilir; söylemek zorunlu değil.",
+ "גם בחינם: להזיז עבודה (\"תעביר את העבודה של מחר באילת למחרתיים\") ולבקש עובד בשם בעבודה חדשה (\"עם אבי אלפסי ועוד שני מטפסים\").": "Bunlar da ücretsiz: bir işi taşımak (\"yarınki Eilat işini öbür güne al\") ve yeni bir işe isimle çalışan istemek (\"Avi Alfasi ve iki tırmanıcı daha ile\")."
 }

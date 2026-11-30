@@ -42,7 +42,7 @@ const TOWN_FIRST = /^(?:קניון|תחנת|מרכז|אזור|פארק|מתחם|
 // "העבודה" is a job that exists, "עבודות" more than one: not one new job.
 const OTHER_JOB = /^(?:ו?ה|של|ו?ב|ו?ל)עבוד(?:ה|ות)$|^ו?עבודות$/
 // Small words that carry no meaning in a command.
-const FILLER = new Set(['לי', 'את', 'עם', 'של', 'גם', 'ו', 'אני', 'צריך', 'רוצה', 'בבקשה', 'יש', 'עוד', 'כולל', 'אתר', 'ה', 'אחד', 'אחת', 'הוא', 'היא', 'תודה', 'טוב', 'אוקיי'])
+const FILLER = new Set(['לי', 'את', 'עם', 'של', 'גם', 'ו', 'אני', 'צריך', 'רוצה', 'בבקשה', 'יש', 'עוד', 'ועוד', 'כולל', 'אתר', 'ה', 'אחד', 'אחת', 'הוא', 'היא', 'תודה', 'טוב', 'אוקיי'])
 // Words that are never a worker's name, even when one sounds close ("חולה" is not "חולדה").
 const NOT_NAMES = ['מישהו', 'מישהי', 'כולם', 'אף', 'הבן', 'הבת', 'הילד', 'הילדה', 'אשתי', 'בעלי', 'אמא', 'אבא', 'הם', 'הן', 'אתה', 'את', 'שלי', 'שלו', 'שלה']
 const COMMON = new Set([
@@ -304,6 +304,9 @@ export interface Learned {
   sick: { words: string[][]; needsDate: boolean }
   aliases: Record<string, string> // a word of the manager's -> certification id
   protect: Set<string> // learned action words: never read as a worker's name
+  // Words the manager said around confirmed requests of more than one kind ("תקשיב" before a job and
+  // before a sickness): they carry no action, so layer 1 drops them anywhere (templates layer 3).
+  filler?: Set<string>
 }
 
 type JobField = 'date' | 'shiftKindId' | 'location' | 'jobDescription' | 'staffing'
@@ -338,7 +341,7 @@ export function exampleAction(p: Proposal, asked: string[]): ExampleAction | und
 }
 
 export function learn(examples: AssistantExample[], d: AppData): Learned {
-  const L: Learned = { job: { words: [] }, sick: { words: [], needsDate: false }, aliases: {}, protect: new Set() }
+  const L: Learned = { job: { words: [] }, sick: { words: [], needsDate: false }, aliases: {}, protect: new Set(), filler: new Set() }
   for (const ex of examples) {
     const a = ex.action
     if (!a) continue
@@ -370,6 +373,9 @@ export function learn(examples: AssistantExample[], d: AppData): Learned {
     }
   }
   for (const ws of [...L.job.words, ...L.sick.words]) for (const w of ws) L.protect.add(w)
+  // Learned from repeats: a word left around confirmed requests of both kinds is filler, not an action.
+  const jobWords = new Set(L.job.words.flat())
+  for (const w of new Set(L.sick.words.flat())) if (jobWords.has(w) && fillerOk(w)) L.filler!.add(w)
   // Built in, from the first time (the user's request): "<worker> חולה <when>". Learned phrasings add to it.
   L.sick.words.push(['חולה'])
   // Speech recognition often hears "X חולה" as "X כחולה" ("blue"; the log, 2026-11-23, 3 times).
@@ -389,7 +395,7 @@ const said = (examples: string[][], rest: string[]) => examples.some((ws) => ws.
 // ---- Handling a sentence ----
 
 export interface PendingJob {
-  job: { date: string; shiftKindId: string; location: string; jobDescription: string; staffing: { count: number; certificationIds?: string[] }[]; autoAssign: boolean; vehicleId?: string; startTime?: string }
+  job: { date: string; shiftKindId: string; location: string; jobDescription: string; staffing: { count: number; certificationIds?: string[] }[]; autoAssign: boolean; vehicleId?: string; startTime?: string; crew?: string[] }
   missing: JobField[]
   note?: string // said first in the read-back: a vehicle whose make or model was said wrong
   kindOpen?: boolean // the manager said he does not know the kind yet: it is not asked again
@@ -531,12 +537,15 @@ function jobProposal(job: PendingJob['job'], d: AppData, now: Date, note = ''): 
   const at = job.startTime ? ` משעה ${job.startTime}` : ''
   const when = job.date ? `${kind ? `${kind} ` : ''}${dayText(job.date, now)}${at}` : `${kind ? `${kind}, ` : 'בלי סוג משמרת, '}בלי תאריך${at}, לרשימת לשיבוץ`
   const parts = [when, job.location ? `ב${job.location}` : '', job.jobDescription].filter(Boolean)
-  const need = staff.length ? ` צריך ${staff.join(' ו')}.` : ''
+  const named = (job.crew ?? []).map((id) => d.workers.find((w) => w.id === id)).filter(Boolean).map((w) => `${w!.firstName} ${w!.lastName}`.trim())
+  const others = job.crew?.length ? job.staffing.slice(0, -1) : job.staffing
+  const staffOthers = job.crew?.length ? staff.slice(0, -1) : staff
+  const need = named.length ? ` עם ${named.join(' ו')}${others.length ? `, ועוד ${staffOthers.join(' ו')}` : ''}.` : staff.length ? ` צריך ${staff.join(' ו')}.` : ''
   const summary = `${note ? `${note} ` : ''}עבודה חדשה: ${parts.join(', ')}.${need}${carLine(d, job.vehicleId)}${job.autoAssign ? ' ואשבץ אנשים.' : ''} לאשר, או שיש עוד תיקון?`
   return {
     ...normalizeProposal({}),
     summary,
-    jobs: [{ ...job, staffing: job.staffing.map((s) => ({ ...s, certificationIds: s.certificationIds ?? [] })), workKindIds: [], note: '', nextJob: { location: '', jobDescription: '' }, crew: [], vehicleId: job.vehicleId ?? '', startTime: job.startTime ?? '' }],
+    jobs: [{ ...job, staffing: job.staffing.map((s) => ({ ...s, certificationIds: s.certificationIds ?? [] })), workKindIds: [], note: '', nextJob: { location: '', jobDescription: '' }, crew: (job.crew ?? []).map((workerId) => ({ workerId })), vehicleId: job.vehicleId ?? '', startTime: job.startTime ?? '' }],
   }
 }
 
@@ -548,7 +557,7 @@ export const missingOf = (job: PendingJob['job'], kindOpen = false): JobField[] 
   // A job with no date may wait in לשיבוץ without a kind when the manager does not know it yet.
   ...(job.shiftKindId || (kindOpen && !job.date) ? [] : (['shiftKindId'] as const)),
   ...(job.location || job.jobDescription ? [] : (['location'] as const)),
-  ...(job.autoAssign && !job.date ? (['date'] as const) : []), // people are assigned only to a dated job
+  ...((job.autoAssign || job.crew?.length) && !job.date ? (['date'] as const) : []), // people are assigned only to a dated job
 ]
 
 /** "תכניס לי עבודה", "עבודה חדשה", or the action words of a learned example. */
@@ -566,8 +575,20 @@ const isJobWord = (w: string, b: string, L: Learned) =>
 /** A new job said the way a learned one was. */
 function learnedJob(text: string, d: AppData, L: Learned, now: Date, startTime = ''): Local {
   const f = find(text, d, L.aliases, now, L.protect)
-  if (f.workerIds.length || f.unsure.length) return null // naming workers is beyond what was learned
   if (!jobSaid(f, text, L)) return null
+  // Workers named for the job (templates layer 2, 2026-11-30): "אני צריך את אלי שם", "עם דני ויוסי".
+  // Only with a day, never with "not" or "instead of", and with a count of others only after "עוד".
+  const named = f.workerIds.length || f.unsure.length
+  if (named) {
+    const ws = words(text)
+    if (!f.date || ws.some((w) => NOT_CREW.test(w)) || f.unsure.length > 1) return null
+    if (f.staffing.length && !ws.some((w) => /^ו?עוד$/.test(w))) return null
+    if (f.unsure.length) {
+      const u = f.unsure[0]
+      const names = u.ids.map((id) => d.workers.find((x) => x.id === id)!).map((w) => `${w.firstName} ${w.lastName}`.trim())
+      return { kind: 'which', question: `למי התכוונת, ${names.length === 2 ? names.join(' או ') : `${names.slice(0, -1).join(', ')} או ${names[names.length - 1]}`}?`, pending: { text, at: u.at, n: u.n, ids: u.ids } }
+    }
+  }
   // "רכב" with no vehicle after it ("צריך רכב"): Claude.
   if (f.rest.some((w) => CAR_WORD.test(w))) return null
   const rest = f.rest.map(bare)
@@ -620,7 +641,10 @@ function learnedJob(text: string, d: AppData, L: Learned, now: Date, startTime =
     autoAssign: rest.some((w) => ASSIGN.test(w)),
     ...(car ? { vehicleId: car.vehicle.id } : {}),
     ...(startTime ? { startTime } : {}),
+    ...(f.workerIds.length ? { crew: f.workerIds } : {}),
   }
+  // Each named worker takes a place of his own, on top of the others counted ("אלי ועוד שני מטפסים").
+  if (job.crew) job.staffing = [...job.staffing, { count: job.crew.length }]
   const missing = missingOf(job)
   if (missing.length) return { kind: 'ask', question: QUESTIONS[missing[0]](d), pending: { job, missing, ...(car?.note ? { note: car.note } : {}) } }
   return { kind: 'propose', proposal: jobProposal(job, d, now, car?.note) }
@@ -865,22 +889,103 @@ function newWorker(text: string, d: AppData, now: Date): Local {
 
 /** The first sentence of a conversation: handled here, or null for Claude. */
 export function handleFree(text: string, d: AppData, L: Learned, now = new Date()): Local {
-  const done = fixed(text, d, now) ?? newWorker(text, d, now)
+  const done = fixed(text, d, now) ?? newWorker(text, d, now) ?? moveJob(text, d, L, now)
   if (done) return done
   // Layer 1 of the templates: corrections inside the sentence, a start time, labels and filler.
   const n = normalize(text, reader(d, L, now))
   if ('claude' in n) return null
   const t = n.text
   // A start time belongs only to a new job.
-  if (n.startTime) return learnedJob(t, d, L, now, n.startTime)
+  if (n.startTime) {
+    const r = learnedJob(t, d, L, now, n.startTime)
+    // "למי התכוונת": the sentence is read again with the full name, with its time.
+    return r?.kind === 'which' ? { ...r, pending: { ...r.pending, text: `${r.pending.text} בשעה ${n.startTime}` } } : r
+  }
   return freeDates(t, d, L, now) ?? learnedSick(t, d, L, now) ?? carToJob(t, d, L, now) ?? learnedJob(t, d, L, now)
 }
+
+/** A word that may be learned as filler: never a verb, an action, a question, a correction or a negation. */
+const fillerOk = (w: string) =>
+  w.length >= 2 &&
+  !/\d/.test(w) &&
+  !JOB_VERBS.has(w) &&
+  !WORKER_VERBS.has(w) &&
+  !NEW_WORDS.has(w) &&
+  !ASSIGN.test(w) &&
+  !MOVE.test(w) &&
+  !NOT_CREW.test(w) &&
+  !NOT_DESCRIPTION.test(w) &&
+  !CORRECTION.test(w) &&
+  !/^(?:עבוד[הת]|משמרת|חולה|כחולה|חולים|מחלה|פצוע|פנוי|אילוץ|חופש|רכב)$/.test(w)
 
 /** How layer 1 reads words with this team's lists and what was learned. */
 export const reader = (d: AppData, L: Learned, now: Date): Reader => {
   // Layer 1 reads only bits of the sentence, many times: without vehicles (slow to match by sound, and a
   // correction of a vehicle goes to Claude anyway). The whole sentence is read again with them after.
-  return { read: (said) => find(said, d, L.aliases, now, L.protect, true), words }
+  return { read: (said) => find(said, d, L.aliases, now, L.protect, true), words, filler: L.filler }
+}
+
+// ---- Templates, layer 2: move a job that exists (the log, 2026-11-30; built in) ----
+//
+// "את העבודה של מחר באילת תעביר למחרתיים", "תזיז את העבודה בערד ליום חמישי". The day after the verb,
+// said with ל, is where it goes; the rest names the one job (its place, day, kind). Anything more, or a
+// job that is not exactly one, goes to Claude (or "not found", free).
+
+// "אל תשבץ את יוסי", "בלי דני", "במקום אלי": not a worker for the job (Claude).
+const NOT_CREW = /^(?:ו?אל|ו?בלי|ו?לא|חוץ|מלבד|במקום|בלעדי|ו?תוריד|להוריד|חולה|כחולה)$/
+const MOVE = /^(?:ו?ת(?:עביר|זיז|דחה|קדים)י?|העבר|הזז|דחה|הקדם|להעביר|להזיז|לדחות|להקדים)$/
+// Words of the request itself, with no value in them.
+const MOVE_OK = /^(?:את|ה?עבודה|של|ה|לי|גם|בבקשה|אותה|ש|שיש|שקבועה|הקבועה|המתוכננת|שתוכננה)$/
+
+function moveJob(text: string, d: AppData, L: Learned, now: Date): Local {
+  const ws = words(text)
+  const verbs = ws.flatMap((w, i) => (MOVE.test(w) ? [i] : []))
+  if (verbs.length !== 1 || !ws.some((w) => OTHER_JOB.test(w))) return null
+  const v = verbs[0]
+  // Where it goes: a run after the verb, said with ל, that is a day and nothing else.
+  let target: { at: number; n: number; date: string } | null = null
+  for (let t = v + 1; t < ws.length && !target; t++) {
+    if (!/^ל-?(?=.)/.test(ws[t])) continue
+    for (let n = 1; n <= 3 && t + n <= ws.length; n++) {
+      const said = [ws[t].replace(/^ל-?/, ''), ...ws.slice(t + 1, t + n)]
+      // "ליום חמישי" -> "יום חמישי"; "לרביעי" -> "ברביעי" so a bare day name reads as a day.
+      if (said.length === 1 && DAYS.includes(said[0])) said[0] = `ב${said[0]}`
+      const f = find(said.join(' '), d, L.aliases, now, L.protect, true)
+      if (f.date && !f.rest.length && !f.location && !f.shiftKindId && !f.staffing.length && !f.workerIds.length) {
+        target = { at: t, n, date: f.date }
+        break
+      }
+    }
+  }
+  if (!target) return null
+  const source = ws.filter((_, i) => i !== v && (i < target!.at || i >= target!.at + target!.n))
+  const f = find(source.join(' '), d, L.aliases, now, L.protect, true)
+  if (f.workerIds.length || f.unsure.length || f.staffing.length || f.vehicle) return null
+  if (!f.rest.every((w) => MOVE_OK.test(w) || FILLER.has(w))) return null
+  if (!f.location && !f.date && !f.description) return null // which job: Claude knows the conversation
+  const today = plus(now, 0)
+  const fits = (r: { location: string; jobDescription: string; shiftDefinitionId?: string }) =>
+    (!f.location || r.location === f.location) && (!f.shiftKindId || r.shiftDefinitionId === f.shiftKindId) && (!f.description || r.jobDescription.includes(f.description))
+  const jobs = [
+    ...d.shifts.filter((s) => !s.closure && !s.urgent && s.date >= today && (!f.date || s.date === f.date) && fits(s)),
+    ...(f.date ? [] : d.pendingJobs.filter((j) => isWaiting(j, d.shifts) && fits(j))),
+  ]
+  const what = [f.location ? `ב${f.location}` : '', f.description ?? '', f.date ? dayText(f.date, now) : ''].filter(Boolean).join(' ')
+  if (!jobs.length) return { kind: 'say', text: `לא מצאתי עבודה ${what}. אפשר לומר שוב עם המקום והיום של העבודה.` }
+  if (jobs.length > 1) return null
+  const job = jobs[0]
+  const where = job.location || job.jobDescription.split('\n')[0].replace(/^\d+\.\s*/, '')
+  const old = 'date' in job ? job.date : ''
+  if (old === target.date) return { kind: 'say', text: `העבודה ב${where} כבר ${dayText(old, now)}.` }
+  if (target.date < today) return null
+  const crew = 'crew' in job && job.crew.length ? ' העובדים עוברים איתה.' : ''
+  const summary = old
+    ? `את העבודה ב${where} ${dayText(old, now)} אעביר ל${dayText(target.date, now).replace(/^ב/, '')}.${crew} לאשר, או שיש עוד תיקון?`
+    : `את העבודה ב${where} שמחכה לשיבוץ אכניס ליומן ${dayText(target.date, now)}. לאשר, או שיש עוד תיקון?`
+  return {
+    kind: 'propose',
+    proposal: { ...normalizeProposal({}), summary, editJobs: [{ id: job.id, date: target.date, shiftKindId: '', location: '', jobDescription: '', staffing: [], autoAssign: false }] },
+  }
 }
 
 // ---- Vehicles: "תוסיף לעבודה בערד את רכב 678" (the user's request, 2026-11-15, built in) ----
@@ -1175,7 +1280,12 @@ function whyNotFreeText(text: string, d: AppData, L: Learned, now: Date): { reas
   if (f.vehicle && words(text).some((w) => CAR_JOB.test(w))) return out('vehicle to a job that exists: needs a verb and a place or a day that match exactly one job, and no other words')
   if (words(text).some((w) => OTHER_JOB.test(w))) return out('job: speaks of a job that exists ("העבודה") or of several jobs: changing jobs is not learned yet')
   if (jobSaid(f, text, L)) {
-    if (f.workerIds.length || f.unsure.length) return out('job: names a worker (assigning a named worker is not learned yet)')
+    if (f.workerIds.length || f.unsure.length) {
+      const ws = words(text)
+      if (!f.date) return out('job: names a worker but has no day (a worker goes only into a dated job)')
+      if (ws.some((w) => NOT_CREW.test(w))) return out('job: names a worker with "not", "without" or "instead of"')
+      if (f.staffing.length && !ws.some((w) => /^ו?עוד$/.test(w))) return out('job: names a worker and a count without "עוד" (is he one of them?)')
+    }
     const more = f.rest.filter((w, k) => !isJobWord(w, rest[k], L))
     if (f.description && more.length) return out(`job: words besides the known job type: ${q(more)}`)
     if (more.some((w) => NOT_DESCRIPTION.test(w) || NOT_DESCRIPTION.test(bare(w)))) return out(`job: a question or another action in it: ${q(more)}`)

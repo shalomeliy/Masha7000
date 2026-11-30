@@ -134,10 +134,10 @@ describe('jobs learned from Claude', () => {
       'דני חולה, הוא לא יכול לצאת ביום ראשון לאילת. מה עושים?',
       'תזכור שאבי לא עושה לילות בכלל',
       'מי בדרך כלל עובד באילת?',
-      'תעביר את העבודה של מחר בדימונה 556 ליום שלישי',
+      // Moving a job is free since 2026-11-30 ("templates: move a job").
       'תסגור את העבודה באילת אתר 123, הסתיימה',
       'תמחק את העבודה של מחר בערד 17',
-      'תפתח עבודה מחר לילה באילת אתר 123 החלפת אנטנה עם דני ויוסי',
+      // A worker named for a new job is free since 2026-11-30 ("templates: workers named for a new job").
       'כמה מטפסים יש לי מחר',
       'מי עובד מחר באילת',
     ])
@@ -254,7 +254,6 @@ describe('a new job, any phrasing, from the first time', () => {
       'תפתח את העבודה של מחר', // a job that exists
       'תוסיף לעבודה בערד 17 עוד טפסן',
       'תפתח שתי עבודות מחר בערד 17',
-      'תוסיף עבודה מחר לילה בערד 17 עם דני',
       'תוסיף עבודה מחר לילה בערד 17 מה צריך',
       'תכניס עבודה מחר בערד 17 החלפת אנטנה ותעביר את דני',
       'תוסיף עבודה מחר בערד 17 לילה 3',
@@ -428,7 +427,6 @@ describe('worker names said a little differently (typos, speech recognition, Eng
     expect(run('הילד שלי חולה היום')).toBeNull()
     expect(run('מישהו חולה היום')).toBeNull()
     expect(run('אני חולה היום')).toBeNull()
-    expect(run('תפתח עבודה מחר לילה באילת אתר 123 החלפת אנטנה עם דאני')).toBeNull() // a worker in a job: Claude
   })
 })
 
@@ -763,5 +761,96 @@ describe('templates: corrections, start time and labels in one sentence', () => 
   it('says why in the log', () => {
     const d = data()
     expect(whyNotFree('תפתח עבודה מחר בערד 17 לא', d, learn(d.assistantExamples, d), NOW).reason).toMatch(/^layer 1/)
+  })
+})
+
+// Templates, layer 2: move a job that exists (the log, 2026-11-30).
+describe('templates: move a job', () => {
+  const S = (id: string, date: string, location: string, crew: string[] = []) =>
+    ({ ...shift(id, date, location, crew.map((c) => [c, 'r1'] as [string, string]), ['r1']), jobDescription: 'התקנה של תורן' })
+  const d = () => data({ shifts: [S('a', '2026-11-08', 'אילת אתר 123', ['w1']), S('b', '2026-11-08', 'ערד 17'), S('c', '2026-11-10', 'ערד 17')] })
+  const edit = (r: Local) => (r?.kind === 'propose' ? r.proposal.editJobs : null)
+  it('moves the one job that the day and place name, free', () => {
+    for (const said of ['את העבודה של מחר באילת תעביר למחרתיים', 'תעביר את העבודה של מחר באילת למחרתיים', 'תזיז את העבודה באילת מחר ליום שני'])
+      expect(edit(run(said, d())), said).toEqual([expect.objectContaining({ id: 'a', date: '2026-11-09', location: '', staffing: [] })])
+    const r = run('את העבודה של מחר באילת תעביר למחרתיים', d())
+    expect(r?.kind === 'propose' && r.proposal.summary).toBe('את העבודה באילת אתר 123 מחר אעביר ליום שני 9.11. העובדים עוברים איתה. לאשר, או שיש עוד תיקון?')
+    expect(r?.kind === 'propose' && proposalErrors(r.proposal, d())).toEqual([])
+    expect(edit(run('תעביר את העבודה בערד 17 של יום שלישי לרביעי', d()))).toEqual([expect.objectContaining({ id: 'c', date: '2026-11-11' })])
+  })
+  it('a waiting job goes into the calendar on that day', () => {
+    const w = data({ pendingJobs: [{ id: 'p', location: 'מצפה רמון', jobDescription: 'בדיקה', staffing: [], reasonIds: [], createdAt: '2026-11-01T00:00:00.000Z' }] })
+    const r = run('תעביר את העבודה במצפה רמון למחר', w)
+    expect(edit(r)).toEqual([expect.objectContaining({ id: 'p', date: '2026-11-08' })])
+    expect(r?.kind === 'propose' && r.proposal.summary).toContain('שמחכה לשיבוץ אכניס ליומן מחר')
+  })
+  it('says when there is no such job, or it is already on that day', () => {
+    expect(run('תעביר את העבודה של מחר בדימונה 556 למחרתיים', d())).toEqual({ kind: 'say', text: expect.stringContaining('לא מצאתי עבודה בדימונה 556 מחר') })
+    expect(run('תעביר את העבודה של מחר באילת למחר', d())).toEqual({ kind: 'say', text: expect.stringContaining('כבר מחר') })
+  })
+  it('anything more or unclear goes to Claude', () => {
+    for (const said of [
+      'תעביר את העבודה בערד 17 למחרתיים', // two jobs in ערד
+      'תעביר את העבודה של מחר למחרתיים', // two jobs tomorrow
+      'תעביר את העבודה של מחר באילת למחרתיים ותשבץ את יוסי',
+      'תעביר את דני לעבודה של מחר באילת', // a worker, not a job
+      'תעביר את העבודות של מחר למחרתיים',
+      'תעביר את העבודה של מחר באילת', // where to?
+      'תעביר את העבודה של מחר באילת למחרתיים לא בעצם לרביעי',
+    ])
+      expect(run(said, d()), said).toBeNull()
+  })
+})
+
+// Templates, layer 2: workers named for a new job (the log, 2026-11-23, twice).
+describe('templates: workers named for a new job', () => {
+  it('puts them in the job, each in a place of his own, free', () => {
+    const r = run('תקשיב יש לי מחר עבודה ביום באילת אתר 123 החלפת אנטנה אני צריך את אבי אלפסי שם ועוד שתי מטפסים')
+    expect(job(r)).toMatchObject({ date: '2026-11-08', shiftKindId: 's1', crew: [{ workerId: 'w6' }], staffing: [{ count: 2, certificationIds: ['r1'] }, { count: 1, certificationIds: [] }] })
+    expect(r?.kind === 'propose' && r.proposal.summary).toContain('עם אבי אלפסי, ועוד 2 טפסן')
+    expect(r?.kind === 'propose' && proposalErrors(r.proposal, data())).toEqual([])
+    expect(job(run('תפתח עבודה מחר לילה באילת אתר 123 החלפת אנטנה עם דני ויוסי'))).toMatchObject({ crew: [{ workerId: 'w1' }, { workerId: 'w2' }], staffing: [{ count: 2 }] })
+    expect(job(run('תפתח עבודה מחר לילה באילת אתר 123 החלפת אנטנה עם דאני'))?.crew).toEqual([{ workerId: 'w1' }]) // a typo, by closeness
+  })
+  it('asks which when a name fits two workers', () => {
+    const d = data({ workers: [...base.workers, w('w7', 'דני', 'כהן', ['r1'])] })
+    expect(run('תפתח עבודה מחר לילה בערד 17 עם דני', d)).toMatchObject({ kind: 'which', question: 'למי התכוונת, דני לוי או דני כהן?' })
+  })
+  it('goes to Claude when it is not plain', () => {
+    for (const said of [
+      'תפתח עבודה מחר במצפה רמון יום שני מטפסים ואל תשבץ את יוסי',
+      'תפתח עבודה מחר במצפה רמון יום בלי דני',
+      'תפתח עבודה מחר במצפה רמון יום במקום דני',
+      'תפתח עבודה מחר במצפה רמון יום עם דני ושני מטפסים', // is דני one of the two? Claude asks
+      'תפתח עבודה במצפה רמון יום עם דני', // no day: a worker goes only into a dated job
+      'תפתח עבודה מחר במצפה רמון יום דני חולה',
+    ])
+      expect(run(said), said).toBeNull()
+  })
+})
+
+// Templates, layer 3: learned from repeats (2026-11-30).
+describe('templates: words learned from repeats', () => {
+  const said = (s: string, p: Parameters<typeof normalizeProposal>[0]) => ex(s, p)
+  const d = data({
+    assistantExamples: [
+      ...JOB_EXAMPLES,
+      said('יאללה תפתח עבודה מחר לילה באילת אתר 123 החלפת אנטנה שני מטפסים', { jobs: [{ date: '2026-11-07', shiftKindId: 's2', location: 'אילת אתר 123', jobDescription: 'החלפת אנטנה', staffing: [{ certificationIds: ['r1'], count: 2 }] }] }),
+      said('יאללה אלי חולה היום', { editWorkers: [{ workerId: 'w3', status: 'sick', sickUntil: '2026-11-06' }] }),
+    ],
+  })
+  const L = learn(d.assistantExamples, d)
+  it('a word said around confirmed requests of both kinds becomes filler', () => {
+    expect([...(L.filler ?? [])]).toEqual(['יאללה'])
+    expect(job(handleFree('תפתח עבודה מחר יאללה לילה במצפה רמון שני מטפסים', d, L, NOW))).toMatchObject({ location: 'מצפה רמון' })
+  })
+  it('never learns an action, a verb or a negation as filler', () => {
+    const e = data({
+      assistantExamples: [
+        said('לא תפתח עבודה מחר לילה באילת אתר 123 החלפת אנטנה שני מטפסים', { jobs: [{ date: '2026-11-07', shiftKindId: 's2', location: 'אילת אתר 123', jobDescription: 'החלפת אנטנה', staffing: [{ certificationIds: ['r1'], count: 2 }] }] }),
+        said('לא אלי חולה היום', { editWorkers: [{ workerId: 'w3', status: 'sick', sickUntil: '2026-11-06' }] }),
+      ],
+    })
+    expect([...(learn(e.assistantExamples, e).filler ?? [])]).toEqual([])
   })
 })

@@ -9,6 +9,7 @@ import type { Found } from './freeCommands'
 export interface Reader {
   read: (said: string) => Found
   words: (said: string) => string[]
+  filler?: Set<string> // learned from repeats (templates layer 3)
 }
 
 export type Norm = { text: string; startTime?: string; notes: string[] } | { claude: string }
@@ -91,7 +92,7 @@ function kindsOf(part: string[], r: Reader): Kind[] {
 export function normalize(text: string, reader: Reader): Norm {
   // The same few words are read many times below: read each once.
   const seen = new Map<string, Found>()
-  const r: Reader = { words: reader.words, read: (s) => seen.get(s) ?? (seen.set(s, reader.read(s)), seen.get(s)!) }
+  const r: Reader = { words: reader.words, filler: reader.filler, read: (s) => seen.get(s) ?? (seen.set(s, reader.read(s)), seen.get(s)!) }
   let ws = r.words(text)
   // A count of a certification or of workers ("שני מטפסים"), the way the team's lists and learned words read it.
   const countWord = (w: string) => r.read(`2 ${w}`).staffing.length > 0
@@ -104,7 +105,7 @@ export function normalize(text: string, reader: Reader): Norm {
       i++
       continue
     }
-    if (FILL.has(ws[i])) continue
+    if (FILL.has(ws[i]) || r.filler?.has(ws[i])) continue
     const v = VERB.exec(ws[i])
     if (v) {
       out.push(v[1])

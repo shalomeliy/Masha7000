@@ -1627,5 +1627,6 @@
  "תדירות": "Frequency",
  "שעת התחלה (לא חובה)": "Start time (optional)",
  "משעה {startTime}": "From {startTime}",
- "אפשר לתקן באמצע המשפט, למשל \"מחר, לא, בעצם מחרתיים\": Shali לוקח את מה שנאמר אחרון. שעה שנאמרת (\"בשעה 7\") נשמרת כשעת ההתחלה של העבודה, ולא חובה להגיד אותה.": "You can correct yourself mid-sentence, e.g. \"tomorrow, no, actually the day after\": Shali takes what was said last. A time you say (\"at 7\") is saved as the job's start time, and you don't have to say one."
+ "אפשר לתקן באמצע המשפט, למשל \"מחר, לא, בעצם מחרתיים\": Shali לוקח את מה שנאמר אחרון. שעה שנאמרת (\"בשעה 7\") נשמרת כשעת ההתחלה של העבודה, ולא חובה להגיד אותה.": "You can correct yourself mid-sentence, e.g. \"tomorrow, no, actually the day after\": Shali takes what was said last. A time you say (\"at 7\") is saved as the job's start time, and you don't have to say one.",
+ "גם בחינם: להזיז עבודה (\"תעביר את העבודה של מחר באילת למחרתיים\") ולבקש עובד בשם בעבודה חדשה (\"עם אבי אלפסי ועוד שני מטפסים\").": "Also free: moving a job (\"move tomorrow's job in Eilat to the day after\") and naming a worker for a new job (\"with Avi Alfasi and two more climbers\")."
 }
