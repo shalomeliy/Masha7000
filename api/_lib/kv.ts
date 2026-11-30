@@ -63,14 +63,16 @@ async function rest<T>(env: Env, args: Arg[]): Promise<T> {
 }
 
 // One connection per warm function instance, opened on first use.
-let tcp: Promise<ReturnType<typeof createClient>> | null = null
+// RESP: 2 keeps the wire protocol redis 5 used (redis 6 made RESP3 the default).
+async function open(url: string) {
+  const client = createClient({ url, RESP: 2 })
+  client.on('error', () => {}) // a dropped connection reconnects; a failed command still throws
+  await client.connect()
+  return client
+}
+let tcp: ReturnType<typeof open> | null = null
 function connection(url: string) {
-  tcp ??= (async () => {
-    const client = createClient({ url })
-    client.on('error', () => {}) // a dropped connection reconnects; a failed command still throws
-    await client.connect()
-    return client
-  })().catch((e) => {
+  tcp ??= open(url).catch((e) => {
     tcp = null
     throw e
   })
