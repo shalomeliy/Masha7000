@@ -408,7 +408,12 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     }
     if (byButton) setLines((l) => [...l, { who: 'me', text: absenceReturn === 'job' ? tx('רק לעבודה הזו') : absenceReturn === 'all' ? tx('בוטל לגמרי') : tx('מאשר') }])
     logEnd('confirmed', action?.type ?? '')
-    say(`${report.join('. ')}.`)
+    // Approved by the button: the manager saw the read-back, so only "done" is said; what was done stays
+    // in the text (the owner, 2026-12-01). Approved by voice: said in full, as before.
+    if (byButton) {
+      setLines((l) => [...l, { who: 'app', text: `${tx('בוצע.')} ${report.join('. ')}.` }])
+      speak(tx('בוצע.'))
+    } else say(`${report.join('. ')}.`)
     reset()
     setPhase('idle')
   }
