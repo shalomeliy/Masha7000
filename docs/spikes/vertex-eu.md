@@ -24,4 +24,5 @@ Both denials are automatic (no human review). Our reading [inference]: Google do
 
 - Voices: GO from the EU endpoints.
 - Claude: stays on Anthropic's own API for now. It is the small part (most of Shali's actions are free and never reach Claude; customers' teams have no Claude unless the owner turns it on). Retry the quota later, or through Google support.
-- Still open: the owner's listening test (EU voice vs today's, same 10 sentences), and first-word time measured inside the app.
+- Listening test 2026-12-01: owner heard `gemini-eu.wav` and approved ("sounds excellent"). Stage 1 closed for the voices.
+- Still open: first-word time measured inside the app, once the voice is switched (stage 2).
