@@ -69,7 +69,9 @@ export async function readCharsUsed(env: Env, now = new Date()): Promise<number>
 
 /** Asks Google for the sentence as MP3. Throws with the status on any failure. */
 export async function synthesize(apiKey: string, req: Pick<TtsRequest, 'text' | 'voice' | 'rate'>, fetchFn: typeof fetch = fetch): Promise<Uint8Array<ArrayBuffer>> {
-  const res = await fetchFn('https://texttospeech.googleapis.com/v1/text:synthesize', {
+  // Google's EU endpoint (israel-hosting stage 1, 2026-12-01): the text and audio stay in Europe. The same
+  // key works there (checked 2026-12-01).
+  const res = await fetchFn('https://eu-texttospeech.googleapis.com/v1/text:synthesize', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': apiKey },
     body: JSON.stringify({

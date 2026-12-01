@@ -209,7 +209,7 @@ describe('one voice per answer (owner, 2026-11-30: two voices in one answer)', (
     }) as unknown as typeof fetch
     const r = await speakBest('k', { text: 'שלום', voice: 'Charon', rate: 1, mode: 'chirp' }, { geminiKey: 'g', vertex: sa }, f)
     expect(r.via).toBe('chirp')
-    expect(seen).toEqual(['https://texttospeech.googleapis.com/v1/text:synthesize'])
+    expect(seen).toEqual(['https://eu-texttospeech.googleapis.com/v1/text:synthesize'])
   })
 })
 
