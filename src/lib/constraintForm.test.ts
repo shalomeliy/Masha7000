@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyAnswers, constraintCodeOf, dayAnswer, dayChoiceOf, rosterOf, withoutMobile, type ConstraintAnswer } from './constraintForm'
+import { applyAnswers, constraintCodeOf, firstFormWeek, dayAnswer, dayChoiceOf, rosterOf, withoutMobile, type ConstraintAnswer } from './constraintForm'
 import { answersToConstraints } from './constraints'
 import type { Worker } from '../types/models'
 
@@ -57,5 +57,14 @@ describe('weekly constraints form', () => {
     const again = applyAnswers(first.workers, [answer('a', week({ 5: 'לא יכול' }), { at: 2 })]).workers[0]
     expect(again.constraints.map((c) => c.from)).toEqual(['2026-11-16', '2026-11-20'])
     expect(again.notes).toBe('old note')
+  })
+
+  it("shows the open form's week only while it has not ended, else next week", () => {
+    // 2026-12-01 is a Tuesday; its week starts Sunday 2026-11-29, next week 2026-12-06.
+    expect(firstFormWeek('2026-11-15', '2026-12-01')).toBe('2026-12-06')
+    expect(firstFormWeek('2026-11-29', '2026-12-01')).toBe('2026-11-29')
+    expect(firstFormWeek('2026-11-29', '2026-12-05')).toBe('2026-11-29')
+    expect(firstFormWeek('2026-11-29', '2026-12-06')).toBe('2026-12-13')
+    expect(firstFormWeek(null, '2026-12-01')).toBe('2026-12-06')
   })
 })

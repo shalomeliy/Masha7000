@@ -9,6 +9,7 @@ import {
   closeConstraintForm,
   constraintFormMessage,
   constraintFormUrl,
+  firstFormWeek,
   listConstraintAnswers,
   openConstraintForm,
   removeConstraintAnswers,
@@ -20,7 +21,7 @@ import type { ConstraintAnswer } from '../../lib/constraintForm'
 import { todayIso } from '../../lib/dates'
 import { authMode } from '../../lib/google/auth'
 import { whatsappLink } from '../../lib/report'
-import { addDays, dayName, showDate, weekOf } from '../../lib/shifts'
+import { addDays, dayName, showDate } from '../../lib/shifts'
 import { tx } from '../../i18n'
 
 // The manager's side of the weekly constraints form: open it for a week, send the link, see who
@@ -77,7 +78,7 @@ export function ConstraintFormPanel() {
   const [confirmNew, setConfirmNew] = useState(false)
   const roster = rosterOf(workers.items)
   const openWeek = state.data?.code ? state.data.weekStart : null
-  const shownWeek = week ?? openWeek ?? addDays(weekOf(todayIso()).start, 7)
+  const shownWeek = week ?? firstFormWeek(openWeek, todayIso())
 
   const change = useMutation({
     mutationFn: async (what: 'send' | 'renew' | 'close') =>

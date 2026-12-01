@@ -2,7 +2,7 @@ import { tx } from '../i18n'
 import type { Worker } from '../types/models'
 import { answersToConstraints, mergeReply } from './constraints'
 import { isActive, isIsraeliMobile } from './catalog'
-import { showDate, addDays } from './shifts'
+import { showDate, addDays, weekOf } from './shifts'
 
 // The weekly constraints form: one link the manager sends to the WhatsApp group. A worker types
 // their mobile number and the days they cannot work; the answer waits on the server until a
@@ -31,6 +31,14 @@ export interface FormState {
 }
 
 export const constraintFormUrl = (code: string, origin = window.location.origin) => `${origin}/constraints/${code}`
+
+/**
+ * The week the constraints tab shows first: the open form's week while it has not ended, otherwise next
+ * week. An old form left open (a week already over) is never picked by itself: answers sent to it land
+ * in days that are gone, and nobody sees them (the owner, 2026-12-01).
+ */
+export const firstFormWeek = (openWeek: string | null, today: string) =>
+  openWeek && addDays(openWeek, 6) >= today ? openWeek : addDays(weekOf(today).start, 7)
 
 /** The form's code when this page is the form (/constraints/<code>), else null. */
 export const constraintCodeOf = (pathname: string) => /^\/constraints\/([\w-]{8,64})\/?$/.exec(pathname)?.[1] ?? null
