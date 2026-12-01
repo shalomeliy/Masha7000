@@ -150,6 +150,7 @@ export function Archive() {
                   sum.done && tx('{done} בוצעו', { done: sum.done }),
                   sum.partial && tx('{partial} חלקית', { partial: sum.partial }),
                   sum.postponed && tx('{postponed} נדחו', { postponed: sum.postponed }),
+                  sum.cancelled && tx('{cancelled} בוטלו', { cancelled: sum.cancelled }),
                   sum.swaps && tx('{swaps} החלפות', { swaps: sum.swaps }),
                 ]
                   .filter(Boolean)
@@ -232,7 +233,7 @@ function ArchiveCard({ shift: r, today }: { shift: ShiftRecord; today: string })
       )}
 
       {prev && <p className="text-xs text-sky-300">{tx('המשך של עבודה מיום {weekday} {v2}', { weekday: dayName(prev.date), v2: fullDate(prev.date) })}</p>}
-      {left && r.closure && r.closure.outcome !== 'done' && (
+      {left && r.closure && r.closure.outcome !== 'done' && r.closure.outcome !== 'cancelled' && (
         <p className="text-xs text-sky-300">{next ? tx('ההמשך שובץ ליום {weekday} {v2}', { weekday: dayName(next.date), v2: fullDate(next.date) }) : tx('ההמשך עדיין מחכה ליום, בראש היומן')}</p>
       )}
     </article>

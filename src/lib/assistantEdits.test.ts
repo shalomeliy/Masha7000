@@ -170,8 +170,12 @@ describe('closing and deleting', () => {
     expect(out.pendingJobs.find((j) => j.fromShiftId === 's2')).toMatchObject({ location: 'ערד', outcome: 'postponed' })
   })
 
-  it('refuses closing a day job', () =>
-    expect(proposalErrors(p({ closeJobs: [{ shiftId: 's1', outcome: 'done', note: '' }] }), data())).toEqual(['סוגרים רק עבודות לילה, והעבודה בדימונה היא עבודת יום']))
+  it('closes a day job too; cancelled leaves nothing waiting', () => {
+    expect(proposalErrors(p({ closeJobs: [{ shiftId: 's1', outcome: 'done', note: '' }] }), data())).toEqual([])
+    const out = applyProposal(p({ closeJobs: [{ shiftId: 's2', outcome: 'cancelled', note: 'הלקוח ביטל' }] }), data(), NOW)
+    expect(out.data.shifts.find((s) => s.id === 's2')?.closure).toMatchObject({ outcome: 'cancelled', note: 'הלקוח ביטל', reasonIds: [] })
+    expect(out.data.pendingJobs.find((j) => j.fromShiftId === 's2')).toBeUndefined()
+  })
 
   it('deletes from the calendar or the waiting list', () => {
     const out = applyProposal(p({ deleteJobIds: ['s1', 'p1'] }), data(), NOW).data

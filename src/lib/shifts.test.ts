@@ -119,6 +119,9 @@ describe('closing a night job', () => {
   it('changing to done, or reopening, removes the waiting job', () => {
     const first = applyClosure([shift()], [], 's1', close('partial', { note: 'x' }))
     expect(applyClosure(first.records, first.pending, 's1', close('done')).pending).toHaveLength(0)
+    const cancelled = applyClosure(first.records, first.pending, 's1', close('cancelled', { note: 'הלקוח ביטל' }))
+    expect(cancelled.pending).toHaveLength(0)
+    expect(cancelled.records[0].closure).toMatchObject({ outcome: 'cancelled', note: 'הלקוח ביטל' })
     const reopened = applyClosure(first.records, first.pending, 's1', undefined)
     expect(reopened.pending).toHaveLength(0)
     expect(reopened.records[0].closure).toBeUndefined()

@@ -9,9 +9,9 @@ import type { ClosureOutcome, ShiftRecord } from '../../types/models'
 import { OUTCOMES } from './outcomes'
 import { asTaskList, oneLine } from '../../lib/taskList'
 
-// Closing a night job: done, partial, or postponed (reasons and/or a note).
+// Closing a job ("סטטוס ביצוע"): done, partial, postponed (reasons and/or a note), or cancelled (an optional note).
 // Partial either reopens the same task, or closes it and opens a linked follow-up task with what is left.
-// Postponed and partial both leave a task in "לשיבוץ".
+// Postponed and partial both leave a task in "לשיבוץ"; cancelled, like done, leaves nothing.
 
 type PartialMode = 'reopen' | 'followUp'
 
@@ -19,7 +19,7 @@ export function CloseSheet({ shift, onClose }: { shift: ShiftRecord | null; onCl
   const shifts = useDriveList('shifts')
   const pending = useDriveList('pendingJobs')
   return (
-    <Sheet open={shift !== null} title={tx('סגירת עבודה')} onClose={onClose} locked={shifts.saving || pending.saving}>
+    <Sheet open={shift !== null} title={tx('סטטוס ביצוע')} onClose={onClose} locked={shifts.saving || pending.saving}>
       {shift && <CloseForm shift={shift} onDone={onClose} />}
     </Sheet>
   )
@@ -81,7 +81,7 @@ function CloseForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
       <p className="text-sm text-slate-400">
         {[shift.location, oneLine(shift.jobDescription)].filter(Boolean).join(' · ')}
       </p>
-      <div role="radiogroup" aria-label={tx('איך העבודה הסתיימה')} className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label={tx('איך העבודה הסתיימה')} className="grid grid-cols-2 gap-2">
         {OUTCOMES.map((o) => (
           <button
             key={o.id}
@@ -143,7 +143,8 @@ function CloseForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
         </>
       )}
       {outcome === 'postponed' && <DictationField label={tx('פרטים נוספים (לא חובה אם בחרת סיבה)')} value={note} onChange={setNote} />}
-      {outcome && outcome !== 'done' && <p className="text-sm text-slate-400">{tx('העבודה תופיע בראש היומן, ברשימת העבודות שמחכות ליום, עד שתשבץ אותה.')}</p>}
+      {outcome === 'cancelled' && <DictationField label={tx('למה בוטלה (לא חובה)')} value={note} onChange={setNote} />}
+      {(outcome === 'partial' || outcome === 'postponed') && <p className="text-sm text-slate-400">{tx('העבודה תופיע בראש היומן, ברשימת העבודות שמחכות ליום, עד שתשבץ אותה.')}</p>}
 
       <SheetActions
         onSave={save}

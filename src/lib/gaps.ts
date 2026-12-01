@@ -6,7 +6,7 @@ import { canShare } from './workKinds'
 import type { Certification, ShiftDefinition, ShiftRecord, StaffSlot, Worker } from '../types/models'
 
 // The week at a glance (docs/specs/week-gaps.md): what each open shift still needs. Pure rules, no I/O.
-// Closed night jobs are history and are never checked.
+// Closed jobs are history and are never checked.
 
 export type GapKind = 'missing' | 'blocked' | 'double' | 'nights'
 

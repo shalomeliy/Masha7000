@@ -877,13 +877,19 @@ describe('templates: absences, closing, a worker into a job', () => {
     expect(r?.summary).toBe('יוסי כהן בחופש מחר. שים לב, הוא משובץ בעבודה בערד 17 מחר. לאשר, או שיש עוד תיקון?')
     expect(proposalErrors(r!, d())).toEqual([])
   })
-  it('closes the one open night job, free', () => {
+  it('closes the one open job, day or night, free', () => {
     const r = p(run('תסגור את העבודה של אתמול באילת, הסתיימה', d()))
     expect(r?.closeJobs).toEqual([{ shiftId: 'n', outcome: 'done', note: '', reasonIds: [] }])
     expect(p(run('העבודה באילת אתר 123 נדחתה', d()))?.closeJobs[0].outcome).toBe('postponed')
     expect(p(run('העבודה באילת אתר 123 בוצעה חלקית', d()))?.closeJobs[0].outcome).toBe('partial')
     expect(p(run('העבודה באילת אתר 123 לא בוצעה', d()))?.closeJobs[0].outcome).toBe('postponed')
-    expect(run('תסגור את העבודה במצפה רמון, הסתיימה', d())).toEqual({ kind: 'say', text: expect.stringContaining('עבודת יום') })
+    // A day job too, and "בוטלה" is its own status (not postponed).
+    expect(p(run('תסגור את העבודה במצפה רמון, הסתיימה', d()))?.closeJobs).toEqual([{ shiftId: 'x', outcome: 'done', note: '', reasonIds: [] }])
+    const c = p(run('העבודה באילת אתר 123 בוטלה', d()))
+    expect(c?.closeJobs[0].outcome).toBe('cancelled')
+    expect(c?.summary).toContain('כבוטלה')
+    // A job in the future said to be cancelled is not a closing.
+    expect(p(run('העבודה של מחר בערד 17 בוטלה', d()))?.closeJobs ?? []).toEqual([])
   })
   it('puts a worker into a job that exists', () => {
     const r = p(run('תשבץ את אלי פרץ לעבודה של מחר בערד 17', d()))

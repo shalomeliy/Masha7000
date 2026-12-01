@@ -7,7 +7,7 @@ import { crewSwaps } from './archive'
 import { fullName, isActive, MAX_STAFF, MAX_STARS, newId, upsert } from './catalog'
 import { constraintError, constraintText, normalizeConstraint } from './constraints'
 import { isRealDate } from './dates'
-import { applyClosure, blankShift, isNightShift, moveShift, pendingAfterShiftSave } from './shifts'
+import { applyClosure, blankShift, moveShift, pendingAfterShiftSave } from './shifts'
 import { endAbsence } from './workerState'
 import type { AbsenceKind, Constraint, PendingJob, StaffSlot, Worker, WorkerStatus } from '../types/models'
 import type { AppData } from './assistant'
@@ -35,7 +35,7 @@ export interface EditJob {
 export interface Edits {
   editJobs: EditJob[]
   setCrews: { shiftId: string; crew: { workerId: string }[] }[]
-  closeJobs: { shiftId: string; outcome: 'done' | 'partial' | 'postponed'; note: string; reasonIds?: string[] }[] // reasonIds: postpone reasons
+  closeJobs: { shiftId: string; outcome: 'done' | 'partial' | 'postponed' | 'cancelled'; note: string; reasonIds?: string[] }[] // reasonIds: postpone reasons
   deleteJobIds: string[]
   editWorkers: {
     workerId: string
@@ -206,7 +206,6 @@ export function applyEdits(e: Edits, d: AppData, at: string, changed: Set<keyof 
     if (shift) {
       let next = fields(shift)
       if (j.date && j.date !== shift.date) next = moveShift(next, j.date)
-      if (shift.closure && !isNightShift(next, d.shiftDefinitions)) errors.push(`${n}: העבודה ב${where(shift)} כבר נסגרה, ולכן היא נשארת עבודת לילה`)
       if (!d.shiftDefinitions.find((s) => s.id === next.shiftDefinitionId)?.thenJob) next = { ...next, nextJob: undefined }
       d.shifts = upsert(d.shifts, next)
       d.pendingJobs = pendingAfterShiftSave(d.pendingJobs, next)
@@ -265,15 +264,11 @@ export function applyEdits(e: Edits, d: AppData, at: string, changed: Set<keyof 
       errors.push(`אין עבודה ביומן עם id "${c.shiftId}"`)
       continue
     }
-    if (!isNightShift(shift, d.shiftDefinitions)) {
-      errors.push(`סוגרים רק עבודות לילה, והעבודה ב${where(shift)} היא עבודת יום`)
-      continue
-    }
     const out = applyClosure(d.shifts, d.pendingJobs, shift.id, { outcome: c.outcome, reasonIds: c.outcome === 'postponed' ? (c.reasonIds ?? []).filter((id) => d.postponeReasons.some((r) => r.id === id)) : [], closedAt: at, ...(c.note.trim() ? { note: c.note.trim() } : {}) })
     d.shifts = out.records
     d.pendingJobs = out.pending
     changed.add('shifts').add('pendingJobs')
-    report.push(c.outcome === 'done' ? tx('סגרתי את העבודה ב{v} כבוצעה', { v: where(shift) }) : tx('סגרתי את העבודה ב{v}, והמשך שלה מחכה בלשיבוץ', { v: where(shift) }))
+    report.push(c.outcome === 'done' ? tx('סגרתי את העבודה ב{v} כבוצעה', { v: where(shift) }) : c.outcome === 'cancelled' ? tx('סימנתי שהעבודה ב{v} בוטלה', { v: where(shift) }) : tx('סגרתי את העבודה ב{v}, והמשך שלה מחכה בלשיבוץ', { v: where(shift) }))
   }
 
   for (const id of e.deleteJobIds) {

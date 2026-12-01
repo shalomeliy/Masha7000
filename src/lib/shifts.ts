@@ -173,9 +173,9 @@ export function closureError(c: Pick<ShiftClosure, 'outcome' | 'note' | 'reasonI
 }
 
 /**
- * Closes (or re-closes, or reopens with `closure` undefined) a night job. Postponed, and partial
+ * Closes (or re-closes, or reopens with `closure` undefined) a job. Postponed, and partial
  * reopened, leave the same task in "לשיבוץ"; partial with a follow-up leaves the follow-up task.
- * Done or reopened removes it again. The task keeps `fromShiftId`, which links it to its history.
+ * Done, cancelled or reopened removes it again. The task keeps `fromShiftId`, which links it to its history.
  */
 export function applyClosure(
   records: ShiftRecord[],
@@ -187,7 +187,7 @@ export function applyClosure(
   if (!shift) return { records, pending }
   const nextRecords = records.map((r) => (r.id === shiftId ? { ...r, closure } : r))
   const existing = pending.find((j) => j.fromShiftId === shiftId)
-  if (!closure || closure.outcome === 'done') {
+  if (!closure || closure.outcome === 'done' || closure.outcome === 'cancelled') {
     return { records: nextRecords, pending: existing ? pending.filter((j) => j.fromShiftId !== shiftId) : pending }
   }
   const job: PendingJob = {

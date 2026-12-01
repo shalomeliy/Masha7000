@@ -57,7 +57,7 @@ describe('archive helpers', () => {
   })
 
   it('counts outcomes, urgent shifts and swaps', () => {
-    expect(archiveSummary(records)).toEqual({ shifts: 4, urgent: 1, done: 0, partial: 0, postponed: 1, swaps: 1 })
+    expect(archiveSummary(records)).toEqual({ shifts: 4, urgent: 1, done: 0, partial: 0, postponed: 1, cancelled: 0, swaps: 1 })
   })
 
   it('links a postponed shift to where its job went, and back', () => {

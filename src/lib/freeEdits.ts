@@ -2,14 +2,13 @@ import type { AppData, Proposal } from './assistant'
 import { normalizeProposal } from './assistant'
 import { NO_EDITS } from './assistantEdits'
 import { bare, dayText, find, FILLER, OTHER_JOB, plus, words, type Learned, type Local } from './freeCommands'
-import { isNightShift } from './shifts'
 import type { AbsenceKind, ShiftRecord } from '../types/models'
 
 // Templates, layer 2 (the owner, 2026-11-30; docs/specs/voice-templates.md): three more actions done
 // here, free, the way the log shows they are said. Each reads its slots anywhere in the sentence;
 // a word it cannot explain sends the sentence to Claude, as everywhere in the free path.
 //  - an absence: "תכניס אילוץ מנחם כהן מחר בחופש", "יוסי במילואים מיום ראשון עד חמישי", "דני לא יכול מחר"
-//  - closing a night job: "תסגור את העבודה באילת, הסתיימה", "העבודה של אתמול בערד נדחתה"
+//  - closing a job (day or night): "תסגור את העבודה באילת, הסתיימה", "העבודה של אתמול בערד נדחתה", "העבודה של היום בחולון בוטלה"
 //  - a worker into a job that exists: "תשבץ את אלי שרבי לעבודה של היום בחולון"
 
 const ASK_END = 'לאשר, או שיש עוד תיקון?'
@@ -93,20 +92,22 @@ export function absence(text: string, d: AppData, L: Learned, now: Date): Local 
   return propose(summary, { addConstraints: [{ workerId, from: f.date, to, nightsOnly, note: '', kind }] })
 }
 
-// ---- Closing a night job ----
+// ---- Closing a job ("סטטוס ביצוע"), day or night ----
 
 const CLOSE = /^(?:ו?תסגור|סגור|לסגור|תסגרי)$/
 const DONE = /^(?:ו?כ?(?:הסתיימה|הסתיים|בוצעה|בוצע|נגמרה|נגמר|הושלמה|סיימנו|גמרנו|סגורה))$/
-const POSTPONED = /^(?:ו?כ?(?:נדחתה|נדחה|נדחית|בוטלה))$/
+const POSTPONED = /^(?:ו?כ?(?:נדחתה|נדחה|נדחית))$/
+const CANCELLED = /^(?:ו?כ?(?:בוטלה|בוטל|התבטלה|התבטל|מבוטלת|מבוטל))$/
 const PARTIAL = /^(?:ו?כ?(?:חלקית|בחלקה))$/
 
 export function closeJob(text: string, d: AppData, L: Learned, now: Date): Local {
   let ws = words(text)
   if (!ws.some((w) => OTHER_JOB.test(w))) return null
-  const outcomes = new Set<'done' | 'partial' | 'postponed'>()
+  const outcomes = new Set<'done' | 'partial' | 'postponed' | 'cancelled'>()
   // "לא בוצעה" is not done.
   ws.forEach((w, i) => {
     if (PARTIAL.test(w)) outcomes.add('partial')
+    else if (CANCELLED.test(w)) outcomes.add('cancelled')
     else if (POSTPONED.test(w) || (w === 'לא' && DONE.test(ws[i + 1] ?? ''))) outcomes.add('postponed')
     else if (DONE.test(w) && ws[i - 1] !== 'לא') outcomes.add('done')
   })
@@ -119,7 +120,7 @@ export function closeJob(text: string, d: AppData, L: Learned, now: Date): Local
   ws = ws.filter((w) => {
     const y = /^(?:מ|ו|של)?אתמול$/.test(w)
     yesterday ||= y
-    return !y && !DONE.test(w) && !POSTPONED.test(w) && !PARTIAL.test(w) && !CLOSE.test(w) && w !== 'לא'
+    return !y && !DONE.test(w) && !POSTPONED.test(w) && !CANCELLED.test(w) && !PARTIAL.test(w) && !CLOSE.test(w) && w !== 'לא'
   })
   const f = find(ws.join(' '), d, L.aliases, now, L.protect, true)
   if (f.workerIds.length || f.unsure.length || f.staffing.length || (yesterday && f.date)) return null
@@ -130,12 +131,12 @@ export function closeJob(text: string, d: AppData, L: Learned, now: Date): Local
   const fits = (s: ShiftRecord) =>
     !s.closure && s.date <= today && (!date || s.date === date) && (!f.location || s.location === f.location) && (!f.shiftKindId || s.shiftDefinitionId === f.shiftKindId) && (!f.description || s.jobDescription.includes(f.description))
   const jobs = d.shifts.filter(fits)
-  const nights = jobs.filter((s) => isNightShift(s, d.shiftDefinitions))
+  // "העבודה של מחר בוטלה" may mean deleting a future job: not a closing, left to the next reader.
+  if (!jobs.length && outcome === 'cancelled') return null
   if (!jobs.length) return { kind: 'say', text: `לא מצאתי עבודה פתוחה ${[f.location ? `ב${f.location}` : '', date ? dayText(date, now) : ''].filter(Boolean).join(' ')} לסגור.` }
-  if (!nights.length) return jobs.length === 1 ? { kind: 'say', text: `העבודה ב${whereOf(jobs[0])} היא עבודת יום. סוגרים רק עבודות לילה.` } : null
-  if (nights.length > 1) return null
-  const s = nights[0]
-  const how = outcome === 'done' ? 'כבוצעה' : outcome === 'partial' ? 'כבוצעה חלקית, ומה שנשאר יחכה ברשימת לשיבוץ' : 'כנדחתה, והיא תחזור לרשימת לשיבוץ'
+  if (jobs.length > 1) return null
+  const s = jobs[0]
+  const how = { done: 'כבוצעה', partial: 'כבוצעה חלקית, ומה שנשאר יחכה ברשימת לשיבוץ', postponed: 'כנדחתה, והיא תחזור לרשימת לשיבוץ', cancelled: 'כבוטלה' }[outcome]
   return propose(`את העבודה ב${whereOf(s)} ${dayText(s.date, now).replace(/^היום$/, 'של היום')} אסגור ${how}.`, { closeJobs: [{ shiftId: s.id, outcome, note: '', reasonIds: [] }] })
 }
 

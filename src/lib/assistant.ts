@@ -695,7 +695,7 @@ const A = <T>(v: unknown, f: (o: Record<string, unknown>) => T): T[] =>
   Array.isArray(v) ? v.filter((o): o is Record<string, unknown> => !!o && typeof o === 'object').map(f) : []
 const lines = (v: unknown) => A(v, (s) => ({ count: Number(s.count) || 1, certificationIds: SS(s.certificationIds) }))
 const LISTS: ListName[] = ['places', 'jobTypes', 'certifications', 'postponeReasons', 'departments']
-const OUTCOMES = ['done', 'partial', 'postponed'] as const
+const OUTCOMES = ['done', 'partial', 'postponed', 'cancelled'] as const
 const STATUSES = ['', 'active', 'sick', 'inactive'] as const
 
 /** A vehicle card with the fields the manager corrected ('' = as it was). */

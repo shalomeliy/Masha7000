@@ -245,7 +245,7 @@ export const SCHEMA = {
       closure: {
         type: ['object', 'null'],
         additionalProperties: false,
-        properties: { outcome: { enum: ['done', 'partial', 'postponed'] }, note: strOrNull, reasonIds: ids, closedAt: str },
+        properties: { outcome: { enum: ['done', 'partial', 'postponed', 'cancelled'] }, note: strOrNull, reasonIds: ids, closedAt: str },
         required: ['outcome', 'note', 'reasonIds', 'closedAt'],
       },
     }),

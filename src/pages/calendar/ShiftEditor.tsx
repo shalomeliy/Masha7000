@@ -11,7 +11,7 @@ import { useDriveList } from '../../lib/data/useDriveList'
 import { crewCover, type GapContext } from '../../lib/gaps'
 import { pinnedOf } from '../../lib/pinnedDates'
 import { autoAssign, busyCrew, busyText, busyWith, candidateOrder, fitsSlot, loadWarning, pullFrom, type PlanContext, type WorkerLoad } from '../../lib/planner'
-import { dayName, isNightShift, pendingAfterShiftSave, showDate, shiftRecordError } from '../../lib/shifts'
+import { dayName, pendingAfterShiftSave, showDate, shiftRecordError } from '../../lib/shifts'
 import type { ShiftRecord, Worker } from '../../types/models'
 import { WorkerDial } from '../workers/common'
 import { PinnedField } from './PinnedField'
@@ -150,9 +150,7 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
         ? tx('בחר אחד מהתאריכים שהמערכת הציעה, או בטל את הבחירה האוטומטית')
         : !datesValid.date || !datesValid.end
         ? tx('יש תאריך לא תקין')
-        : clean.closure && !isNightShift(clean, defs.items)
-          ? tx('העבודה הזו כבר נסגרה, ולכן היא נשארת עבודת לילה. כדי לשנות, קודם פתח מחדש את הסגירה.')
-          : shiftRecordError(clean, workers.items) ?? busyError(clean)
+        : shiftRecordError(clean, workers.items) ?? busyError(clean)
     setError(err)
     if (err) return
     // Workers the manager chose to move by pressing "שמירה" again, with the ones pulled one by one.

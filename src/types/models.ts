@@ -96,9 +96,10 @@ export interface CrewMember {
   workerId: string
 }
 
-export type ClosureOutcome = 'done' | 'partial' | 'postponed'
+export type ClosureOutcome = 'done' | 'partial' | 'postponed' | 'cancelled'
 
-// How a night job ended. Only night shifts (and urgent ones, which end the next day) are closed.
+// How a job ended ("סטטוס ביצוע"): done, partial, postponed or cancelled. Any job, day or night, from its day on.
+// Cancelled is final: like done, nothing goes back to "לשיבוץ"; the note says why, if given.
 export interface ShiftClosure {
   outcome: ClosureOutcome
   note?: string // free text or dictation
@@ -151,7 +152,7 @@ export interface PendingJob {
   shiftDefinitionId?: string // its "תבנית עבודה", chosen when the job is created; carried into the shift
   workKindIds?: string[] // its "סוג עבודה", chosen when the job is created; their places are in `staffing`
   fromShiftId?: string
-  outcome?: Exclude<ClosureOutcome, 'done'>
+  outcome?: Exclude<ClosureOutcome, 'done' | 'cancelled'>
   note?: string
   reasonIds: string[]
   createdAt: string // ISO time

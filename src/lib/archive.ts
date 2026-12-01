@@ -70,6 +70,7 @@ export interface ArchiveSummary {
   done: number
   partial: number
   postponed: number
+  cancelled: number
   swaps: number
 }
 
@@ -81,6 +82,7 @@ export function archiveSummary(list: ShiftRecord[]): ArchiveSummary {
     done: outcome('done'),
     partial: outcome('partial'),
     postponed: outcome('postponed'),
+    cancelled: outcome('cancelled'),
     swaps: list.reduce((n, r) => n + (r.swaps?.length ?? 0), 0),
   }
 }

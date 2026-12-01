@@ -12,7 +12,7 @@ import { hoursRange } from '../lib/hourlyShifts'
 import { gapCounts, placeText, shiftGaps, type GapKind, type ShiftGaps } from '../lib/gaps'
 import { dayData, nextJobText, weekData } from '../lib/report'
 import type { Report } from '../lib/report'
-import { addDays, blankShift, dayName, weekday, isNightShift, moveShift, showDate, sortShifts, urgentShift, weekOf } from '../lib/shifts'
+import { addDays, blankShift, dayName, weekday, moveShift, showDate, sortShifts, urgentShift, weekOf } from '../lib/shifts'
 import type { ShiftRecord } from '../types/models'
 import { CloseSheet } from './calendar/CloseJob'
 import { MoveSheet } from './calendar/MoveSheet'
@@ -275,7 +275,7 @@ export function Calendar() {
   )
 }
 
-// A night job can be closed once it has started (and changed later, whenever it is closed).
+// Any job (day or night) can be closed once its day came (and changed later, whenever it is closed).
 // A closed job already happened, so it is not moved.
 function ShiftCard({
   shift: r,
@@ -303,7 +303,6 @@ function ShiftCard({
   const vehicles = useDriveList('vehicles')
   const { isOn } = useFeatures()
   const def = defs.items.find((d) => d.id === r.shiftDefinitionId)
-  const night = isNightShift(r, defs.items)
   const outcome = OUTCOMES.find((o) => o.id === r.closure?.outcome)
   const reasonText = r.closure ? tagNames(r.closure.reasonIds, reasons.items).join(', ') : ''
   // A constraint added after the crew was picked, or a shift moved onto a worker's day off:
@@ -314,7 +313,7 @@ function ShiftCard({
   const warnIds = new Set([...gaps.doubleIds, ...gaps.nightIds])
   const warnOf = (id: string) =>
     [gaps.doubleIds.includes(id) && tx('כבר בעבודה אחרת באותו זמן'), gaps.nightIds.includes(id) && tx('מעל 2 לילות השבוע')].filter(Boolean).join(', ')
-  const showClose = isOn('jobClosing') && night && (canClose || !!r.closure)
+  const showClose = isOn('jobClosing') && (canClose || !!r.closure)
 
   return (
     <div
@@ -420,7 +419,7 @@ function ShiftCard({
                   <span className="min-w-0 truncate text-slate-400">{[reasonText, r.closure?.note].filter(Boolean).join(' · ')}</span>
                 </>
               ) : (
-                <span className="font-semibold text-sky-400">{tx('סגירת עבודה')}</span>
+                <span className="font-semibold text-sky-400">{tx('סטטוס ביצוע')}</span>
               )}
             </button>
           )}
