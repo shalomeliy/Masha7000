@@ -328,8 +328,9 @@ test('the daily report schedule: off by default, and once on it opens the report
   await page.getByRole('option', { name: '06:00' }).click()
   await expect(page.getByRole('button', { name: /שעת השליחה/ })).toContainText('06:00')
   await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-checked', 'true')
-  // Its hour has passed today: the calendar opens with the report, once.
+  // Its hour has passed today: the calendar opens with the report, once. It may open before the switch
+  // can be read again (settings are gone by then), so the open report is the proof that it was turned on.
+  // (CI, 2026-11-30: checking the switch here failed when the report was quicker.)
   await expect(page.getByRole('dialog', { name: 'דוח יומי' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'יומן עבודות' })).toBeVisible()
   expect(errors).toEqual([])
