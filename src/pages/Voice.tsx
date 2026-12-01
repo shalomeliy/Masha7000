@@ -375,6 +375,9 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
 
   const confirm = async (byButton: boolean, absenceReturn?: 'job' | 'all') => {
     if (!proposal) return
+    // The button pressed while the read-back still plays: it stops now (the owner, 2026-12-01: he still
+    // heard the details after "אשר"; the voice log showed the rest of the read-back playing).
+    if (byButton) stopSpeaking()
     setPhase('saving')
     setError(null)
     const { data: next, changed, report } = applyProposal(absenceReturn ? { ...proposal, absenceReturn } : proposal, data)
