@@ -1637,5 +1637,8 @@
  "למה בוטלה (לא חובה)": "Why it was cancelled (optional)",
  "{cancelled} בוטלו": "{cancelled} cancelled",
  "סימנתי שהעבודה ב{v} בוטלה": "I marked the job in {v} as cancelled",
- "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Also free: the status of any job, day or night (\"today's job in Holon was cancelled\")."
+ "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Also free: the status of any job, day or night (\"today's job in Holon was cancelled\").",
+ "יש גרסה חדשה של האפליקציה": "A new version of the app is available",
+ "רענן": "Refresh",
+ "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "When a new version comes out, the line \"A new version of the app is available\" appears at the top. Tap \"Refresh\" to get it."
 }

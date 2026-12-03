@@ -1,4 +1,5 @@
 import { tx } from './i18n'
+import { NewVersionBar } from './components/NewVersionBar'
 import { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -138,6 +139,7 @@ function SignedIn() {
 
   return (
     <div className="mx-auto min-h-full max-w-md pb-24">
+      <NewVersionBar />
       <ConstraintWords />
       <Pronunciations />
       <NewWords />

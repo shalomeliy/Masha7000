@@ -1637,5 +1637,8 @@
  "למה בוטלה (לא חובה)": "Warum abgesagt (optional)",
  "{cancelled} בוטלו": "{cancelled} abgesagt",
  "סימנתי שהעבודה ב{v} בוטלה": "Ich habe den Auftrag in {v} als abgesagt markiert",
- "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Auch kostenlos: der Status jedes Auftrags, tagsüber oder nachts („der heutige Auftrag in Holon wurde abgesagt\")."
+ "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Auch kostenlos: der Status jedes Auftrags, tagsüber oder nachts („der heutige Auftrag in Holon wurde abgesagt\").",
+ "יש גרסה חדשה של האפליקציה": "Eine neue Version der App ist da",
+ "רענן": "Aktualisieren",
+ "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Wenn eine neue Version erscheint, steht oben „Eine neue Version der App ist da“. Auf „Aktualisieren“ tippen, um sie zu laden."
 }

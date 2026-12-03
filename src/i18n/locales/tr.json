@@ -1637,5 +1637,8 @@
  "למה בוטלה (לא חובה)": "Neden iptal edildi (isteğe bağlı)",
  "{cancelled} בוטלו": "{cancelled} iptal",
  "סימנתי שהעבודה ב{v} בוטלה": "{v} konumundaki işi iptal edildi olarak işaretledim",
- "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Bu da ücretsiz: gündüz ya da gece her işin durumu (\"bugünkü Holon işi iptal edildi\")."
+ "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Bu da ücretsiz: gündüz ya da gece her işin durumu (\"bugünkü Holon işi iptal edildi\").",
+ "יש גרסה חדשה של האפליקציה": "Uygulamanın yeni sürümü var",
+ "רענן": "Yenile",
+ "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Yeni sürüm çıktığında üstte \"Uygulamanın yeni sürümü var\" satırı görünür. Almak için \"Yenile\"ye dokun."
 }

@@ -1637,5 +1637,8 @@
  "למה בוטלה (לא חובה)": "Pourquoi annulée (facultatif)",
  "{cancelled} בוטלו": "{cancelled} annulées",
  "סימנתי שהעבודה ב{v} בוטלה": "J'ai marqué la mission à {v} comme annulée",
- "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Gratuit aussi : le statut de toute mission, de jour ou de nuit (« la mission d'aujourd'hui à Holon a été annulée »)."
+ "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Gratuit aussi : le statut de toute mission, de jour ou de nuit (« la mission d'aujourd'hui à Holon a été annulée »).",
+ "יש גרסה חדשה של האפליקציה": "Une nouvelle version de l'app est disponible",
+ "רענן": "Actualiser",
+ "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Quand une nouvelle version sort, la ligne « Une nouvelle version de l'app est disponible » apparaît en haut. Appuie sur « Actualiser » pour l'obtenir."
 }
