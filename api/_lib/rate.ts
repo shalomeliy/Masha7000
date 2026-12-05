@@ -30,6 +30,8 @@ export const LIMITS = {
   feedbackIp: { max: 30, windowSeconds: 3600 },
   claudeLog: { max: 300, windowSeconds: 600 },
   feedbackEmail: { max: 10, windowSeconds: 3600 },
+  feedbackRead: { max: 120, windowSeconds: 600 }, // the urgent-fault WhatsApp number (GET /api/feedback)
+  logout: { max: 60, windowSeconds: 600 }, // signing out, and deleting an account
   apiKey: { max: 60, windowSeconds: 60 }, // one outside API key
   apiTeam: { max: 300, windowSeconds: 60 }, // all the outside API keys of one team together
   apiBadKey: { max: 30, windowSeconds: 600 }, // wrong keys from one address

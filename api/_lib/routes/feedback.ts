@@ -15,6 +15,7 @@ import { requireManager } from '../session.js'
 export const GET = guarded(async (req: Request) => {
   const env = readEnv()
   if (!env) return json({ reason: 'not-configured' }, 503)
+  if (await overLimit(env, 'feedbackRead', clientIp(req))) return json({ reason: 'too-many' }, 429)
   const gate = await requireManager(env, req)
   if ('refuse' in gate) return gate.refuse
   return json({ whatsapp: faultWhatsapp() })

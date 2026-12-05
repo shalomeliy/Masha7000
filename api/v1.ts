@@ -417,8 +417,10 @@ async function gate(req: Request): Promise<Response> {
   const key = await keyOf(env, req)
   let res: Response
   if (!key) {
-    if (await overLimit(env, 'apiBadKey', clientIp(req))) res = answer(429, { error: { code: 'too-many', message: 'too many wrong keys' } })
-    else res = answer(401, { error: { code: 'bad-key', message: 'send Authorization: Bearer <key> with a key from Settings > API access' } })
+    // A flood of wrong keys is refused without being written to the owner's API log, so it cannot push
+    // the real calls out of it (the log keeps only the newest entries).
+    if (await overLimit(env, 'apiBadKey', clientIp(req))) return answer(429, { error: { code: 'too-many', message: 'too many wrong keys' } })
+    res = answer(401, { error: { code: 'bad-key', message: 'send Authorization: Bearer <key> with a key from Settings > API access' } })
   } else {
     try {
       res = await handle(req, env, key)
