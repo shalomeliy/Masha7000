@@ -1,26 +1,25 @@
-import { type AppData, type Proposal, type Screen, isYes, normalizeProposal } from './assistant'
-import { dailyReport, reportSpeech } from './dailyReport'
+import { type AppData, type Proposal, isYes, normalizeProposal } from './assistant'
 import type { Edits } from './assistantEdits'
 import { continueDates, freeDates } from './freeDates'
-import { HINTS, type Hint } from './hint'
 import { closeName, nameDistance } from './nameMatch'
 import { isWaiting } from './shifts'
-import { workerState } from './workerState'
 import { solve } from './solvers'
 import type { Vehicle } from '../types/models'
 import { answerCar, CAR_WORD, carText, pickCar, plateDigits, type CarRef } from './vehicleRef'
 import { normalize } from './voiceNormalize'
 import { absence, assignToJob, closeJob } from './freeEdits'
-import { plus, clean, dayText, JOB_VERBS, NEW_WORDS, OTHER_JOB, ASSIGN, words, bare, said, NOT_DESCRIPTION, WORK_START, NOT_CREW, COMMON, isValue, FILLER, WORKER_VERBS, PHONE, DAYS, MOVE, CORRECTION, iso } from './free/words'
-import type { Local, PendingJob, Learned, PendingWho, PendingCar } from './free/types'
+import { dayText, JOB_VERBS, NEW_WORDS, OTHER_JOB, ASSIGN, words, bare, said, NOT_DESCRIPTION, WORK_START, NOT_CREW, clean, plus, COMMON, isValue, FILLER, WORKER_VERBS, PHONE, DAYS, MOVE, CORRECTION, iso } from './free/words'
+import type { PendingJob, Learned, Local, PendingWho, PendingCar } from './free/types'
 import { QUESTIONS, missingOf } from './free/jobFields'
-import { find, type Found } from './free/find'
+import { type Found, find } from './free/find'
 import { reader } from './free/learn'
+import { fixed } from './free/answers'
 export { NOT_DESCRIPTION, WORK_START, OTHER_JOB, FILLER, plus, words, bare, dayText } from './free/words'
 export { type Learned, type PendingJob, type Local, type PendingCar, type PendingWho } from './free/types'
 export { QUESTIONS, missingOf } from './free/jobFields'
 export { type Found, find } from './free/find'
 export { exampleAction, learn, reader } from './free/learn'
+export { whoSick, whoWorks } from './free/answers'
 
 // Voice commands the app does by itself, free and instant, without asking Claude (the user's request,
 // 2026-11-07: spend the Anthropic credit only on what really needs it). Two kinds:
@@ -37,80 +36,6 @@ export { exampleAction, learn, reader } from './free/learn'
 const TOWN_FIRST = /^(?:קניון|תחנת|מרכז|אזור|פארק|מתחם|בניין|נמל|כביש|מחלף|צומת|רחוב|שכונת|מפעל|חוות|קיבוץ|מושב|מושבת|באר|קרית|קריית|בית|מצפה|ראש|תל|כפר|נווה|גבעת|רמת|מעלה|אור|עין|מגדל|נוף|שדה|פתח|ראשון|נס|גן|יד|מבשרת|זכרון|אבן|קצרין|רמת)$/
 
 // ---- Handling a sentence ----
-
-const SCREENS: [RegExp, Screen][] = [
-  [/^(?:ה)?(?:יומן|לוח|לוח העבודות|לוח זמנים)$/, 'calendar'],
-  [/^(?:ה)?(?:שיבוץ|לשיבוץ|עבודות לשיבוץ|עבודות שמחכות|רשימת ההמתנה)$/, 'toSchedule'],
-  [/^(?:ה)?(?:עובדים|רשימת העובדים|רשימת עובדים|צוות)$/, 'workers'],
-  [/^(?:ה)?(?:ארכיון|היסטוריה|דוחות)$/, 'archive'],
-  [/^(?:ה)?(?:הגדרות)$/, 'settings'],
-  [/^(?:ה)?(?:יומן אישי|יומן שלי|יומן האישי|יומן האישי שלי)$/, 'journal'],
-  [/^(?:ה)?(?:רכבים|רשימת הרכבים|רשימת רכבים|צי הרכב)$/, 'vehicles'],
-]
-const SCREEN_NAME: Record<Screen, string> = { calendar: 'היומן', toSchedule: 'העבודות שמחכות ביומן', workers: 'העובדים', archive: 'הארכיון', settings: 'ההגדרות', journal: 'היומן האישי', vehicles: 'הרכבים' }
-
-const BUTTONS: [RegExp, Hint, string][] = [
-  [/^(?:תשלח|תשתף|שלח|שתף|תפיץ)(?: לי)?(?: לצוות| לעובדים)? (?:את )?(?:ה)?(?:שבוע|סידור|סידור השבועי|סידור של השבוע|לוח של השבוע)(?: בווטסאפ| לצוות| לעובדים| לקבוצה)?$/, 'shareWeek', 'הנה הכפתור לשליחת הסידור.'],
-  [/^(?:(?:תפתח|פתח|יש לי|צריך|תוסיף)(?: לי)? )?(?:עבודה )?(?:דחופה|קריאה דחופה|עבודה דחופה)$/, 'urgentNow', 'הנה הכפתור לעבודה דחופה.'],
-  [/^(?:(?:תבקש|בקש|תשלח|שלח)(?: מה(?:עובדים|צוות))? (?:את )?(?:ה)?אילוצים(?: מה(?:עובדים|צוות))?)$/, 'requestConstraints', 'הנה הכפתור לבקשת אילוצים.'],
-  [/^(?:תשלח|שלח|תן לי|תביא לי|תיצור|צור)(?: לי)? (?:את )?(?:ה)?(?:קישור|לינק) (?:ה)?(?:הצטרפות|להצטרפות|לעובד חדש)$/, 'joinLink', 'הנה הקישור להצטרפות.'],
-]
-
-/** The fixed core: screens, the assistant's buttons, who works on a day. */
-function fixed(text: string, d: AppData, now: Date): Local {
-  const s = clean(text)
-  if (!s || s.split(' ').length > 9) return null
-  const open = /^(?:(?:תפתח|פתח|תפתחי|תראה|הראה|תציג|לך|תעבור|עבור|תעביר|קח)(?: לי(?= |$)| אותי)?(?: את| ל| אל| למסך| למסך של)? ?)?(.+)$/.exec(s)
-  if (open) {
-    const target = open[1].replace(/^(?:מסך |מסך ה|את )/, '').replace(/^ל(?=יומן|עובדים|הגדרות|ארכיון)/, '')
-    for (const [re, screen] of SCREENS) if (re.test(target)) return { kind: 'open', screen, text: `פותח את ${SCREEN_NAME[screen]}.` }
-  }
-  for (const [re, hint, text] of BUTTONS) if (re.test(s)) return { kind: 'open', screen: HINTS[hint], hint, text }
-  const who = /^(?:מי (?:עובד|עובדים|יוצא|יוצאים|בעבודה|משובץ|משובצים)|מה יש(?: לנו)?|איזה עבודות יש|אילו עבודות יש|מה העבודות|מה הסידור|מה מתוכנן|יש עבודות) (.+)$/.exec(s)
-  if (who) {
-    const f = find(who[1], d, {}, now)
-    if (f.date && !f.rest.length && !f.location && !f.workerIds.length && !f.unsure.length && !f.staffing.length && !f.vehicle) return { kind: 'say', text: whoWorks(f.date, d, now) }
-  }
-  // "מי חולה היום/מחר" (the log, 2026-11-16, twice): answered from the workers' cards. No day = today.
-  const sick = /^מי (?:חולה|חולים|במחלה|בחופשת מחלה)(?: (.+))?$/.exec(s)
-  if (sick) {
-    if (!sick[1]) return { kind: 'say', text: whoSick(plus(now, 0), d, now) }
-    const f = find(sick[1], d, {}, now)
-    if (f.date && f.date >= plus(now, 0) && !f.rest.length && !f.location && !f.workerIds.length && !f.unsure.length && !f.staffing.length && !f.vehicle)
-      return { kind: 'say', text: whoSick(f.date, d, now) }
-  }
-  // "מה בדוח היומי", "מה חסר למחר" (the owner, 2026-11-28): the daily report, said from the data, free.
-  if (DAILY_REPORT.test(s)) return { kind: 'say', text: reportSpeech(dailyReport({ workers: d.workers, records: d.shifts, defs: d.shiftDefinitions, certifications: d.certifications }, plus(now, 0))) }
-  return null
-}
-
-const DAILY_REPORT = /^(?:(?:תקריא|תקריאי|הקרא|תגיד|תגידי|ספר|תספר|מה|מה יש|מה כתוב|תראה|הראה)(?: לי)? )?(?:את |ב|על )?(?:ה)?דוח (?:ה)?יומי$|^(?:מה|איזה דברים|מה עוד) (?:חסר|חסרים|לא מסודר|פתוח|פתוחים)(?: לי)?(?: (?:למחר|מחר|למחרתיים))?$|^(?:יש|האם יש) (?:בעיות|בעיה|חוסרים)(?: (?:למחר|מחר|בעבודות של מחר))?$/
-
-/** "Who is sick" on a day (today or later), from each worker's status and dated sick days, said back. */
-export function whoSick(date: string, d: AppData, now: Date): string {
-  const when = dayText(date, now)
-  const sick = d.workers.filter((w) => w.status !== 'inactive' && workerState(w, date).id === 'sick')
-  if (!sick.length) return `${when} אין חולים.`
-  const names = sick.map((w) => `${w.firstName} ${w.lastName}`.trim())
-  return sick.length === 1 ? `${when} חולה אחד: ${names[0]}.` : `${when} ${sick.length} חולים: ${names.join(', ')}.`
-}
-
-/** "Who works" from the data, said back. */
-export function whoWorks(date: string, d: AppData, now: Date): string {
-  const day = d.shifts.filter((s) => s.date === date)
-  const when = dayText(date, now)
-  if (!day.length) return `${when} אין עבודות.`
-  const name = (id: string) => {
-    const w = d.workers.find((x) => x.id === id)
-    return w ? `${w.firstName} ${w.lastName}`.trim() : 'עובד שנמחק'
-  }
-  const parts = day.map((s) => {
-    const kind = d.shiftDefinitions.find((k) => k.id === s.shiftDefinitionId)?.name
-    const crew = s.crew.length ? s.crew.map((c) => name(c.workerId)).join(', ') : 'עוד אין צוות'
-    return `${kind ? `${kind} ` : ''}ב${s.location}: ${crew}`
-  })
-  return `${when} ${day.length === 1 ? 'יש עבודה אחת' : `יש ${day.length} עבודות`}. ${parts.join('. ')}.`
-}
 
 /** " רכב 678, סיטרואן ברלינגו.": the vehicle as every read-back says it (the user's rule, 2026-11-15). */
 const carLine = (d: AppData, id: string | undefined) => {
