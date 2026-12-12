@@ -561,3 +561,9 @@ model said with them, and every read-back says the 3 digits, make and model.
 - 2026-12-01: owner tested the board, constraints form and Shali on the Tel Aviv copy: all work. Sentry for the Tel Aviv build: repo variable `VITE_SENTRY_DSN` set (same public DSN as Vercel's bundle).
 - Stage 1 (Vertex EU spike, `docs/spikes/vertex-eu.md`): verdict CHANGE. Voices (Chirp 3 HD, Gemini TTS) work from EU and the owner approved the sound; Claude on Vertex EU quota auto-denied twice (30, then 5), so Claude stays on Anthropic's API. Retry the quota around 2027-01-01.
 - Next: stage 4 (domain + switch, rerun `migrate.sh` right before). Vercel stays everyone's site until then.
+
+## Done: split of `freeCommands.ts` (2026-12-12)
+
+Pure move, no behaviour change (plan and rules: `docs/split-plan.md`). 1,330 lines (~38k tokens, over the read cap) -> `src/lib/free/` (17 modules, largest ~220 lines); `freeCommands.ts` re-exports the same 40 names. `freeDates.ts`, `freeEdits.ts`, `voiceNormalize.ts` import straight from the modules: import cycles 22 -> 19, none new. New code goes into the matching module; a module never imports the entry point.
+
+Known: `api/_lib/v1.test.ts` "all the keys of one team: at most 300 calls" sometimes exceeds the 5 s test timeout on the PC (not related to the split, not changed).

@@ -38,7 +38,7 @@ Base skills (inherited from the template): `architecture-plan`, `ce-compound`, `
 
 Skills added for this project only:
 
-- `free-commands`: teach the voice assistant to do one more kind of request free, learned from what Claude did (voice assistant only: `src/lib/freeCommands.ts`, `src/pages/Voice.tsx`).
+- `free-commands`: teach the voice assistant to do one more kind of request free, learned from what Claude did (voice assistant only: `src/lib/freeCommands.ts` + `src/lib/free/`, `src/pages/Voice.tsx`).
 
 ### Adding a skill or agent to this project
 

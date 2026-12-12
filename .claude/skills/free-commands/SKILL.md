@@ -1,6 +1,6 @@
 ---
 name: free-commands
-description: Teach the Masha7000 (Shali) voice assistant to do one more kind of request by itself, free and without Claude, by learning it from what Claude did and the manager confirmed. Use when the user asks that a voice action stop costing money, says "it went to Claude again", or asks to make another action free (leave, constraints, assign a named worker, move or close a job). Applies only to the voice assistant (src/lib/freeCommands.ts, src/pages/Voice.tsx).
+description: Teach the Masha7000 (Shali) voice assistant to do one more kind of request by itself, free and without Claude, by learning it from what Claude did and the manager confirmed. Use when the user asks that a voice action stop costing money, says "it went to Claude again", or asks to make another action free (leave, constraints, assign a named worker, move or close a job). Applies only to the voice assistant (src/lib/freeCommands.ts and src/lib/free/, src/pages/Voice.tsx).
 ---
 
 # Free commands: learn from Claude, then do it free
@@ -17,7 +17,7 @@ The user's goal (2026-11-07): the app's Anthropic credit is spent only on what r
 
 When a new kind of value comes up, teach layer 1 or `find` to read it as a slot. Never let a value become an action word.
 
-- `src/lib/freeCommands.ts`:
+- `src/lib/freeCommands.ts` is only the entry point (re-exports; callers and tests import from it). The code is in `src/lib/free/`: `words` (word lists and helpers), `types`, `jobFields`, `find`, `learn` (also `exampleAction`, `reader`), `answers` (fixed core), `carAnswer`, `jobs` (new job), `sick`, `newWorker`, `move`, `carEdits` (vehicles), `handle` (`handleFree`), `followUps` (which worker / which vehicle / which solution), `split`, `whyNot`, `usage`. A module imports only modules before it in this list, never the entry point. The functions:
   - `find(said, data, aliases, now, protect)` explains every word it can from the app's own lists: days (היום, מחר, ביום שלישי, ראשון הקרוב, עד מחר, 15.11, בעוד יומיים, בעוד 3 ימים), kinds (יום, לילה, כולל לינה), places, workers (see "Worker names" below), roles with a count (a word or digits), job types. What is left (`rest`) are action words or unknown words.
   - `exampleAction(proposal, asked)` decides what a confirmed Claude proposal teaches and stores it on `AssistantExample.action` (Drive, `assistant_examples.json`). Types today: `job` (one new job) and `sick` (one worker sick, as status or as a dated absence with note מחלה).
   - `learn(examples, data)` turns them into action words per example, aliases (a word Claude mapped to a role, "מטפסים" = טפסן) and required fields.
