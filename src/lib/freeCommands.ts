@@ -1,6 +1,5 @@
-import type { AppData, Proposal, Screen } from './assistant'
+import { type AppData, type Proposal, type Screen, isYes, normalizeProposal } from './assistant'
 import { dailyReport, reportSpeech } from './dailyReport'
-import { isYes, normalizeProposal } from './assistant'
 import type { Edits } from './assistantEdits'
 import { continueDates, freeDates } from './freeDates'
 import { HINTS, type Hint } from './hint'
@@ -12,6 +11,8 @@ import type { AssistantExample, ExampleAction, Vehicle } from '../types/models'
 import { answerCar, CAR_WORD, carText, pickCar, plateDigits, readCar, type CarRef } from './vehicleRef'
 import { normalize, type Reader } from './voiceNormalize'
 import { absence, assignToJob, closeJob } from './freeEdits'
+import { words, singular, DAYS, NUMBERS, JOB_VERBS, FILLER, COMMON, iso, plus, bare, said, ASSIGN, isValue, clean, dayText, NEW_WORDS, OTHER_JOB, NOT_DESCRIPTION, WORK_START, NOT_CREW, WORKER_VERBS, PHONE, MOVE, CORRECTION } from './free/words'
+export { NOT_DESCRIPTION, WORK_START, OTHER_JOB, FILLER, plus, words, bare, dayText } from './free/words'
 
 // Voice commands the app does by itself, free and instant, without asking Claude (the user's request,
 // 2026-11-07: spend the Anthropic credit only on what really needs it). Two kinds:
@@ -24,57 +25,11 @@ import { absence, assignToJob, closeJob } from './freeEdits'
 // Claude. Nothing is saved without the manager's yes, as with Claude. Spikes: docs/spikes/free-commands.md,
 // docs/spikes/learn-actions.md. Hebrew only: in another language everything goes to Claude.
 
-const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
-const NUMBERS: Record<string, number> = {
-  אחד: 1, אחת: 1, שניים: 2, שני: 2, שתיים: 2, שתי: 2, שלושה: 3, שלוש: 3, שלושת: 3, ארבעה: 4, ארבע: 4, חמישה: 5, חמש: 5, שישה: 6, שש: 6,
-}
-// Built in, from the first time (the user's request, 2026-11-07): any of these verbs with "עבודה", or
-// "עבודה חדשה", opens a new job. Learned phrasings add to them.
-const JOB_VERBS = new Set(
-  ['תפתח', 'פתח', 'תפתחי', 'תפתחו', 'לפתוח', 'פתוח', 'נפתח', 'תייצר', 'תייצרי', 'תייצרו', 'תיצור', 'צור', 'ליצור', 'יצור', 'תכניס', 'הכנס', 'תכניסי', 'להכניס', 'הכניס', 'תוסיף', 'הוסף', 'תוסיפי', 'להוסיף', 'הוסיף', 'תרשום', 'רשום', 'תרשמי', 'לרשום', 'תקבע', 'קבע', 'תקבעי', 'לקבוע', 'קבוע', 'תשים', 'שים', 'תגדיר'],
-)
-const NEW_WORDS = new Set(['חדשה', 'חדש'])
-// Words that never start a job's description: questions and other actions (they go to Claude).
-export const NOT_DESCRIPTION = /^(?:מה|מי|כמה|איפה|מתי|למה|איך|איזה|איזו|אילו|האם|תעביר|העבר|תזיז|הזז|תסגור|סגור|תבטל|בטל|תמחק|מחק|תדחה|דחה|תשנה|שנה|תבדוק|בדוק|תזכור|לא|אל|חולה|כחולה)$/
-// A description that starts with ב ("בדיקת מצלמות") is not a place.
-export const WORK_START = /^(?:בדיק|בני|ביצוע|ביקור|בירור|בטיחות|בקר|ברז|בסיס|בידוד|ביוב|בור)/
 // Places of two words: towns ("באר שבע", "קרית גת") and named sites ("קניון הדרים", "תחנת הכוח").
 const TOWN_FIRST = /^(?:קניון|תחנת|מרכז|אזור|פארק|מתחם|בניין|נמל|כביש|מחלף|צומת|רחוב|שכונת|מפעל|חוות|קיבוץ|מושב|מושבת|באר|קרית|קריית|בית|מצפה|ראש|תל|כפר|נווה|גבעת|רמת|מעלה|אור|עין|מגדל|נוף|שדה|פתח|ראשון|נס|גן|יד|מבשרת|זכרון|אבן|קצרין|רמת)$/
-// "העבודה" is a job that exists, "עבודות" more than one: not one new job.
-export const OTHER_JOB = /^(?:ו?ה|של|ו?ב|ו?ל)עבוד(?:ה|ות)$|^ו?עבודות$/
-// Small words that carry no meaning in a command.
-export const FILLER = new Set(['לי', 'את', 'עם', 'של', 'גם', 'ו', 'אני', 'צריך', 'רוצה', 'בבקשה', 'יש', 'עוד', 'ועוד', 'כולל', 'אתר', 'ה', 'אחד', 'אחת', 'הוא', 'היא', 'תודה', 'טוב', 'אוקיי'])
-// Words that are never a worker's name, even when one sounds close ("חולה" is not "חולדה").
-const NOT_NAMES = ['מישהו', 'מישהי', 'כולם', 'אף', 'הבן', 'הבת', 'הילד', 'הילדה', 'אשתי', 'בעלי', 'אמא', 'אבא', 'הם', 'הן', 'אתה', 'את', 'שלי', 'שלו', 'שלה']
-const COMMON = new Set([
-  ...NOT_NAMES,
-  ...['חולה', 'כחולה', 'חולים', 'חולות', 'מחלה', 'במחלה', 'עבודה', 'עבודות', 'עבודת', 'תפתח', 'פתח', 'תפתחי', 'תשבץ', 'שבץ', 'תסגור', 'תעביר', 'תבטל', 'תזיז', 'חדשה', 'חדש', ...JOB_VERBS],
-  ...['לילה', 'יום', 'היום', 'מחר', 'מחרתיים', 'עד', 'בעוד', 'ימים', 'יומיים', 'שבוע', 'שבועיים', 'הקרוב', 'הבא', 'הבאה', 'חופש', 'חופשה', 'מילואים', 'אילוץ', 'לינה', 'בוקר', 'צהריים', 'ערב', 'משמרת'],
-])
+
 // Shift types of a team by hours that are also a time of day: with a prefix ("בערב") they are not the type.
 const PART_NAMES = ['בוקר', 'צהריים', 'ערב']
-// Words that mean "assign people to it too".
-const ASSIGN = /^(?:ו?תשבץ|ו?שבץ|ו?תשבצי|מישהו|אנשים)$/
-
-const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-export const plus = (now: Date, n: number) => iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n))
-
-export const words = (s: string) =>
-  s
-    .replace(/(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/g, (_, a, b, c) => `${a}-${b}${c ? `-${c}` : ''}`) // "15.11" stays one word
-    .replace(/(?<=[א-ת])׳(?=[א-ת])/g, "'") // "דאצ׳יה" as one word, like "דאצ'יה" (speech-to-text writes either)
-    .replace(/[?!.,״"׳:;/]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
-/** A word without one leading ב/ל/ה/ו: "באילת" -> "אילת". */
-export const bare = (w: string) => w.replace(/^(?:ו?[בלה]|ו)(?=.{2,})/, '')
-const FINAL: Record<string, string> = { כ: 'ך', מ: 'ם', נ: 'ן', פ: 'ף', צ: 'ץ' }
-// חשמלאים -> חשמלאי, טפסנים -> טפסן
-const singular = (w: string) =>
-  w
-    .replace(/(?:ים|ות)$/, '')
-    .replace(/א$/, 'אי')
-    .replace(/[כמנפצ]$/, (c) => FINAL[c])
 
 // Words that name the same certification: one called by any of them is found by the others
 // ("2 מטפסים" asks for the certification "טיפוס").
@@ -85,14 +40,6 @@ const ANY_WORKER = /^(?:כללי|כלליים)$/
 const partOfLonger = (word: string, certId: string, d: AppData) => {
   const rw = words(d.certifications.find((c) => c.id === certId)?.name ?? '')
   return rw.length > 1 && rw.some((w) => singular(w) === word)
-}
-
-/** "היום", "מחר", "ביום שלישי 10.11": how a date is said back. */
-export function dayText(date: string, now: Date): string {
-  if (date === plus(now, 0)) return 'היום'
-  if (date === plus(now, 1)) return 'מחר'
-  const d = new Date(`${date}T12:00:00`)
-  return `ביום ${DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}`
 }
 
 export interface Found {
@@ -387,11 +334,6 @@ export function learn(examples: AssistantExample[], d: AppData): Learned {
 
 /** The words of a value (a place, a description): each also without its ב/ל/ה. */
 const slotWords = (values: string[]) => new Set(values.flatMap((v) => words(v ?? '')).flatMap((w) => [w, bare(w)]))
-/** A number or a date written in digits: always a value. */
-const isValue = (w: string) => /\d/.test(w)
-
-/** True when all the action words of one learned example were said. */
-const said = (examples: string[][], rest: string[]) => examples.some((ws) => ws.length > 0 && ws.every((w) => rest.includes(w)))
 
 // ---- Handling a sentence ----
 
@@ -447,16 +389,6 @@ const BUTTONS: [RegExp, Hint, string][] = [
   [/^(?:(?:תבקש|בקש|תשלח|שלח)(?: מה(?:עובדים|צוות))? (?:את )?(?:ה)?אילוצים(?: מה(?:עובדים|צוות))?)$/, 'requestConstraints', 'הנה הכפתור לבקשת אילוצים.'],
   [/^(?:תשלח|שלח|תן לי|תביא לי|תיצור|צור)(?: לי)? (?:את )?(?:ה)?(?:קישור|לינק) (?:ה)?(?:הצטרפות|להצטרפות|לעובד חדש)$/, 'joinLink', 'הנה הקישור להצטרפות.'],
 ]
-
-function clean(s: string): string {
-  return s
-    .replace(/[?!.,״"׳']/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^(?:היי|הי|שלום|טוב|אוקיי|אוקי|יאללה)\s+/, '')
-    .replace(/\s+(?:בבקשה|תודה|רגע|עכשיו)$/, '')
-    .replace(/^(?:בבקשה|אפשר|תוכלי|תוכל)\s+/, '')
-}
 
 /** The fixed core: screens, the assistant's buttons, who works on a day. */
 function fixed(text: string, d: AppData, now: Date): Local {
@@ -853,10 +785,8 @@ export function pickedOption(text: string, count: number): number | null {
 
 // ---- A new worker: "תוסיף עובד חדש משה כהן 050-1234567 חשמלאי" (built in, the user's request, 2026-11-07) ----
 
-const WORKER_VERBS = new Set(['תוסיף', 'הוסף', 'תוסיפי', 'להוסיף', 'תכניס', 'הכנס', 'תכניסי', 'להכניס', 'תרשום', 'רשום', 'תרשמי', 'לרשום', 'תפתח', 'פתח', 'תייצר', 'תיצור', 'צור', 'תקלוט', 'קלוט', 'לקלוט', 'תשים', 'שים'])
 // Words around the name and phone that say nothing more.
 const WORKER_WORDS = /^(?:ו?עובד|ו?עובדת|חדש|חדשה|בשם|שם|שמו|שמה|קוראים|לו|לה|שלו|שלה|טלפון|הטלפון|נייד|הנייד|פלאפון|מספר|המספר|מספרו|עם|תפקיד|בתפקיד|הסמכה|הסמכות|ההסמכה|בהסמכה|והסמכה|והתפקיד|והוא|והיא|הוא|היא|זה|לרשימה|לרשימת|העובדים|לעובדים|לצוות)$/
-const PHONE = /(?:\+972|0)(?:[\s-]?\d){8,9}(?!\d)/g
 
 /** The new worker the sentence asks for, or null when it is anything more than that. */
 function newWorkerPlan(text: string, d: AppData, now: Date): { firstName: string; lastName: string; mobilePhone: string; certificationIds: string[] } | null {
@@ -933,9 +863,6 @@ export const reader = (d: AppData, L: Learned, now: Date): Reader => {
 // said with ל, is where it goes; the rest names the one job (its place, day, kind). Anything more, or a
 // job that is not exactly one, goes to Claude (or "not found", free).
 
-// "אל תשבץ את יוסי", "בלי דני", "במקום אלי": not a worker for the job (Claude).
-const NOT_CREW = /^(?:ו?אל|ו?בלי|ו?לא|חוץ|מלבד|במקום|בלעדי|ו?תוריד|להוריד|חולה|כחולה)$/
-const MOVE = /^(?:ו?ת(?:עביר|זיז|דחה|קדים)י?|העבר|הזז|דחה|הקדם|להעביר|להזיז|לדחות|להקדים)$/
 // Words of the request itself, with no value in them.
 const MOVE_OK = /^(?:את|ה?עבודה|של|ה|לי|גם|בבקשה|אותה|ש|שיש|שקבועה|הקבועה|המתוכננת|שתוכננה)$/
 
@@ -1117,8 +1044,6 @@ const STARTS = new Set([
   ...WORKER_VERBS,
   ...['תעביר', 'תזיז', 'תסגור', 'תבטל', 'תמחק', 'תדחה', 'תשנה', 'תבדוק', 'תזכור', 'תגיד', 'תספר', 'תשלח', 'תשתף', 'תראה', 'תבקש', 'תביא', 'מה', 'מי', 'כמה', 'איפה', 'מתי', 'למה', 'איך', 'האם'],
 ])
-// A part that starts like this corrects the part before it ("לא, ביום שלישי"): the whole sentence goes to Claude.
-const CORRECTION = /^(?:לא|רגע|סליחה|בעצם|טעיתי|במקום|יותר|אופס|תתקן|תקן|אלא)$/
 
 /** The sentence cut where a new request may begin. Joining words are dropped, "ותפתח" becomes "תפתח". */
 function segments(text: string): string[] {
