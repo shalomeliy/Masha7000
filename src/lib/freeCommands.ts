@@ -1,20 +1,15 @@
 import { type AppData, type Proposal, isYes, normalizeProposal } from './assistant'
-import { freeDates } from './freeDates'
 import { closeName, nameDistance } from './nameMatch'
 import type { Vehicle } from '../types/models'
 import { answerCar, plateDigits } from './vehicleRef'
 import { normalize } from './voiceNormalize'
-import { absence, assignToJob, closeJob } from './freeEdits'
 import { FILLER, words, bare, clean, JOB_VERBS, WORKER_VERBS, ASSIGN, CORRECTION, said, NOT_DESCRIPTION, OTHER_JOB, plus, PHONE, NOT_CREW, iso } from './free/words'
 import type { Learned, Local, PendingWho, PendingCar } from './free/types'
 import { find } from './free/find'
 import { reader } from './free/learn'
-import { fixed } from './free/answers'
-import { learnedJob, jobSaid, isJobWord } from './free/jobs'
-import { learnedSick } from './free/sick'
-import { newWorker } from './free/newWorker'
-import { moveJob } from './free/move'
-import { carToJob, carFix, CAR_JOB } from './free/carEdits'
+import { jobSaid, isJobWord } from './free/jobs'
+import { carFix, CAR_JOB } from './free/carEdits'
+import { handleFree } from './free/handle'
 export { NOT_DESCRIPTION, WORK_START, OTHER_JOB, FILLER, plus, words, bare, dayText } from './free/words'
 export { type Learned, type PendingJob, type Local, type PendingCar, type PendingWho } from './free/types'
 export { QUESTIONS, missingOf } from './free/jobFields'
@@ -24,6 +19,7 @@ export { whoSick, whoWorks } from './free/answers'
 export { continueJob } from './free/jobs'
 export { sickPlan, nearWorkers } from './free/sick'
 export { carFix } from './free/carEdits'
+export { handleFree } from './free/handle'
 
 // Voice commands the app does by itself, free and instant, without asking Claude (the user's request,
 // 2026-11-07: spend the Anthropic credit only on what really needs it). Two kinds:
@@ -35,8 +31,6 @@ export { carFix } from './free/carEdits'
 // Safety: a request is handled here only when every word of it is explained; anything else goes to
 // Claude. Nothing is saved without the manager's yes, as with Claude. Spikes: docs/spikes/free-commands.md,
 // docs/spikes/learn-actions.md. Hebrew only: in another language everything goes to Claude.
-
-// ---- Handling a sentence ----
 
 /** The answer to "למי התכוונת": the sentence again with the worker picked, or null when the answer is not one of them. */
 export function continueWho(text: string, p: PendingWho, d: AppData, L: Learned, now: Date): { text: string; local: Local } | null {
@@ -79,24 +73,6 @@ export function pickedOption(text: string, count: number): number | null {
   ]
   for (const [re, i] of ORD) if (re.test(t) && i < count) return i
   return null
-}
-
-/** The first sentence of a conversation: handled here, or null for Claude. */
-export function handleFree(text: string, d: AppData, L: Learned, now = new Date()): Local {
-  // Read before layer 1: "לא יכול" and "לא בוצעה" are values here, not corrections.
-  const done = fixed(text, d, now) ?? newWorker(text, d, now) ?? moveJob(text, d, L, now) ?? absence(text, d, L, now) ?? closeJob(text, d, L, now) ?? assignToJob(text, d, L, now)
-  if (done) return done
-  // Layer 1 of the templates: corrections inside the sentence, a start time, labels and filler.
-  const n = normalize(text, reader(d, L, now))
-  if ('claude' in n) return null
-  const t = n.text
-  // A start time belongs only to a new job.
-  if (n.startTime) {
-    const r = learnedJob(t, d, L, now, n.startTime)
-    // "למי התכוונת": the sentence is read again with the full name, with its time.
-    return r?.kind === 'which' ? { ...r, pending: { ...r.pending, text: `${r.pending.text} בשעה ${n.startTime}` } } : r
-  }
-  return freeDates(t, d, L, now) ?? learnedSick(t, d, L, now) ?? carToJob(t, d, L, now) ?? learnedJob(t, d, L, now)
 }
 
 /** The answer to "איזה מהם?": the first sentence again with that vehicle's full plate, or null when it is not clear. */
