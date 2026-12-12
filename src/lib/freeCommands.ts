@@ -5,7 +5,7 @@ import { closeName, nameDistance } from './nameMatch'
 import { isWaiting } from './shifts'
 import { solve } from './solvers'
 import type { Vehicle } from '../types/models'
-import { answerCar, CAR_WORD, carText, pickCar, plateDigits, type CarRef } from './vehicleRef'
+import { answerCar, CAR_WORD, carText, plateDigits } from './vehicleRef'
 import { normalize } from './voiceNormalize'
 import { absence, assignToJob, closeJob } from './freeEdits'
 import { dayText, JOB_VERBS, NEW_WORDS, OTHER_JOB, ASSIGN, words, bare, said, NOT_DESCRIPTION, WORK_START, NOT_CREW, clean, plus, COMMON, isValue, FILLER, WORKER_VERBS, PHONE, DAYS, MOVE, CORRECTION, iso } from './free/words'
@@ -14,6 +14,7 @@ import { QUESTIONS, missingOf } from './free/jobFields'
 import { type Found, find } from './free/find'
 import { reader } from './free/learn'
 import { fixed } from './free/answers'
+import { isCar, carAnswer } from './free/carAnswer'
 export { NOT_DESCRIPTION, WORK_START, OTHER_JOB, FILLER, plus, words, bare, dayText } from './free/words'
 export { type Learned, type PendingJob, type Local, type PendingCar, type PendingWho } from './free/types'
 export { QUESTIONS, missingOf } from './free/jobFields'
@@ -480,17 +481,6 @@ const CAR_JOB = /^ו?(?:[לב]ה?|ה)עבוד(?:ה|ת)$/
 // Words of a correction or of the request itself, with no value in them.
 const CAR_FIX = /^(?:לא|רגע|סליחה|בעצם|טעיתי|במקום|אופס|תתקן|תקן|אלא|ל|לה|את|שיהיה|יהיה|שיצא|יצא|יוצא|גם|שם|אליה|אותו|הזה|זה|נכון|כן|יותר|טוב)$/
 const carWordOk = (w: string, b: string) => CAR_VERBS.has(w) || CAR_VERBS.has(b) || CAR_JOB.test(w) || CAR_WORD.test(w) || CAR_FIX.test(w) || CAR_FIX.test(b)
-
-type CarAnswer = { vehicle: Vehicle; note: string } | Local
-const isCar = (a: CarAnswer): a is { vehicle: Vehicle; note: string } => Boolean(a && 'vehicle' in a)
-
-/** The vehicle said: one (with a correction when its make or model was said wrong), a question, or "לא מצאתי". */
-function carAnswer(text: string, ref: CarRef, d: AppData, base?: Proposal): CarAnswer {
-  const pick = pickCar(ref, d.vehicles ?? [])
-  if (pick.kind === 'none') return { kind: 'say', text: pick.text }
-  if (pick.kind === 'many') return { kind: 'whichCar', question: pick.question, pending: { text, at: ref.at, n: ref.n, ids: pick.vehicles.map((v) => v.id), ...(base ? { base } : {}) } }
-  return { vehicle: pick.vehicle, note: pick.note }
-}
 
 /** Putting a vehicle in a job that exists: what is changed and how it is said. */
 function carEdit(job: { id: string; location: string; jobDescription: string; date?: string; vehicleId?: string }, v: Vehicle, note: string, d: AppData, now: Date): Proposal {
