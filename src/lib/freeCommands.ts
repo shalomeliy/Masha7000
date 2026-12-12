@@ -12,9 +12,11 @@ import { answerCar, CAR_WORD, carText, pickCar, plateDigits, readCar, type CarRe
 import { normalize, type Reader } from './voiceNormalize'
 import { absence, assignToJob, closeJob } from './freeEdits'
 import { words, singular, DAYS, NUMBERS, JOB_VERBS, FILLER, COMMON, iso, plus, bare, said, ASSIGN, isValue, clean, dayText, NEW_WORDS, OTHER_JOB, NOT_DESCRIPTION, WORK_START, NOT_CREW, WORKER_VERBS, PHONE, MOVE, CORRECTION } from './free/words'
-import type { Learned, Local, JobField, PendingJob, PendingWho, PendingCar } from './free/types'
+import type { Learned, Local, PendingJob, PendingWho, PendingCar } from './free/types'
+import { QUESTIONS, missingOf } from './free/jobFields'
 export { NOT_DESCRIPTION, WORK_START, OTHER_JOB, FILLER, plus, words, bare, dayText } from './free/words'
 export { type Learned, type PendingJob, type Local, type PendingCar, type PendingWho } from './free/types'
+export { QUESTIONS, missingOf } from './free/jobFields'
 
 // Voice commands the app does by itself, free and instant, without asking Claude (the user's request,
 // 2026-11-07: spend the Anthropic credit only on what really needs it). Two kinds:
@@ -401,14 +403,6 @@ export function whoWorks(date: string, d: AppData, now: Date): string {
   return `${when} ${day.length === 1 ? 'יש עבודה אחת' : `יש ${day.length} עבודות`}. ${parts.join('. ')}.`
 }
 
-export const QUESTIONS: Record<JobField, (d: AppData) => string> = {
-  date: () => 'באיזה יום?',
-  shiftKindId: (d) => `איזו עבודה, ${d.shiftDefinitions.map((s) => s.name).join(', ')}?`,
-  location: () => 'איפה?',
-  jobDescription: () => 'מה עושים שם?',
-  staffing: () => 'כמה אנשים צריך, ועם איזו הסמכה?',
-}
-
 /** " רכב 678, סיטרואן ברלינגו.": the vehicle as every read-back says it (the user's rule, 2026-11-15). */
 const carLine = (d: AppData, id: string | undefined) => {
   const v = id ? (d.vehicles ?? []).find((x) => x.id === id) : undefined
@@ -436,17 +430,6 @@ function jobProposal(job: PendingJob['job'], d: AppData, now: Date, note = ''): 
     jobs: [{ ...job, staffing: job.staffing.map((s) => ({ ...s, certificationIds: s.certificationIds ?? [] })), workKindIds: [], note: '', nextJob: { location: '', jobDescription: '' }, crew: (job.crew ?? []).map((workerId) => ({ workerId })), vehicleId: job.vehicleId ?? '', startTime: job.startTime ?? '' }],
   }
 }
-
-/**
- * What a new job cannot be saved without. Everything else may be left out (the user's request,
- * 2026-11-07): with no date it goes to the לשיבוץ list, with a date to the calendar.
- */
-export const missingOf = (job: PendingJob['job'], kindOpen = false): JobField[] => [
-  // A job with no date may wait in לשיבוץ without a kind when the manager does not know it yet.
-  ...(job.shiftKindId || (kindOpen && !job.date) ? [] : (['shiftKindId'] as const)),
-  ...(job.location || job.jobDescription ? [] : (['location'] as const)),
-  ...((job.autoAssign || job.crew?.length) && !job.date ? (['date'] as const) : []), // people are assigned only to a dated job
-]
 
 /** "תכניס לי עבודה", "עבודה חדשה", or the action words of a learned example. */
 function jobSaid(f: Found, text: string, L: Learned): boolean {
