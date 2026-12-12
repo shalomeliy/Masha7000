@@ -564,7 +564,7 @@ model said with them, and every read-back says the 3 digits, make and model.
 
 ## Done: split of `freeCommands.ts` (2026-12-12)
 
-**Waiting for the owner:** branch `refactor/split-free-commands` is pushed, not merged (merging deploys the live site). Ask him before merging. Before merging, delete the untracked `docs/split-plan.md` in the main folder, or git refuses. Worktree: `C:\Users\Shalom\Projects\Masha7000-split`.
+Merged into `master` on 2026-12-12 with the owner's OK.
 
 Pure move, no behaviour change (plan and rules: `docs/split-plan.md`). 1,330 lines (~38k tokens, over the read cap) -> `src/lib/free/` (17 modules, largest ~220 lines); `freeCommands.ts` re-exports the same 40 names. `freeDates.ts`, `freeEdits.ts`, `voiceNormalize.ts` import straight from the modules: import cycles 22 -> 19, none new. New code goes into the matching module; a module never imports the entry point.
 
