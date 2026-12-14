@@ -4,7 +4,7 @@
 
 ## דחוף: מחשב ובדיקות קצרות (2026-12-12)
 
-- Shali באתר החי הראה "לא מחובר": לבדוק ש-`ANTHROPIC_API_KEY` קיים ב-Vercel ופעיל (לא לשלוח את המפתח לאף אחד).
+- מפתח Claude של Shali פג ב-2026-12-06: ליצור מפתח חדש, להחליף את `ANTHROPIC_API_KEY` ב-Vercel ולעשות Redeploy (לא לשלוח את המפתח לאף אחד). לפני שלב 4 להחליף גם ב-Secret Manager בתל אביב.
 
 ## Shali ושרת בישראל (`docs/specs/israel-hosting-migration-PLAN.md`)
 
