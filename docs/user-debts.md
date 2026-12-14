@@ -4,7 +4,6 @@
 
 ## דחוף: מחשב ובדיקות קצרות (2026-12-12)
 
-- לבדוק באתר החי אחרי פיצול `freeCommands.ts`: להקליד "פתח את ההגדרות".
 - Shali באתר החי הראה "לא מחובר": לבדוק ש-`ANTHROPIC_API_KEY` קיים ב-Vercel ופעיל (לא לשלוח את המפתח לאף אחד).
 
 ## Shali ושרת בישראל (`docs/specs/israel-hosting-migration-PLAN.md`)
