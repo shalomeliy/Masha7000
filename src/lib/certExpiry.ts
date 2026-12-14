@@ -1,11 +1,14 @@
 import { tx } from '../i18n'
+import { fullName, neededCerts } from './catalog'
+import { featureRules } from './featureRules'
 import { addDays, showDate } from './shifts'
-import type { Worker } from '../types/models'
+import type { Certification, ShiftDefinition, ShiftRecord, Worker } from '../types/models'
 
 // The date a worker's certification is valid until (the manager's request, 2026-11-09). The manager
 // types it in the worker's form; none = it does not expire. From EXPIRY_WARN_DAYS before that day the
 // certification shows orange with its date; after it, red. "שבץ" does not count a certification that
-// has expired by the day of the job; the manager may still put the worker in by hand.
+// has expired by the day of the job; the manager may still put the worker in by hand, and is warned
+// (expiredOnJob) every time such a job is saved or moved. A warning only, never a block.
 
 export const EXPIRY_WARN_DAYS = 30
 
@@ -73,3 +76,40 @@ export function validOn(w: Worker, date: string): Worker {
   const ids = w.certificationIds.filter((id) => expiryState(w, id, date) !== 'expired')
   return ids.length === w.certificationIds.length ? w : { ...w, certificationIds: ids }
 }
+
+export interface ExpiredCert {
+  worker: Worker
+  certId: string
+  certName: string
+  until: string
+}
+
+/**
+ * The crew members holding a certification the job asks for (its template's and its places') that is
+ * expired on the job's date; the last valid day itself is fine, and no date never expires. Empty while
+ * the team turned "תוקף הסמכות" or certifications off.
+ */
+export function expiredOnJob(
+  job: Pick<ShiftRecord, 'date' | 'crew' | 'staffing' | 'shiftDefinitionId'>,
+  workers: Worker[],
+  certs: Certification[],
+  defs: ShiftDefinition[],
+): ExpiredCert[] {
+  if (!featureRules.certs || !featureRules.certExpiry || !job.date) return []
+  const def = defs.find((d) => d.id === job.shiftDefinitionId)
+  const required = new Set([...(def?.requiredCertificationIds ?? []), ...(job.staffing ?? []).flatMap(neededCerts)])
+  const needed = certs.filter((c) => required.has(c.id))
+  return job.crew.flatMap(({ workerId }) => {
+    const worker = workers.find((w) => w.id === workerId)
+    if (!worker) return []
+    return needed
+      .filter((c) => worker.certificationIds.includes(c.id) && expiryState(worker, c.id, job.date) === 'expired')
+      .map((c) => ({ worker, certId: c.id, certName: c.name, until: worker.certExpiry![c.id] }))
+  })
+}
+
+/** "הסמכת טיפוס פגה ב-1.12", the line by the worker. */
+export const expiredNote = (e: ExpiredCert) => tx('הסמכת {cert} פגה ב-{date}', { cert: e.certName, date: showDate(e.until) })
+
+/** "דני כהן: הסמכת טיפוס פגה ב-1.12", for a list. */
+export const expiredLine = (e: ExpiredCert) => `${fullName(e.worker)}: ${expiredNote(e)}`

@@ -1640,5 +1640,13 @@
  "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Also free: the status of any job, day or night (\"today's job in Holon was cancelled\").",
  "יש גרסה חדשה של האפליקציה": "A new version of the app is available",
  "רענן": "Refresh",
- "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "When a new version comes out, the line \"A new version of the app is available\" appears at the top. Tap \"Refresh\" to get it."
+ "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "When a new version comes out, the line \"A new version of the app is available\" appears at the top. Tap \"Refresh\" to get it.",
+ "הסמכה שפגה": "Expired certification",
+ "הסמכת {cert} פגה ב-{date}": "{cert} certification expired on {date}",
+ "הרכב מופיע גם בהודעת הוואטסאפ של היום ושל השבוע.": "The vehicle also appears in the day's and the week's WhatsApp message.",
+ "להעביר בכל זאת": "Move anyway",
+ "להעברה בכל זאת לחץ שוב.": "Tap again to move anyway.",
+ "משבצים ביד, מעבירים עבודה או מדברים עם Shali: אם ההסמכה שהעבודה דורשת פגה עד תאריך העבודה, מופיעה אזהרה אדומה. אפשר לאשר בכל זאת.": "Assigning by hand, moving a job or talking to Shali: if a certification the job requires has expired by the job date, a red warning appears. You can still confirm.",
+ "שים לב: {v}. להעברה בכל זאת לחץ שוב על \"העברה\".": "Note: {v}. Tap \"Move\" again to move anyway.",
+ "שים לב: {v}. לשמירה בכל זאת לחץ שוב על \"שמירה\".": "Note: {v}. Tap \"Save\" again to save anyway."
 }

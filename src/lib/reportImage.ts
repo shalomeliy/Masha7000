@@ -100,6 +100,13 @@ function shiftCard(c: Ctx, draw: boolean, s: ReportShift, top: number): number {
         yy += 46
       }
     }
+    if (s.vehicle) {
+      c.font = font(500, 32)
+      for (const line of wrap(c, tx('רכב: {v}', { v: s.vehicle }), maxW)) {
+        text(c, d, line, inR, yy + 18, font(500, 32), '#475569')
+        yy += 44
+      }
+    }
     if (s.next) {
       c.font = font(500, 32)
       for (const line of wrap(c, tx('אחרי הלילה: {next}', { next: s.next }), maxW)) {

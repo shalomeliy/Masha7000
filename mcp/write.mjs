@@ -42,14 +42,39 @@ const fromWords = (table, said, what) => {
   return hit[0]
 }
 
+const shortDay = (d) => `${Number(d.slice(8))}.${Number(d.slice(5, 7))}`
+const expiredWords = (name, cert, until) => `ל${name} הסמכת ${cert} פגה ב-${shortDay(until)}`
+
+/**
+ * The crew members holding a certification the job asks for (`required` ids) that is expired on `day`
+ * (the last valid day itself is fine; no date never expires). `rules` comes from GET cert-rules: a
+ * server without it (null) still warns, a team that turned "תוקף הסמכות" off gets nothing, and when
+ * the question failed the manager is told the check is not complete.
+ */
+export function expiredProblems(crewIds, day, required, workers, certs, rules) {
+  if (rules?.certExpiry === false) return []
+  const unchecked = rules?.failed && crewIds.length ? ['לא הצלחתי לבדוק תוקף הסמכות'] : []
+  const expired = crewIds.flatMap((id) => {
+    const w = workers.find((x) => x.id === id)
+    return (w?.certifications ?? [])
+      .filter((c) => required.includes(c.id) && c.validUntil && c.validUntil < day)
+      .map((c) => expiredWords(fullName(w), certs.find((x) => x.id === c.id)?.name ?? c.id, c.validUntil))
+  })
+  return [...unchecked, ...expired]
+}
+
+/** The certifications a job asks for: its template's and its places'. */
+const requiredCerts = (kindId, staffing, rules) => [...(rules?.kindCerts?.[kindId] ?? []), ...(staffing ?? []).flatMap((s) => s.certificationIds ?? [])]
+
 /** API warnings (English, with ids) in the manager's words. */
-export function hebrewWarning(text, workers) {
+export function hebrewWarning(text, workers, certs = []) {
   const nameOfId = (id) => {
     const w = workers.find((x) => x.id === id)
     return w ? fullName(w) : 'עובד שנמחק'
   }
   let m
   if ((m = /^worker (\S+) is also in shift \S+ on (\S+)$/.exec(text))) return `${nameOfId(m[1])} כבר משובץ בעבודה אחרת ב-${m[2]}`
+  if ((m = /^worker (\S+) certification (\S+) expired on (\S+)$/.exec(text))) return expiredWords(nameOfId(m[1]), certs.find((c) => c.id === m[2])?.name ?? m[2], m[3])
   if ((m = /^worker (\S+) is marked sick$/.exec(text))) return `${nameOfId(m[1])} מסומן חולה`
   if ((m = /^worker (\S+) in place \d+ lacks (.+)$/.exec(text))) return `ל${nameOfId(m[1])} חסרה הסמכה שהמקום דורש`
   if ((m = /^worker (\S+) is no longer in the workers list$/.exec(text))) return `עובד בצוות כבר לא ברשימת העובדים (${m[1]})`
@@ -113,7 +138,9 @@ export function makeWriteTools(api) {
   const gate = (tool, a, body) => {
     if (a.changeCode !== changeCode(tool, body)) throw new Error('לא כתבתי כלום: השינוי לא זהה למה שהמנהל אישר (או שחסר changeCode). קרא שוב בלי confirm, הקרא למנהל את השינוי המלא וחכה לאישור.')
   }
-  const done = (result, warnings, workers) => ({ written: true, result, ...(warnings?.length ? { warnings: warnings.map((w) => hebrewWarning(w, workers)) } : {}) })
+  const done = (result, warnings, workers, certs) => ({ written: true, result, ...(warnings?.length ? { warnings: warnings.map((w) => hebrewWarning(w, workers, certs)) } : {}) })
+  // 404: a server from before cert-rules. Any other failure is said in the read-back.
+  const certRules = () => api.get('cert-rules').catch((e) => (e.status === 404 ? null : { failed: true }))
 
   return [
     {
@@ -145,11 +172,13 @@ export function makeWriteTools(api) {
         if (a.confirm !== true) {
           const who = crew.map((id) => fullName(workers.find((w) => w.id === id)))
           const willDo = `להוסיף עבודה ב${dayWords(day)}${kind ? ` (${lists.kinds.find((k) => k.id === kind).name})` : ''}: ${[body.location, body.jobDescription].filter(Boolean).join(' - ')}. צוות: ${who.length ? who.join(', ') : 'עוד אין'}.`
-          return preview('add_shift', willDo, body, crewProblems(crew, day, workers, sameDay))
+          const rules = await certRules()
+          const expired = expiredProblems(crew, day, requiredCerts(kind, needs, rules), workers, lists.certs, rules)
+          return preview('add_shift', willDo, body, [...crewProblems(crew, day, workers, sameDay), ...expired])
         }
         gate('add_shift', a, body)
         const { data, warnings } = await api.send('POST', 'shifts', body)
-        return done(readableShift(data, { workers, ...lists }), warnings, workers)
+        return done(readableShift(data, { workers, ...lists }), warnings, workers, lists.certs)
       },
     },
     {
@@ -208,11 +237,14 @@ export function makeWriteTools(api) {
             ...old.crew.filter((id) => !crew.includes(id)).map((id) => `יוצא מהצוות: ${nameOf(id)}`),
           ].filter(Boolean)
           const newcomers = body.date ? crew : crew.filter((id) => !old.crew.includes(id))
-          return preview('update_shift', `לשנות את העבודה ${[old.location, old.jobDescription].filter(Boolean).join(' - ')} (${dayWords(old.date)}): ${changes.join('; ')}.`, body, crewProblems(newcomers, day, workers, sameDay, old.id))
+          // Expired certifications are said for the whole crew: every save of the job warns.
+          const rules = await certRules()
+          const expired = expiredProblems(crew, day, requiredCerts('shiftKindId' in body ? body.shiftKindId : old.shiftKindId, old.staffing, rules), workers, lists.certs, rules)
+          return preview('update_shift', `לשנות את העבודה ${[old.location, old.jobDescription].filter(Boolean).join(' - ')} (${dayWords(old.date)}): ${changes.join('; ')}.`, body, [...crewProblems(newcomers, day, workers, sameDay, old.id), ...expired])
         }
         gate('update_shift', a, body)
         const { data, warnings } = await api.send('PATCH', `shifts/${encodeURIComponent(old.id)}`, body)
-        return done(readableShift(data, { workers, ...lists }), warnings, workers)
+        return done(readableShift(data, { workers, ...lists }), warnings, workers, lists.certs)
       },
     },
     {

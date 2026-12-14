@@ -26,7 +26,7 @@ Nothing can be deleted: the API has no delete, and the client refuses any method
 
 **The approval rule (the owner's, 2026-11-23).** Before any change Claude reads the whole change back in Hebrew and writes only after the manager explicitly approved it. If he corrects anything, Claude reads the whole updated change back again, until he approves it. How the code holds Claude to it:
 
-1. A write tool called without `confirm: true` writes nothing. It returns `readBack` (the change in Hebrew), `warnings` (sick, already in another job that day, a constraint that day, a job he is in while marked sick or away) and a `changeCode`.
+1. A write tool called without `confirm: true` writes nothing. It returns `readBack` (the change in Hebrew), `warnings` (sick, already in another job that day, a constraint that day, a job he is in while marked sick or away, a certification the job needs that expired before its date) and a `changeCode`.
 2. `confirm: true` writes only with the `changeCode` of that exact change. Any difference (another worker, another date) gives another code, so the write is refused and Claude has to read the new change back first.
 3. The rule is in the server's `instructions` and in every write tool's description. Claude Code also asks before each tool call, unless the owner allowed that tool for good.
 

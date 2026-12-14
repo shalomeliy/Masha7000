@@ -1,5 +1,10 @@
 # Handoff
 
+## Done: expired-certificate warning + vehicle in the group message (2026-12-14)
+
+- Spec `docs/specs/buyer-objections.md` (approved). This is step 1 of 3; next: no-sign-in demo team (spike first), then jobs Excel import (spike first). Demo paid cap $2 comes out of the existing $5.
+- `expiredOnJob` (src/lib/certExpiry.ts): warn only, never block, on every assignment path (editor, move, drag, pull, week plan, voice, MCP via `GET /api/v1/cert-rules`). `e2e/certExpiry.e2e.ts`.
+
 ## Done: v0.1 (2026-10-28)
 
 - App skeleton: Vite + React + TS + Tailwind v4, RTL Hebrew, dark, mobile-first, bottom nav (יומן, עובדים, ארכיון, הגדרות). Only Settings is real; the other tabs are placeholders.

@@ -7,6 +7,7 @@ import { Field, inputClass, Sheet, SheetActions } from '../../components/Sheet'
 import { Suggestions } from '../../components/Suggestions'
 import { defaultShiftDef, fullName, placeText, slotCerts, staffingFor, upsert } from '../../lib/catalog'
 import { crewSwaps } from '../../lib/archive'
+import { expiredLine, expiredNote, expiredOnJob } from '../../lib/certExpiry'
 import { useDriveList } from '../../lib/data/useDriveList'
 import { crewCover, type GapContext } from '../../lib/gaps'
 import { pinnedOf } from '../../lib/pinnedDates'
@@ -75,6 +76,8 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
   const [fillIns, setFillIns] = useState<Record<string, string>>({})
   // Set by the first "שמירה" while workers are busy elsewhere: the second one moves them (busyError).
   const [moveAsked, setMoveAsked] = useState<string[]>([])
+  // Expired certifications the first "שמירה" already listed; the second one saves with them.
+  const [expiryAsked, setExpiryAsked] = useState<string[]>([])
   const [asking, setAsking] = useState<{ worker: Worker; other: ShiftRecord; apply: () => void } | null>(null)
   const exists = shifts.items.some((s) => s.id === shift.id)
   // "בחירה אוטומטית" (new planned jobs only): the day is picked from the nearest days that can be fully staffed.
@@ -123,6 +126,15 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
     setMoveAsked(busy.map((b) => b.worker.id))
     return tx('בחר לכל עובד מה לעשות, ואז לחץ שוב על "שמירה". עובד שעובר לכאן ישאיר מקום ריק בעבודה השנייה.')
   }
+  // An expired certification is a warning too: listed on the first "שמירה", saved on the next.
+  const expiredIn = (r: ShiftRecord) => expiredOnJob(r, workers.items, certs.items, defs.items)
+  const expiryError = (r: ShiftRecord) => {
+    const expired = expiredIn(r)
+    const keys = expired.map((e) => `${e.worker.id}:${e.certId}:${r.date}`)
+    if (keys.every((k) => expiryAsked.includes(k))) return null
+    setExpiryAsked(keys)
+    return tx('שים לב: {v}. לשמירה בכל זאת לחץ שוב על "שמירה".', { v: expired.map(expiredLine).join(', ') })
+  }
   // The busy workers listed after the first "שמירה" who are still in the crew.
   const listedBusy = moveAsked.length ? busyIn(draft).filter((b) => moveAsked.includes(b.worker.id) && !b.other.closure) : []
   const keepThere = (id: string) => {
@@ -150,7 +162,8 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
         ? tx('בחר אחד מהתאריכים שהמערכת הציעה, או בטל את הבחירה האוטומטית')
         : !datesValid.date || !datesValid.end
         ? tx('יש תאריך לא תקין')
-        : shiftRecordError(clean, workers.items) ?? busyError(clean)
+        : // Both warnings at once, so one more "שמירה" answers them together.
+          shiftRecordError(clean, workers.items) ?? ([busyError(clean), expiryError(clean)].filter(Boolean).join(' ') || null)
     setError(err)
     if (err) return
     // Workers the manager chose to move by pressing "שמירה" again, with the ones pulled one by one.
@@ -197,6 +210,7 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
   const cover = crewCover(draft, draft.staffing, workers.items)
   const covered = new Set([...cover.values()].flat()).size
   const loadOf = (id: string) => ranked.find((c) => c.worker.id === id)?.load
+  const expired = expiredIn(draft)
 
   // The manager only says who is needed; "שבץ" picks the workers. Manual changes come after.
   const plan = () => {
@@ -340,6 +354,13 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
                   {load?.blocked && tx(' · אפשר להחליף בכפתור החצים')}
                 </p>
               )}
+              {expired
+                .filter((e) => e.worker.id === c.workerId)
+                .map((e) => (
+                  <p key={e.certId} data-expired className="ps-1 text-xs text-red-300">
+                    {expiredNote(e)}
+                  </p>
+                ))}
               {swapping === c.workerId &&
                 (swapOptions.length || busyOptions.length ? (
                   <div className="mt-2">
@@ -432,7 +453,7 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
         busy={busy}
         error={error}
         // Notes that name no field: the day to pick, or the workers busy elsewhere.
-        errorTarget={autoDate && !autoPicked ? '[data-auto-date]' : listedBusy.length ? '[data-busy-list]' : undefined}
+        errorTarget={autoDate && !autoPicked ? '[data-auto-date]' : listedBusy.length ? '[data-busy-list]' : expired.length ? '[data-expired]' : undefined}
         saveError={saveError}
       />
     </>

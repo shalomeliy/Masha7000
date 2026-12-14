@@ -1640,5 +1640,13 @@
  "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Auch kostenlos: der Status jedes Auftrags, tagsüber oder nachts („der heutige Auftrag in Holon wurde abgesagt\").",
  "יש גרסה חדשה של האפליקציה": "Eine neue Version der App ist da",
  "רענן": "Aktualisieren",
- "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Wenn eine neue Version erscheint, steht oben „Eine neue Version der App ist da“. Auf „Aktualisieren“ tippen, um sie zu laden."
+ "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Wenn eine neue Version erscheint, steht oben „Eine neue Version der App ist da“. Auf „Aktualisieren“ tippen, um sie zu laden.",
+ "הסמכה שפגה": "Abgelaufene Zertifizierung",
+ "הסמכת {cert} פגה ב-{date}": "Zertifizierung {cert} ist am {date} abgelaufen",
+ "הרכב מופיע גם בהודעת הוואטסאפ של היום ושל השבוע.": "Das Fahrzeug steht auch in der WhatsApp-Nachricht für den Tag und die Woche.",
+ "להעביר בכל זאת": "Trotzdem verschieben",
+ "להעברה בכל זאת לחץ שוב.": "Zum Verschieben trotzdem noch einmal tippen.",
+ "משבצים ביד, מעבירים עבודה או מדברים עם Shali: אם ההסמכה שהעבודה דורשת פגה עד תאריך העבודה, מופיעה אזהרה אדומה. אפשר לאשר בכל זאת.": "Beim Einteilen von Hand, beim Verschieben eines Jobs oder im Gespräch mit Shali: Läuft eine für den Job nötige Zertifizierung vor dem Jobdatum ab, erscheint eine rote Warnung. Du kannst trotzdem bestätigen.",
+ "שים לב: {v}. להעברה בכל זאת לחץ שוב על \"העברה\".": "Achtung: {v}. Zum Verschieben trotzdem noch einmal auf \"Verschieben\" tippen.",
+ "שים לב: {v}. לשמירה בכל זאת לחץ שוב על \"שמירה\".": "Achtung: {v}. Zum Speichern trotzdem noch einmal auf \"Speichern\" tippen."
 }

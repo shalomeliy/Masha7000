@@ -1640,5 +1640,13 @@
  "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Também grátis: o estado de qualquer trabalho, de dia ou de noite (\"o trabalho de hoje em Holon foi cancelado\").",
  "יש גרסה חדשה של האפליקציה": "Há uma versão nova do app",
  "רענן": "Atualizar",
- "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Quando sai uma versão nova, aparece no topo a linha \"Há uma versão nova do app\". Toque em \"Atualizar\" para recebê-la."
+ "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Quando sai uma versão nova, aparece no topo a linha \"Há uma versão nova do app\". Toque em \"Atualizar\" para recebê-la.",
+ "הסמכה שפגה": "Certificação vencida",
+ "הסמכת {cert} פגה ב-{date}": "A certificação {cert} venceu em {date}",
+ "הרכב מופיע גם בהודעת הוואטסאפ של היום ושל השבוע.": "O veículo também aparece na mensagem de WhatsApp do dia e da semana.",
+ "להעביר בכל זאת": "Transferir mesmo assim",
+ "להעברה בכל זאת לחץ שוב.": "Toque novamente para transferir mesmo assim.",
+ "משבצים ביד, מעבירים עבודה או מדברים עם Shali: אם ההסמכה שהעבודה דורשת פגה עד תאריך העבודה, מופיעה אזהרה אדומה. אפשר לאשר בכל זאת.": "Ao escalar manualmente, transferir um trabalho ou falar com o Shali: se uma certificação exigida pelo trabalho vencer antes da data do trabalho, aparece um aviso vermelho. Ainda é possível confirmar.",
+ "שים לב: {v}. להעברה בכל זאת לחץ שוב על \"העברה\".": "Atenção: {v}. Para transferir mesmo assim, toque em \"Transferir\" novamente.",
+ "שים לב: {v}. לשמירה בכל זאת לחץ שוב על \"שמירה\".": "Atenção: {v}. Para salvar mesmo assim, toque em \"Salvar\" novamente."
 }

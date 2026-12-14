@@ -7,6 +7,7 @@ import { blockedCrew, constraintText } from '../lib/constraints'
 import { useDriveList } from '../lib/data/useDriveList'
 import { todayIso } from '../lib/dates'
 import { busyCrew, busyText } from '../lib/planner'
+import { expiredLine, expiredOnJob } from '../lib/certExpiry'
 import { featureRules } from '../lib/featureRules'
 import { hoursRange } from '../lib/hourlyShifts'
 import { gapCounts, placeText, shiftGaps, type GapKind, type ShiftGaps } from '../lib/gaps'
@@ -31,6 +32,9 @@ const SHORT_DAYS = dayNames('short')
 
 // The week, Sunday to Saturday, with every shift in it. Urgent shifts can be opened any moment.
 
+// The drop may be far down the week, so the question is brought into view (once, when it appears).
+const showBox = (el: HTMLElement | null) => el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+
 export function Calendar() {
   const { isOn } = useFeatures()
   const shifts = useDriveList('shifts')
@@ -38,7 +42,8 @@ export function Calendar() {
   // The cards and sheets read these too (names, certifications, reasons), so everything loads together.
   const workers = useDriveList('workers')
   const certs = useDriveList('certifications')
-  const lists = [shifts, defs, workers, certs, useDriveList('pendingJobs'), useDriveList('postponeReasons'), useDriveList('vehicles')]
+  const vehicles = useDriveList('vehicles')
+  const lists = [shifts, defs, workers, certs, useDriveList('pendingJobs'), useDriveList('postponeReasons'), vehicles]
   const loading = lists.some((l) => l.query.isPending)
   const failed = lists.find((l) => l.query.isError)
   const today = todayIso()
@@ -52,11 +57,16 @@ export function Calendar() {
   const [dropDay, setDropDay] = useState<string | null>(null)
   const [dropError, setDropError] = useState<unknown>(null)
   const [dropRefused, setDropRefused] = useState<string | null>(null)
+  // A dragged job whose crew has an expired certification waits for a second yes.
+  // Only the job's id and the day: the yes moves the job as it is then, never a copy from the drop.
+  const [dropAsk, setDropAsk] = useState<{ id: string; day: string; lines: string[] } | null>(null)
+  // The editor or the move sheet may change that job, so the question goes away.
+  if (dropAsk && (editing || moving)) setDropAsk(null)
   const [filter, setFilter] = useState<GapKind | null>(null)
   const [planning, setPlanning] = useState<ShiftRecord[] | null>(null)
   const week = weekOf(weekStart)
   const records = sortShifts(shifts.items, defs.items)
-  const ctx = { shifts: shifts.items, defs: defs.items, workers: workers.items }
+  const ctx = { shifts: shifts.items, defs: defs.items, workers: workers.items, vehicles: isOn('vehicles') ? vehicles.items : undefined }
   // What each shift of the week still needs (docs/specs/week-gaps.md). Computed, never saved.
   const gapCtx = {
     workers: workers.items,
@@ -73,16 +83,24 @@ export function Calendar() {
   const changeWeek = (start: string) => (setWeekStart(start), setFilter(null))
 
   const drop = async (day: string) => {
-    const r = shifts.items.find((x) => x.id === dragId)
+    const id = dragId
     setDragId(null)
     setDropDay(null)
-    if (!r || r.date === day) return
+    if (id) await moveTo(id, day)
+  }
+  // `asked`: the expired certifications already said yes to; any other one asks again.
+  const moveTo = async (id: string, day: string, asked: string[] = []) => {
+    setDropAsk(null)
+    const r = shifts.items.find((x) => x.id === id)
+    if (!r || r.closure || r.date === day) return
     setDropError(null)
     setDropRefused(null)
     if (day < today) return setDropRefused(tx('אי אפשר להעביר עבודה ליום שכבר עבר.'))
     const moved = moveShift(r, day)
     const busy = busyCrew(moved, workers.items, shifts.items, defs.items)
     if (busy.length) return setDropRefused(tx('{v}. אי אפשר להעביר את העבודה ליום הזה לפני שמחליפים {v2}.', { v: busyText(busy), v2: busy.length > 1 ? tx('אותם') : tx('אותו') }))
+    const lines = expiredOnJob(moved, workers.items, certs.items, defs.items).map(expiredLine)
+    if (lines.some((line) => !asked.includes(line))) return setDropAsk({ id, day, lines })
     try {
       await shifts.save(upsert(shifts.items, moved))
     } catch (e) {
@@ -173,6 +191,21 @@ export function Calendar() {
             <p role="alert" className="rounded-xl border border-red-500/60 bg-red-500/10 p-3 text-sm text-red-200">
               {dropRefused}
             </p>
+          )}
+          {dropAsk && (
+            <div key={`${dropAsk.id}:${dropAsk.day}`} ref={showBox} role="alertdialog" aria-label={tx('הסמכה שפגה')} className="space-y-2 rounded-xl border border-red-500/60 bg-red-500/10 p-3 text-sm text-red-200">
+              {dropAsk.lines.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => void moveTo(dropAsk.id, dropAsk.day, dropAsk.lines)} className="min-h-11 rounded-xl bg-red-500 font-semibold text-slate-950">
+                  {tx('להעביר בכל זאת')}
+                </button>
+                <button type="button" onClick={() => setDropAsk(null)} className="min-h-11 rounded-xl border border-slate-600 font-semibold text-slate-200">
+                  {tx('ביטול')}
+                </button>
+              </div>
+            </div>
           )}
 
           {/* One tap jumps to a day's first shift; it stays on top while scrolling, so the next jump is one tap too. */}

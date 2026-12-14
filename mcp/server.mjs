@@ -155,7 +155,7 @@ export function makeApi(key = process.env.MASHA_API_KEY || '', base = BASE, fetc
     const body = await res.json().catch(() => null)
     if (body?.error?.code === 'no-scope') throw new Error('לא נכתב כלום: המפתח הזה מותר רק לקריאה. כדי לשנות דרך Claude צריך מפתח חדש עם הרשאת כתיבה (הגדרות > גישת API).')
     if (res.status === 401 || res.status === 403) throw new Error('the API key was refused (deleted or wrong). Make a new one in Settings > גישת API.')
-    if (!res.ok || !body || body.error) throw new Error(`API ${res.status}: ${body?.error?.message ?? body?.error?.code ?? 'no answer'}${body?.error?.field ? ` (${body.error.field})` : ''}`)
+    if (!res.ok || !body || body.error) throw Object.assign(new Error(`API ${res.status}: ${body?.error?.message ?? body?.error?.code ?? 'no answer'}${body?.error?.field ? ` (${body.error.field})` : ''}`), { status: res.status })
     return body
   }
   const get = async (path) => (await call('GET', path)).data

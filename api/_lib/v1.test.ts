@@ -257,6 +257,19 @@ describe('writes', () => {
     expect(out.warnings[0]).toContain('s1')
     expect(json('shifts-2026-11.json')).toHaveLength(3)
   })
+  it('an expired certification the job asks for is written with a warning', async () => {
+    const k = await key(true)
+    const make = async (date: string) => (await (await call(POST, 'shifts', k, 'POST', { date, location: 'ירוחם', crew: ['w1'], staffing: [{ certificationIds: ['c1'] }] })).json()).warnings
+    expect(await make('2027-01-01')).toBeUndefined()
+    expect(await make('2027-01-02')).toEqual(['worker w1 certification c1 expired on 2027-01-01'])
+    put('settings.json', { onboarding: { version: 1, answers: { q1: 'x' }, doneAt: '2026-11-24' }, features: { api: true, certs: true, certExpiry: false } })
+    expect(await make('2027-01-03')).toBeUndefined()
+  })
+  it('gives the rules of that warning to the MCP preview', async () => {
+    put('shift_definitions.json', [{ id: 'day', name: 'יום', requiredCertificationIds: ['c1'] }])
+    const res = await (await call(GET, 'cert-rules', await key())).json()
+    expect(res.data).toEqual({ certExpiry: true, kindCerts: { day: ['c1'] } })
+  })
   it('a shift in a new month makes that month file', async () => {
     await call(POST, 'shifts', await key(true), 'POST', { date: '2026-12-24', location: 'חיפה' })
     expect(json('shifts-2026-12.json')[0].location).toBe('חיפה')

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dayReport, isIOS, nextJobText, weekData, weekReport, whatsappHref } from './report'
 import type { ReportContext } from './report'
+import { vehicleOptionText } from './vehicles'
 import type { ShiftRecord } from '../types/models'
 
 const shift = (over: Partial<ShiftRecord>): ShiftRecord => ({
@@ -98,4 +99,19 @@ it('isIOS spots iPhone and iPad, not Android', () => {
   expect(isIOS({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', maxTouchPoints: 5 })).toBe(true)
   expect(isIOS({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', maxTouchPoints: 0 })).toBe(false)
   expect(isIOS({ userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8)' })).toBe(false)
+})
+
+describe('the vehicle in the message', () => {
+  const vehicles = [{ id: 'v1', values: { make: 'Ford', model: 'F-350', plate: '12-345-67' } }]
+  const withCar = (over: Partial<ShiftRecord>) => ({ ...ctx, shifts: [shift(over)], vehicles })
+
+  it('adds a line per job that has one', () => {
+    expect(dayReport('2026-11-01', withCar({ vehicleId: 'v1' }))).toContain(`🚗 ${vehicleOptionText(vehicles[0])}`)
+    expect(weekReport('2026-11-01', withCar({ vehicleId: 'v1' }))).toContain(`🚗 ${vehicleOptionText(vehicles[0])}`)
+    expect(dayReport('2026-11-01', withCar({ vehicleModel: 'הילוקס' }))).toContain('🚗 הילוקס')
+  })
+  it('adds nothing without a vehicle, or while vehicles are off', () => {
+    expect(dayReport('2026-11-01', withCar({}))).not.toContain('🚗')
+    expect(dayReport('2026-11-01', { ...withCar({ vehicleId: 'v1' }), vehicles: undefined })).not.toContain('🚗')
+  })
 })

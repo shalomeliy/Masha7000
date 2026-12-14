@@ -6,6 +6,7 @@
 import { featureRules } from './featureRules'
 import { certStars, endsNextDay, fullName, isActive, MAX_STAFF, MAX_STARS, nameError, newId, placeText, staffingFor, upsert } from './catalog'
 import { ABSENCE_NAMES, blockingConstraints, constraintText, isOver, shiftDays } from './constraints'
+import { expiredLine, expiredOnJob } from './certExpiry'
 import { todayIso } from './dates'
 import { autoAssign, busyCrew, busyText, pullFrom } from './planner'
 import { addDays, dayName, hebrewDayName, isNightShift, isWaiting, showDate } from './shifts'
@@ -580,6 +581,11 @@ export function applyProposal(p: Proposal, before: AppData, now = new Date()): A
     if (plan.unfilled.length && names.length) report.push(tx('ב{where} נשארו {v}', { where, v: plan.unfilled.length === 1 ? tx('מקום אחד פנוי') : tx('{length} מקומות פנויים', { length: plan.unfilled.length }) }))
   }
   report.push(...edits.warnings)
+  // An expired certification is said before the yes, on every job this proposal puts or keeps workers
+  // on: named, edited, assigned, or newly in the calendar.
+  const staffed = new Set([...placed, ...toAssign, ...d.shifts.filter((s) => !before.shifts.some((b) => b.id === s.id)).map((s) => s.id)])
+  const expired = d.shifts.filter((s) => staffed.has(s.id)).flatMap((s) => expiredOnJob(s, d.workers, d.certifications, d.shiftDefinitions))
+  conflicts.push(...new Set(expired.map(expiredLine)))
   return { data: d, changed, report, errors, conflicts, asksReturn }
 }
 

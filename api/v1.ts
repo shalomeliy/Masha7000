@@ -4,7 +4,7 @@ import { readEnv, type Env } from './_lib/env.js'
 import { clientIp } from './_lib/http.js'
 import { overLimit } from './_lib/rate.js'
 import { readTeam, ROOT } from './_lib/team.js'
-import { apiFeatureOn } from './_lib/v1/features.js'
+import { apiFeatureOn, certExpiryOn } from './_lib/v1/features.js'
 import { SCHEMA, SCHEMA_VERSION, toApiConstraint, toApiNamed, toApiPendingJob, toApiShift, toApiWorker } from './_lib/v1/contract.js'
 import { normalizeConstraint, normalizePendingJob, normalizeShiftRecord, normalizeWorker, withoutGeneralCert, type StoredShift } from './_lib/v1/normalize.js'
 import * as store from './_lib/v1/store.js'
@@ -109,6 +109,12 @@ async function read(drive: Drive, key: ApiKey, path: string[], url: URL): Promis
       const waiting = url.searchParams.get('waiting') === 'true'
       return ok((await store.pendingJobs(drive)).filter((j) => !waiting || !j.scheduledShiftId).map((j) => toApiPendingJob(j, key.personal)))
     }
+    // What a warning about an expired certification needs and the lists above leave out (mcp/write.mjs).
+    case 'cert-rules': {
+      if (id) break
+      const rules = await certRules(drive)
+      return ok({ certExpiry: rules.certExpiry, kindCerts: rules.kindCerts })
+    }
     case 'certifications':
       if (id) break
       return ok(withoutGeneralCert(await store.named(drive, store.FILES.certifications)).map(toApiNamed))
@@ -125,24 +131,33 @@ async function read(drive: Drive, key: ApiKey, path: string[], url: URL): Promis
   throw new Fail(404, 'not-found')
 }
 
+/** Whether expired certifications are warned about, and the certifications each job template asks for. */
+async function certRules(drive: Drive) {
+  const [settings, kinds] = await Promise.all([drive.read<unknown>('settings.json'), store.named(drive, store.FILES.shiftKinds)])
+  const required = (k: { id: string }) => (k as { requiredCertificationIds?: string[] }).requiredCertificationIds ?? []
+  return { certExpiry: certExpiryOn(settings.data), kindCerts: Object.fromEntries(kinds.map((k) => [k.id, required(k)])) }
+}
+
 // ---- writes ----
 
 interface Known {
   workers: Map<string, ReturnType<typeof normalizeWorker>>
   certs: Set<string>
   kinds: Set<string>
+  rules: Awaited<ReturnType<typeof certRules>>
 }
 
 async function known(drive: Drive): Promise<Known> {
-  const [workers, certs, kinds] = await Promise.all([store.workers(drive), store.named(drive, store.FILES.certifications), store.named(drive, store.FILES.shiftKinds)])
+  const [workers, certs, kinds, rules] = await Promise.all([store.workers(drive), store.named(drive, store.FILES.certifications), store.named(drive, store.FILES.shiftKinds), certRules(drive)])
   return {
     workers: new Map(workers.map((w) => [w.id, w])),
     certs: new Set(withoutGeneralCert(certs).map((c) => c.id)),
     kinds: new Set(kinds.map((k) => k.id)),
+    rules,
   }
 }
 
-/** Warnings the app also gives: a crew member already in another job that day, or without a place's certifications. */
+/** Warnings the app also gives: a crew member already in another job that day, without a place's certifications, or with one expired by then. */
 function crewWarnings(k: Known, shift: StoredShift, sameDay: StoredShift[]): string[] {
   const out: string[] = []
   for (const { workerId } of shift.crew) {
@@ -160,6 +175,16 @@ function crewWarnings(k: Known, shift: StoredShift, sameDay: StoredShift[]): str
     const missing = (slot.certificationIds ?? []).filter((c) => holder && !holder.certificationIds.includes(c))
     if (missing.length) out.push(`worker ${shift.crew[i].workerId} in place ${i} lacks ${missing.join(', ')}`)
   })
+  if (k.rules.certExpiry) {
+    const required = new Set([...(k.rules.kindCerts[shift.shiftDefinitionId ?? ''] ?? []), ...shift.staffing.flatMap((slot) => slot.certificationIds ?? [])])
+    for (const { workerId } of shift.crew) {
+      const w = k.workers.get(workerId)
+      for (const c of required) {
+        const until = w?.certificationIds.includes(c) ? w.certExpiry?.[c] : undefined
+        if (until && until < shift.date) out.push(`worker ${workerId} certification ${c} expired on ${until}`)
+      }
+    }
+  }
   return out
 }
 

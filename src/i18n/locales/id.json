@@ -1640,5 +1640,13 @@
  "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Juga gratis: status pekerjaan apa pun, siang atau malam (\"pekerjaan hari ini di Holon dibatalkan\").",
  "יש גרסה חדשה של האפליקציה": "Ada versi baru aplikasi",
  "רענן": "Muat ulang",
- "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Saat versi baru keluar, baris \"Ada versi baru aplikasi\" muncul di atas. Tekan \"Muat ulang\" untuk mendapatkannya."
+ "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Saat versi baru keluar, baris \"Ada versi baru aplikasi\" muncul di atas. Tekan \"Muat ulang\" untuk mendapatkannya.",
+ "הסמכה שפגה": "Sertifikasi kedaluwarsa",
+ "הסמכת {cert} פגה ב-{date}": "Sertifikasi {cert} berakhir pada {date}",
+ "הרכב מופיע גם בהודעת הוואטסאפ של היום ושל השבוע.": "Kendaraan juga muncul di pesan WhatsApp harian dan mingguan.",
+ "להעביר בכל זאת": "Tetap pindahkan",
+ "להעברה בכל זאת לחץ שוב.": "Ketuk lagi untuk tetap memindahkan.",
+ "משבצים ביד, מעבירים עבודה או מדברים עם Shali: אם ההסמכה שהעבודה דורשת פגה עד תאריך העבודה, מופיעה אזהרה אדומה. אפשר לאשר בכל זאת.": "Saat menugaskan secara manual, memindahkan pekerjaan, atau berbicara dengan Shali: jika sertifikasi yang diwajibkan pekerjaan berakhir sebelum tanggal pekerjaan, muncul peringatan merah. Anda tetap bisa mengonfirmasi.",
+ "שים לב: {v}. להעברה בכל זאת לחץ שוב על \"העברה\".": "Perhatian: {v}. Untuk tetap memindahkan, ketuk \"Pindahkan\" lagi.",
+ "שים לב: {v}. לשמירה בכל זאת לחץ שוב על \"שמירה\".": "Perhatian: {v}. Untuk tetap menyimpan, ketuk \"Simpan\" lagi."
 }

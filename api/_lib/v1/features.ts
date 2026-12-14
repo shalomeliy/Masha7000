@@ -16,3 +16,12 @@ export function apiFeatureOn(settings: unknown): boolean {
   const switchOnly = !Object.keys(s.onboarding.answers ?? {}).length
   return saved === true || (switchOnly && saved === undefined)
 }
+
+/** Is "תוקף הסמכות" (and certifications, which it needs) on? The same reading of the settings as above. */
+export function certExpiryOn(settings: unknown): boolean {
+  const s = settings && typeof settings === 'object' ? (settings as Settings) : null
+  if (!s?.onboarding) return true
+  const switchOnly = !Object.keys(s.onboarding.answers ?? {}).length
+  const on = (id: string) => s.features?.[id] === true || (switchOnly && s.features?.[id] === undefined)
+  return on('certs') && on('certExpiry')
+}

@@ -1640,5 +1640,13 @@
  "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Gratuit aussi : le statut de toute mission, de jour ou de nuit (« la mission d'aujourd'hui à Holon a été annulée »).",
  "יש גרסה חדשה של האפליקציה": "Une nouvelle version de l'app est disponible",
  "רענן": "Actualiser",
- "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Quand une nouvelle version sort, la ligne « Une nouvelle version de l'app est disponible » apparaît en haut. Appuie sur « Actualiser » pour l'obtenir."
+ "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Quand une nouvelle version sort, la ligne « Une nouvelle version de l'app est disponible » apparaît en haut. Appuie sur « Actualiser » pour l'obtenir.",
+ "הסמכה שפגה": "Certification expirée",
+ "הסמכת {cert} פגה ב-{date}": "La certification {cert} a expiré le {date}",
+ "הרכב מופיע גם בהודעת הוואטסאפ של היום ושל השבוע.": "Le véhicule figure aussi dans le message WhatsApp du jour et de la semaine.",
+ "להעביר בכל זאת": "Déplacer quand même",
+ "להעברה בכל זאת לחץ שוב.": "Appuyez de nouveau pour déplacer quand même.",
+ "משבצים ביד, מעבירים עבודה או מדברים עם Shali: אם ההסמכה שהעבודה דורשת פגה עד תאריך העבודה, מופיעה אזהרה אדומה. אפשר לאשר בכל זאת.": "Affectation à la main, déplacement d'une intervention ou échange avec Shali : si une certification exigée par l'intervention expire avant sa date, un avertissement rouge s'affiche. Vous pouvez quand même confirmer.",
+ "שים לב: {v}. להעברה בכל זאת לחץ שוב על \"העברה\".": "Attention : {v}. Pour déplacer quand même, appuyez de nouveau sur \"Déplacer\".",
+ "שים לב: {v}. לשמירה בכל זאת לחץ שוב על \"שמירה\".": "Attention : {v}. Pour enregistrer quand même, appuyez de nouveau sur \"Enregistrement\"."
 }

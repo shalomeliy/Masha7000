@@ -2,6 +2,7 @@ import { tx } from '../../i18n'
 import { useState } from 'react'
 import { Sheet, SheetActions } from '../../components/Sheet'
 import { fullName, staffingFor, upsert } from '../../lib/catalog'
+import { expiredLine, expiredOnJob } from '../../lib/certExpiry'
 import { useDriveList } from '../../lib/data/useDriveList'
 import { placeText } from '../../lib/gaps'
 import { planShifts } from '../../lib/planner'
@@ -74,6 +75,11 @@ function WeekPlan({ shifts, onDone }: { shifts: ShiftRecord[]; onDone: () => voi
             {added.map((c) => (
               <p key={c.workerId} className="text-emerald-300">
                 + {name(c.workerId)}
+              </p>
+            ))}
+            {expiredOnJob(r, workers.items, certs.items, defs.items).map((e) => (
+              <p key={`${e.worker.id}:${e.certId}`} className="text-red-300">
+                {expiredLine(e)}
               </p>
             ))}
             {unfilled.map((s, i) => (

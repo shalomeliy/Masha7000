@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as server from '../../api/_lib/v1/normalize.js'
-import { apiFeatureOn } from '../../api/_lib/v1/features.js'
+import { apiFeatureOn, certExpiryOn } from '../../api/_lib/v1/features.js'
 import { resolveFeatures } from './features'
 import { certStars, normalizeWorker, slotCerts, withoutGeneralCert } from './catalog'
 import { normalizeConstraint } from './constraints'
@@ -51,5 +51,16 @@ describe('server copies of the read upgrades', () => {
       { onboarding: onb({ q: 'a' }), features: { api: false } },
     ]
     for (const c of cases) expect(apiFeatureOn(c)).toBe(resolveFeatures(c).api)
+  })
+  it('is "תוקף הסמכות" on', () => {
+    const onboarding = (answers: Record<string, string>) => ({ version: 1 as const, answers, doneAt: '2026-11-24' })
+    const flags = [undefined, true, false]
+    for (const answers of [{}, { q: 'a' }] as Record<string, string>[])
+      for (const certs of flags)
+        for (const certExpiry of flags) {
+          const c = { onboarding: onboarding(answers), features: { certs, certExpiry } as Record<string, boolean> }
+          expect(certExpiryOn(c)).toBe(resolveFeatures(c).certExpiry)
+        }
+    expect(certExpiryOn(null)).toBe(true)
   })
 })

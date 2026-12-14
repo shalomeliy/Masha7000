@@ -1640,5 +1640,13 @@
  "גם בחינם: סטטוס ביצוע לכל עבודה, ביום או בלילה (\"העבודה של היום בחולון בוטלה\").": "Bu da ücretsiz: gündüz ya da gece her işin durumu (\"bugünkü Holon işi iptal edildi\").",
  "יש גרסה חדשה של האפליקציה": "Uygulamanın yeni sürümü var",
  "רענן": "Yenile",
- "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Yeni sürüm çıktığında üstte \"Uygulamanın yeni sürümü var\" satırı görünür. Almak için \"Yenile\"ye dokun."
+ "כשיוצאת גרסה חדשה, מופיעה למעלה השורה \"יש גרסה חדשה של האפליקציה\". לוחצים \"רענן\" ומקבלים אותה.": "Yeni sürüm çıktığında üstte \"Uygulamanın yeni sürümü var\" satırı görünür. Almak için \"Yenile\"ye dokun.",
+ "הסמכה שפגה": "Süresi dolmuş sertifika",
+ "הסמכת {cert} פגה ב-{date}": "{cert} sertifikasının süresi {date} tarihinde doldu",
+ "הרכב מופיע גם בהודעת הוואטסאפ של היום ושל השבוע.": "Araç, günlük ve haftalık WhatsApp mesajında da görünür.",
+ "להעביר בכל זאת": "Yine de taşı",
+ "להעברה בכל זאת לחץ שוב.": "Yine de taşımak için tekrar dokunun.",
+ "משבצים ביד, מעבירים עבודה או מדברים עם Shali: אם ההסמכה שהעבודה דורשת פגה עד תאריך העבודה, מופיעה אזהרה אדומה. אפשר לאשר בכל זאת.": "Elle atama yaparken, iş taşırken veya Shali ile konuşurken: işin gerektirdiği bir sertifikanın süresi iş tarihinden önce doluyorsa kırmızı bir uyarı görünür. Yine de onaylayabilirsiniz.",
+ "שים לב: {v}. להעברה בכל זאת לחץ שוב על \"העברה\".": "Dikkat: {v}. Yine de taşımak için \"Taşı\"ya tekrar dokunun.",
+ "שים לב: {v}. לשמירה בכל זאת לחץ שוב על \"שמירה\".": "Dikkat: {v}. Yine de kaydetmek için \"Kaydet\"e tekrar dokunun."
 }

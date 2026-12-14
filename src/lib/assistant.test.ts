@@ -333,3 +333,28 @@ describe('the rest of the app', () => {
     expect([...SERVER_SETTINGS]).toEqual([...SETTING_SCREENS])
   })
 })
+
+describe('an expired certification is said before the yes', () => {
+  const lapsed = () => {
+    const d = data()
+    d.workers[0] = { ...d.workers[0], certExpiry: { climb: '2026-11-07' } }
+    return d
+  }
+  const line = 'דני כהן: הסמכת טפסן פגה ב-7.11'
+
+  it('for a new job with the worker named, without blocking it', () => {
+    const out = applyProposal(proposal({ jobs: [job({ crew: [{ workerId: 'w1' }] })] }), lapsed(), NOW)
+    expect(out.conflicts).toContain(line)
+    expect(out.errors).toEqual([])
+    expect(out.data.shifts.at(-1)!.crew).toEqual([{ workerId: 'w1' }])
+  })
+  it('for a crew set on a job that asks for it, and when the job moves past the date', () => {
+    const d = lapsed()
+    d.shifts[0] = { ...d.shifts[0], staffing: [{ certificationIds: ['climb'] }] }
+    expect(applyProposal(proposal({ setCrews: [{ shiftId: 's1', crew: [{ workerId: 'w1' }] }] }), d, NOW).conflicts).toContain(line)
+    d.shifts[0] = { ...d.shifts[0], date: '2026-11-07', crew: [{ workerId: 'w1' }] }
+    const move = { id: 's1', date: '2026-11-09', shiftKindId: '', location: '', jobDescription: '', staffing: [], autoAssign: false }
+    expect(applyProposal(proposal({ editJobs: [move] }), d, NOW).conflicts).toContain(line)
+    expect(applyProposal(proposal({ editJobs: [{ ...move, date: '2026-11-06' }] }), d, NOW).conflicts).toEqual([])
+  })
+})
