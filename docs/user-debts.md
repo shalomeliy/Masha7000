@@ -4,8 +4,6 @@
 
 ## מפתחות
 
-- `RESEND_API_KEY` ב-Vercel מסומן "Needs Attention" (אפשר לקרוא אותו): להחליף במפתח חדש, לשמור כ-Secret, ולעשות Redeploy. לא דחוף.
-- לוודא ש-Auto reload כבוי בדף החיוב של Claude.
 - מפתח Claude של Shali הוחלף ב-2026-12-14 (תוקף מתוכנן: 2027-12-14). לפני שלב 4 להחליף גם ב-Secret Manager בתל אביב.
 
 ## Shali ושרת בישראל (`docs/specs/israel-hosting-migration-PLAN.md`)
