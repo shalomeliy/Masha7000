@@ -29,6 +29,6 @@ the Cloud Run server (`server/index.ts`), `vercel.json` headers, `npm audit --om
 ## Still open (not fixed here)
 
 - No push alert to the owner on suspicious activity: the security log records it, but he sees it only when he opens Settings > אבטחה.
-- `npm audit`: 6 moderate in `uuid` under `@google-cloud/firestore` (Cloud Run copy only). The bug needs a caller-supplied buffer, which this app never passes. The fix is a breaking Firestore major; leave for a planned upgrade.
+- (FIXED 2026-12-18: Firestore upgraded 7.11.6 -> 9.4.1, `npm audit` shows 0; kv-firestore emulator test 6/6, verify 990 pass, e2e 22 pass.) `npm audit`: 6 moderate in `uuid` under `@google-cloud/firestore` (Cloud Run copy only). The bug needs a caller-supplied buffer, which this app never passes. The fix is a breaking Firestore major; leave for a planned upgrade.
 - `/api/assistant?stt` returns up to 800 characters of the speech provider's error text to signed-in managers (debug aid). No secrets in it, but it could be shortened.
 - CSP keeps `style-src 'unsafe-inline'` (needed by Google's sign-in button and inline styles).
