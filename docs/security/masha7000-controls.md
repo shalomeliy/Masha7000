@@ -131,7 +131,7 @@
 | Dependabot: בקשת עדכון שבועית | `.github/dependabot.yml` | ✓ |
 | `package-lock.json` ב-git, `npm ci` ב-CI | שורש הפרויקט | ✓ |
 | הרשאות מינימליות ל-GitHub Actions (`contents: read`) | `.github/workflows/*.yml` | ✓ |
-| 6 חולשות בינוניות ב-`uuid` תחת Firestore (העותק בתל אביב). לא בשימוש בצורה הפגיעה | `npm audit` | ◐ |
+| 0 חולשות ב-`npm audit` (תוקן 2026-12-18: שדרוג `@google-cloud/firestore` 7.11.6 ל-9.4.1, שמסיר את `uuid` הפגיע) | `npm audit` | ✓ |
 
 ### תהליך פיתוח
 
@@ -170,4 +170,4 @@
 4. אין בדיקת חדירות חיצונית (GOV-5).
 5. הסכמי עיבוד מידע (DPA) עם הספקים לא נאספו (VEN-1, תקנה 15).
 6. דפי הפרטיות, התנאים והנגישות לא נבדקו על ידי עו"ד ומול ת"י 5568 (PRIV-1, LEG-2).
-7. `style-src 'unsafe-inline'` ב-CSP; 800 תווים של שגיאת ספק בתמלול; `uuid` תחת Firestore (קטנים).
+7. `style-src 'unsafe-inline'` ב-CSP; 800 תווים של שגיאת ספק בתמלול  (קטנים).
