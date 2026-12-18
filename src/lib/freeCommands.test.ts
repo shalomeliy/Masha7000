@@ -669,6 +669,22 @@ describe('the log, 2026-11-23: "כחולה" and "מי חולה"', () => {
     expect(run('מי חולים מחרתיים', d)).toEqual({ kind: 'say', text: expect.stringMatching(/אין חולים\.$/) })
   })
 
+  it('says who is free on a day, and sends anything more to Claude', () => {
+    const d = data({
+      workers: [
+        { ...base.workers[0], status: 'sick', sickUntil: '2026-11-08' },
+        ...base.workers.slice(1, 3),
+        { ...base.workers[3], status: 'inactive' },
+      ],
+      shifts: [{ ...base.shifts[0], date: '2026-11-08', crew: [{ workerId: base.workers[1].id }] } as never],
+    })
+    const r = run('מי פנוי מחר', d)
+    expect(r).toEqual({ kind: 'say', text: expect.stringMatching(/^מחר 1 פנויים|^מחר פנוי אחד: /) })
+    if (r?.kind === 'say') expect(r.text).not.toMatch(/דני לוי|יוסי כהן/)
+    expect(run('מי פנוי בערד מחר', d)).toBeNull()
+    expect(run('מי פנוי ומי מחליף', d)).toBeNull()
+  })
+
   it('"מי חולה" with more than a day still goes to Claude', () => {
     expect(run('מי חולה בערד 17')).toBeNull()
     expect(run('מי חולה ומי מחליף אותו מחר')).toBeNull()

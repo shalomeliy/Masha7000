@@ -47,6 +47,14 @@ export function fixed(text: string, d: AppData, now: Date): Local {
     if (f.date && f.date >= plus(now, 0) && !f.rest.length && !f.location && !f.workerIds.length && !f.unsure.length && !f.staffing.length && !f.vehicle)
       return { kind: 'say', text: whoSick(f.date, d, now) }
   }
+  // "מי פנוי מחר / ביום שלישי" (the log, 2026-11-23, 11-30, 12-03: three times): fit workers with no job that day.
+  const free = /^מי (?:פנוי|פנויים|זמין|זמינים)(?: (.+))?$/.exec(s)
+  if (free) {
+    const f = free[1] ? find(free[1], d, {}, now) : null
+    const date = f ? f.date : plus(now, 0)
+    if (date && date >= plus(now, 0) && (!f || (!f.rest.length && !f.location && !f.workerIds.length && !f.unsure.length && !f.staffing.length && !f.vehicle)))
+      return { kind: 'say', text: whoFree(date, d, now) }
+  }
   // "מה בדוח היומי", "מה חסר למחר" (the owner, 2026-11-28): the daily report, said from the data, free.
   if (DAILY_REPORT.test(s)) return { kind: 'say', text: reportSpeech(dailyReport({ workers: d.workers, records: d.shifts, defs: d.shiftDefinitions, certifications: d.certifications }, plus(now, 0))) }
   return null
@@ -61,6 +69,16 @@ export function whoSick(date: string, d: AppData, now: Date): string {
   if (!sick.length) return `${when} אין חולים.`
   const names = sick.map((w) => `${w.firstName} ${w.lastName}`.trim())
   return sick.length === 1 ? `${when} חולה אחד: ${names[0]}.` : `${when} ${sick.length} חולים: ${names.join(', ')}.`
+}
+
+/** "Who is free" on a day: fit workers (not sick, away or inactive) in no crew that day. shortcut: a night job from the day before is not counted, upgrade with busyWith if it matters. */
+export function whoFree(date: string, d: AppData, now: Date): string {
+  const when = dayText(date, now)
+  const busy = new Set(d.shifts.filter((x) => x.date === date).flatMap((x) => x.crew.map((c) => c.workerId)))
+  const names = d.workers.filter((w) => workerState(w, date).id === 'fit' && !busy.has(w.id)).map((w) => `${w.firstName} ${w.lastName}`.trim())
+  if (!names.length) return `${when} אין עובדים פנויים.`
+  const shown = names.slice(0, 8).join(', ')
+  return `${when} ${names.length === 1 ? 'פנוי אחד' : `${names.length} פנויים`}: ${shown}${names.length > 8 ? ` ועוד ${names.length - 8}` : ''}.`
 }
 
 /** "Who works" from the data, said back. */
