@@ -317,6 +317,10 @@ test('a nickname for the assistant shows on the yellow button', async ({ page })
 test('the daily report schedule: off by default, and once on it opens the report by itself', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
+  // The earliest report hour is 06:00; before it on the runner's clock "its hour has passed" is false (CI, 2026-12-18).
+  const noon = new Date()
+  noon.setHours(12, 0, 0, 0)
+  await page.clock.setFixedTime(noon)
   await openWithFakeDrive(page)
   await tab(page, 'הגדרות').click()
   await page.getByRole('button', { name: /^עבודות ושיבוץ/ }).click()
