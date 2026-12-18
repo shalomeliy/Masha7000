@@ -122,7 +122,7 @@
 | עותק אוטומטי לפני כל שחזור (3 אחרונים) | `src/lib/backup.ts` (`beforeRestore`) | ✓ |
 | החזרת גרסה בלחיצה (Vercel Instant Rollback), git לכל שינוי | Vercel, GitHub | ✓ |
 | עותק שני בתל אביב (Cloud Run + Firestore) | `deploy/cloudrun/`, `server/` | ✓ |
-| בדיקת שחזור רבעונית מתועדת | לא נעשתה | ✗ |
+| בדיקת שחזור רבעונית מתועדת | נוהל כתוב ב-`docs/security/restore-runbook.md`; בדיקה אמיתית על Drive חי טרם בוצעה | ✗ |
 
 ### שרשרת אספקה
 
