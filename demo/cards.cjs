@@ -5,13 +5,16 @@ const OUT = __dirname + '/cards'
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT)
 
 const captions = [
-  ['Shali, העוזר הקולי', 'נותנים פקודות בקול: להוסיף עבודה, לשבץ עובד, לשאול מי פנוי.'],
-  ['יומן עבודות שבועי', 'כל העבודות, הצוות והמיקום במבט אחד. מעבר קל בין שבועות.'],
-  ['עריכת עבודה', 'תאריך, משמרת, מיקום וסוג עבודה, וכמה אנשים צריך.'],
-  ['צוות העובדים', 'מי פנוי, אילוצים והצטרפויות, עם הסמכות ודירוג.'],
-  ['יומן אישי', 'רישומים מהירים לפי תאריך ושעה, גם בהכתבה בקול.'],
-  ['הגדרות', 'שפה, עובדים, ארכיון, עוזר קולי ועוד, הכול במקום אחד.'],
-  ['רכבים', 'רשימת הרכבים שמשבצים לעבודות.'],
+  ['בונים צוות', 'עובדים, הסמכות ודירוג כוכבים'],
+  ['יומן אישי לכל עובד', 'חודש שלם במבט אחד: עבודה, חופשה, מחלה והשתלמות'],
+  ['רכבים וציוד', 'מה צריך בדיקה, ומה יצא משירות'],
+  ['אילוצים והצטרפות', 'קישור אחד לעובדים, והתשובות נכנסות ישר ליומן'],
+  ['עבודה חדשה', 'תאריך, משמרת, מקום, סוג עבודה וכמה אנשים'],
+  ['שיבוץ אוטומטי', 'לפי הסמכות, אילוצים וחלוקה הוגנת, עם תצוגה מקדימה'],
+  ['שליחה בוואטסאפ', 'הסידור אצל כל העובדים בלחיצה אחת'],
+  ['יומן, דוחות והיסטוריה', 'דוח יומי, ארכיון ודוחות שבועיים וחודשיים'],
+  ['הגדרות ויכולות מיוחדות', 'מסכים לפי הצורך, משמרות לפי שעות, 15 שפות'],
+  ['שלי, העוזר הקולי', '“תכניס לי עבודה מחר באילת, שני עובדים”<br>“מי פנוי ביום שלישי?”<br>“דני חולה מחר”<br>“מה בדוח היומי?”<br>“כמה ציוד צריך בדיקה?”'],
 ]
 const css = `
  *{box-sizing:border-box;margin:0}
@@ -37,10 +40,10 @@ async function shot(browser, name, html, transparent) {
 }
 ;(async () => {
   const b = await chromium.launch({ channel: 'chrome' })
-  await shot(b, 'bg', '<body class="bg"><div class="brand">MASHA7000</div></body>', false)
+  await shot(b, 'bg', '<body class="bg"><div class="brand">SMART SHIFT</div></body>', false)
   for (const [i, [t, s]] of captions.entries())
     await shot(b, `cap${i}`, `<body style="background:transparent"><div class="panel"><div class="bar"></div><h1>${t}</h1><p>${s}</p></div></body>`, true)
-  await shot(b, 'intro', '<body class="bg"><div class="center"><div class="logo">Masha<b>7000</b></div><div class="tag">ניהול משמרות חכם לצוותי שטח</div><div class="sub">יומן, עובדים, רכבים ועוזר קולי, באפליקציה אחת</div></div></body>', false)
-  await shot(b, 'outro', '<body class="bg"><div class="center"><div class="logo">Masha<b>7000</b></div><div class="tag">פחות טלפונים, יותר סדר</div><div class="sub">הסרטון הוקלט על נתוני דוגמה בלבד</div></div></body>', false)
+  await shot(b, 'intro', '<body class="bg"><div class="center"><div class="logo">Smart <b>Shift</b></div><div class="tag">ניהול משמרות חכם, בלי טעויות</div><div class="sub">מהקמת הצוות ועד השיבוץ, הכול באפליקציה אחת</div></div></body>', false)
+  await shot(b, 'outro', '<body class="bg"><div class="center"><div class="logo">Smart <b>Shift</b></div><div class="tag">פחות טלפונים, יותר סדר</div><div class="sub">הסרטון הוקלט על נתוני דוגמה בלבד</div></div></body>', false)
   await b.close()
 })()

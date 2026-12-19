@@ -1,7 +1,9 @@
-// Records the phone-sized walkthrough on the fake Drive (sample data only). Output: demo/raw/*.webm + marks.json
+// Records the Smart Shift walkthrough on the fake Drive (sample data only). Each scene lasts as long as its narration clip (vo/dur.json),
+// with the on-screen actions spread across it. Output: $TEMP/masha-demo-raw/*.webm + marks.json (scene start times).
 const fs = require('fs')
 const path = require('path')
 const { launch, seed } = require('./lib.cjs')
+const dur = require('./vo/dur.json')
 const OUT = path.join(process.env.TEMP || '/tmp', 'masha-demo-raw')
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true })
 
@@ -24,28 +26,29 @@ const HIDE_DEV = () => {
   const { browser, ctx } = await launch({ recordVideo: { dir: OUT, size: { width: 540, height: 1080 } } })
   const p = await ctx.newPage()
   const t0 = Date.now()
+  const now = () => (Date.now() - t0) / 1000
   const marks = {}
-  const mark = (k) => { marks[k] = (Date.now() - t0) / 1000 }
   p.on('pageerror', (e) => console.log('PAGEERR', e.message))
   await p.addInitScript(CURSOR)
   await seed(p)
   const nav = (n) => p.getByRole('navigation').getByRole('button', { name: n, exact: true })
+  const vis = (loc) => loc.locator('visible=true').first()
+  const T = (t) => vis(p.getByText(t, { exact: true }))
+  const B = (name) => vis(p.getByRole('button', { name }))
   const wait = (s) => p.waitForTimeout(s * 1000)
-  let mx = 270, my = 540
   const tap = async (loc) => {
     await loc.scrollIntoViewIfNeeded()
     const b = await loc.boundingBox()
-    const x = b.x + b.width / 2, y = b.y + b.height / 2
-    await p.mouse.move(x, y, { steps: 30 }); await wait(0.35)
-    await p.mouse.down(); await wait(0.12); await p.mouse.up(); mx = x; my = y
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 30 }); await wait(0.3)
+    await p.mouse.down(); await wait(0.12); await p.mouse.up()
   }
   const scroll = async (dy, secs) => {
-    const steps = 30
-    for (let i = 0; i < steps; i++) { await p.mouse.wheel(0, dy / steps); await p.waitForTimeout((secs * 1000) / steps) }
+    for (let i = 0; i < 30; i++) { await p.mouse.wheel(0, dy / 30); await p.waitForTimeout((secs * 1000) / 30) }
   }
   const hideDev = () => p.evaluate(HIDE_DEV)
+  const back = async () => { await tap(vis(p.getByRole('button', { name: 'הגדרות', exact: true }))) }
 
-  // warm-up (trimmed from the final video): load next week's jobs into the cache
+  // warm-up (trimmed): load next week's jobs into the cache
   let ok = false
   for (let a = 0; a < 5 && !ok; a++) {
     await p.reload(); await p.getByRole('navigation').waitFor(); await wait(1.5)
@@ -57,36 +60,89 @@ const HIDE_DEV = () => {
   if (!ok) throw new Error('jobs never showed')
   await wait(1)
   await p.getByRole('button', { name: 'השבוע הקודם' }).click(); await wait(0.5)
-  mark('begin')
-  // 1. Shali
-  await nav('Shali').click(); await wait(0.8); await hideDev()
-  mark('shali'); await wait(5)
-  // 2. calendar, this week then next week with jobs
-  await tap(nav('יומן')); mark('calendar'); await wait(2.5)
-  await tap(p.getByRole('button', { name: 'השבוע הבא' })); await p.waitForFunction(() => document.body.innerText.includes('החלפת')); await wait(2)
-  await scroll(520, 3.5); await wait(1.5)
-  await scroll(-520, 1.2)
-  // 3. open a job
-  mark('job')
-  await tap(p.getByText('החלפת אנטנה').locator('visible=true').first()); await wait(4)
-  await p.keyboard.press('Escape'); await wait(0.8)
-  // 4. workers
-  await tap(nav('עובדים')); mark('workers'); await wait(3)
-  await tap(p.getByText('אילוצים', { exact: true }).locator('visible=true').first()); await wait(2.5)
-  await tap(p.getByText('הצטרפות', { exact: true }).locator('visible=true').first()); await wait(2.5)
-  await tap(p.getByText('הצוות', { exact: true }).locator('visible=true').first()); await wait(1.5)
-  // 5. journal
-  await tap(nav('יומן אישי')); mark('journal'); await wait(2)
-  await tap(p.getByRole('button', { name: 'הוספת רישום' }).last()); await wait(3.5)
-  await p.keyboard.press('Escape'); await wait(0.8)
-  // 6. settings
-  await tap(nav('הגדרות')); mark('settings'); await wait(2.5)
-  await scroll(300, 2.5); await wait(1)
-  await scroll(-300, 1)
-  await tap(p.getByRole('button', { name: /^רכבים/ })); mark('vehicles'); await wait(3.5)
-  // 7. back to Shali
-  await tap(nav('Shali')); await wait(0.5); await hideDev(); mark('end'); await wait(3.5)
-  marks.total = (Date.now() - t0) / 1000
+  marks.begin = now()
+
+  // scenes: [name, [[fraction of the narration, action], ...]]
+  const scenes = [
+    ['team', [
+      [0, () => tap(nav('עובדים'))],
+      [0.13, () => tap(B('הוספת עובד'))],
+      [0.3, () => tap(B('ביטול'))],
+      [0.42, () => tap(T('דני לוי'))],
+      [0.6, () => scroll(260, 2.4)],
+      [0.9, () => tap(B('ביטול'))],
+    ]],
+    ['wcal', [
+      [0, () => tap(T('דני לוי'))],
+      [0.18, () => tap(T('לוח חודשי'))],
+      [0.5, () => scroll(300, 2.5)],
+      [0.93, async () => { await p.keyboard.press('Escape'); await wait(0.5); await p.keyboard.press('Escape') }],
+    ]],
+    ['gear', [
+      [0, () => tap(nav('ציוד'))],
+      [0.08, () => tap(B('הוספת 20 פריטי דוגמה'))],
+      [0.17, () => tap(B('כן, להוסיף'))],
+      [0.3, () => scroll(650, 3)],
+      [0.6, () => tap(nav('הגדרות'))],
+      [0.68, () => tap(B(/^רכבים/))],
+      [0.77, () => tap(B(/הוספת 14 רכבים/))],
+      [0.88, () => scroll(300, 1.6)],
+    ]],
+    ['constraints', [
+      [0, async () => { await back(); await tap(nav('עובדים')) }],
+      [0.1, () => tap(T('אילוצים'))],
+      [0.5, () => tap(T('הצטרפות'))],
+      [0.92, () => tap(T('הצוות'))],
+    ]],
+    ['job', [
+      [0, () => tap(nav('יומן'))],
+      [0.1, () => tap(B('עבודה חדשה'))],
+      [0.4, () => scroll(330, 2.2)],
+      [0.68, () => scroll(330, 2.2)],
+      [0.96, () => p.keyboard.press('Escape')],
+    ]],
+    ['plan', [
+      [0, () => tap(B('השבוע הבא'))],
+      [0.2, () => tap(B(/שבץ את השבוע/))],
+      [0.55, () => scroll(300, 2.2)],
+      [0.85, () => tap(B('שמור הכול'))],
+    ]],
+    ['wa', [
+      [0.04, () => tap(B(/שליחת סידור השבוע/))],
+      [0.4, () => scroll(380, 3)],
+      [0.92, () => tap(B('סגירה'))],
+    ]],
+    ['report', [
+      [0, () => tap(B(/דוח יומי/))],
+      [0.3, () => scroll(300, 2)],
+      [0.45, () => p.keyboard.press('Escape')],
+      [0.52, () => tap(nav('הגדרות'))],
+      [0.6, () => tap(B(/^ארכיון/))],
+      [0.85, () => tap(T('דוח שבועי'))],
+    ]],
+    ['settings', [
+      [0, async () => { await back() }],
+      [0.15, () => tap(B(/^מסכים ותכונות/))],
+      [0.5, async () => { await back(); }],
+      [0.62, () => tap(B(/^העוזר הקולי/))],
+    ]],
+    ['voice', [
+      [0, async () => { await back(); await tap(nav('Shali')); await wait(0.5); await hideDev() }],
+    ]],
+  ]
+  for (const [name, acts] of scenes) {
+    const d = dur[name] + 0.6
+    const start = now(); marks[name] = start
+    for (const [frac, fn] of acts) {
+      const target = start + frac * d - now()
+      if (target > 0) await wait(target)
+      try { await fn() } catch (e) { console.log('ACT FAIL', name, frac, e.message.split('\n')[0]) }
+    }
+    const rest = start + d - now()
+    if (rest > 0) await wait(rest)
+    else console.log('overran', name, (-rest).toFixed(1))
+  }
+  marks.total = now()
   await ctx.close(); await browser.close()
   fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify(marks, null, 1))
   console.log(marks)

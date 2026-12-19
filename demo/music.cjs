@@ -1,7 +1,7 @@
 // Generates a quiet ambient pad locally with ffmpeg (sine waves only, no outside audio, no copyright).
 const { execFileSync } = require('child_process')
 const chords = [[220, 261.63, 329.63], [174.61, 220, 261.63], [196, 261.63, 329.63], [196, 246.94, 293.66]]
-const SEG = 9.5, N = 8, TOTAL = SEG * N
+const SEG = 9.5, N = 21, TOTAL = SEG * N
 const args = ['-y', '-loglevel', 'error']
 const parts = []
 let idx = 0

@@ -44,11 +44,14 @@ async function seed(page) {
 
 function jobsFor() {
   return [
-    { id: 'j1', date: iso(day(1)), shiftDefinitionId: 's1', location: 'אילת אתר 123', jobDescription: 'החלפת אנטנה', crew: [{ workerId: 'w1' }, { workerId: 'w2' }], staffing: [{ certificationIds: ['c1'] }, { certificationIds: ['c2'] }] },
+    { id: 'j1', date: iso(day(1)), shiftDefinitionId: 's1', location: 'אילת אתר 123', jobDescription: 'החלפת אנטנה', crew: [], staffing: [{ certificationIds: ['c1'] }, { certificationIds: ['c2'] }] },
     { id: 'j2', date: iso(day(1)), shiftDefinitionId: 's2', location: 'רמלה', jobDescription: 'בדיקת ציוד', crew: [{ workerId: 'w4' }], staffing: [{ certificationIds: ['c3'] }] },
-    { id: 'j3', date: iso(day(2)), shiftDefinitionId: 's1', location: 'באר שבע', jobDescription: 'התקנת מכשור', crew: [{ workerId: 'w3' }, { workerId: 'w2' }], staffing: [{ certificationIds: [] }, { certificationIds: ['c2'] }] },
-    { id: 'j4', date: iso(day(3)), shiftDefinitionId: 's1', location: 'אילת אתר 123', jobDescription: 'תחזוקה שוטפת', crew: [{ workerId: 'w1' }], staffing: [{ certificationIds: ['c1'] }] },
+    { id: 'j3', date: iso(day(2)), shiftDefinitionId: 's1', location: 'באר שבע', jobDescription: 'התקנת מכשור', crew: [], staffing: [{ certificationIds: [] }, { certificationIds: ['c2'] }] },
+    { id: 'j4', date: iso(day(3)), shiftDefinitionId: 's1', location: 'אילת אתר 123', jobDescription: 'תחזוקה שוטפת', crew: [], staffing: [{ certificationIds: ['c1'] }] },
     { id: 'j5', date: iso(day(4)), shiftDefinitionId: 's1', location: 'חיפה', jobDescription: 'סקר אתר', crew: [], staffing: [{ certificationIds: [] }] },
+    { id: 'j6', date: iso(day(-1)), shiftDefinitionId: 's1', location: 'אילת אתר 123', jobDescription: 'בדיקת אנטנה', crew: [{ workerId: 'w1' }, { workerId: 'w2' }], staffing: [{ certificationIds: ['c1'] }, { certificationIds: ['c2'] }] },
+    { id: 'j7', date: iso(day(-3)), shiftDefinitionId: 's1', location: 'רמלה', jobDescription: 'החלפת כבל', crew: [{ workerId: 'w1' }], staffing: [{ certificationIds: [] }] },
+    { id: 'j8', date: iso(day(-5)), shiftDefinitionId: 's2', location: 'חיפה', jobDescription: 'כיול מכשור', crew: [{ workerId: 'w1' }, { workerId: 'w4' }], staffing: [{ certificationIds: [] }, { certificationIds: ['c3'] }] },
   ]
 }
 

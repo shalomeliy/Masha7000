@@ -1,10 +1,11 @@
-# Masha7000 demo video
+# Smart Shift demo video
 
-Output: `masha7000-demo.mp4` (1920x1080, 30 fps, about 72 s). Recorded on the fake Drive (sample data only, no Google, no Anthropic key).
+Output: `smart-shift-demo.mp4` (1920x1080, 30 fps, about 2:40). Hebrew narration (ElevenLabs, voice "Itamar", model eleven_v3), captions, music generated locally. Recorded on the fake Drive (sample data only, no Google, no Anthropic key).
 
-Rebuild (dev server on port 5181 must be running with `VITE_GOOGLE_CLIENT_ID=demo.apps.googleusercontent.com npx vite --port 5181 --strictPort`):
+Story order: build the team (workers, stars, personal month calendar, vehicles and equipment), constraints form and join form, new job, automatic weekly plan, send by WhatsApp, daily report and archive, settings, then the voice assistant with five example commands. Script and screens: `docs/specs/demo-video.md`.
 
-1. `node demo/record.cjs`, then copy the webm and `marks.json` it prints into `demo/raw/` (`walk.webm`, `marks.json`)
-2. `node demo/cards.cjs` (captions, intro, outro as images)
-3. `node demo/music.cjs` (background pad generated locally with ffmpeg sine waves, no outside audio)
-4. `node demo/build.cjs`
+Rebuild (dev server on port 5181: `VITE_GOOGLE_CLIENT_ID=demo.apps.googleusercontent.com npx vite --port 5181 --strictPort`):
+
+1. Narration clips go in `demo/vo/<scene>.mp3`, their lengths in `demo/vo/dur.json`.
+2. `node demo/record.cjs`, then copy the webm and `marks.json` from `%TEMP%/masha-demo-raw` into `demo/raw/` (`walk.webm`, `marks.json`). Each scene lasts as long as its narration.
+3. `node demo/cards.cjs`, `node demo/music.cjs`, `node demo/build.cjs` (about 10 minutes to render).
