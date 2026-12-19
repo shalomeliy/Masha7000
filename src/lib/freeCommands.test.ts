@@ -63,6 +63,7 @@ describe('fixed commands', () => {
     expect(run('תראה לי את רשימת העובדים')).toMatchObject({ kind: 'open', screen: 'workers' })
     expect(run('תפתח לי את היומן האישי')).toMatchObject({ kind: 'open', screen: 'journal' })
     expect(run('תפתח את הרכבים')).toMatchObject({ kind: 'open', screen: 'vehicles' })
+    expect(run('תפתח את הציוד')).toMatchObject({ kind: 'open', screen: 'equipment' })
     expect(run('תשתף את השבוע בווטסאפ')).toMatchObject({ kind: 'open', hint: 'shareWeek' })
     expect(run('תבקש אילוצים מהעובדים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
   })

@@ -13,9 +13,10 @@ const SCREENS: [RegExp, Screen][] = [
   [/^(?:ה)?(?:ארכיון|היסטוריה|דוחות)$/, 'archive'],
   [/^(?:ה)?(?:הגדרות)$/, 'settings'],
   [/^(?:ה)?(?:יומן אישי|יומן שלי|יומן האישי|יומן האישי שלי)$/, 'journal'],
+  [/^(?:ה)?(?:ציוד|ציוד המחלקה|רשימת הציוד|רשימת ציוד|מלאי ציוד)$/, 'equipment'],
   [/^(?:ה)?(?:רכבים|רשימת הרכבים|רשימת רכבים|צי הרכב)$/, 'vehicles'],
 ]
-const SCREEN_NAME: Record<Screen, string> = { calendar: 'היומן', toSchedule: 'העבודות שמחכות ביומן', workers: 'העובדים', archive: 'הארכיון', settings: 'ההגדרות', journal: 'היומן האישי', vehicles: 'הרכבים' }
+const SCREEN_NAME: Record<Screen, string> = { calendar: 'היומן', toSchedule: 'העבודות שמחכות ביומן', workers: 'העובדים', archive: 'הארכיון', settings: 'ההגדרות', journal: 'היומן האישי', vehicles: 'הרכבים', equipment: 'הציוד' }
 
 const BUTTONS: [RegExp, Hint, string][] = [
   [/^(?:תשלח|תשתף|שלח|שתף|תפיץ)(?: לי)?(?: לצוות| לעובדים)? (?:את )?(?:ה)?(?:שבוע|סידור|סידור השבועי|סידור של השבוע|לוח של השבוע)(?: בווטסאפ| לצוות| לעובדים| לקבוצה)?$/, 'shareWeek', 'הנה הכפתור לשליחת הסידור.'],

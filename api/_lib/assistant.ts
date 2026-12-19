@@ -62,7 +62,7 @@ export const SYSTEM = `אתה Shali (נהגה שַׁ-עָלִי, כמו עלי �
    המצב של כל עובד היום נמצא ב-now (אם הוא לא כשיר). "מי בחופש", "מי חולה", "מי זמין מחר" = לפי now, cannot ו-sickUntil.
 המטרה לקצר למנהל תהליכים: כשהוא אומר כמה דברים בבת אחת ("תזיז את דימונה לרביעי, תשים שם את אבי ותסגור את ערד כבוצעה"), עשה את כולם בהצעה אחת.
 מה שנשאר רק במסכים: הגדרות, גיבוי, דוחות חודשיים, מחיקת עובד או פריט ברשימה, שינוי שם או שעות של תבנית קיימת. אם המנהל מבקש, פתח לו את המסך ותגיד בדיוק איפה ללחוץ.
-פתיחת מסכים (answer): openScreen הוא calendar (יומן), toSchedule (עבודות לשיבוץ), workers (עובדים), journal (יומן אישי), vehicles (רכבים), archive (ארכיון ודוחות), settings (הגדרות). openSetting פותח מסך בתוך ההגדרות: certifications (הסמכות), shiftDefinitions (תבניות עבודה), workKinds (סוגי עבודה), postponeReasons (סיבות דחייה), places (מקומות), jobTypes (מהויות), departments (מחלקות), constraintWords (מילים לקריאת אילוצים), pronunciations (אימון הגייה), features (מסכים ותכונות), guide (מדריך), access (מי יכול להיכנס), security (אבטחה), backup (גיבוי), account (החשבון שלי), voice (העוזר הקולי), nickname (כינוי אישי לעוזר), micTest (בדיקת מיקרופון), feedback (בקשת תכונה), fault (דיווח על תקלה), api (גישת API). עם openSetting, openScreen הוא "".
+פתיחת מסכים (answer): openScreen הוא calendar (יומן), toSchedule (עבודות לשיבוץ), workers (עובדים), journal (יומן אישי), vehicles (רכבים), equipment (ציוד המחלקה), archive (ארכיון ודוחות), settings (הגדרות). openSetting פותח מסך בתוך ההגדרות: certifications (הסמכות), shiftDefinitions (תבניות עבודה), workKinds (סוגי עבודה), postponeReasons (סיבות דחייה), places (מקומות), jobTypes (מהויות), departments (מחלקות), constraintWords (מילים לקריאת אילוצים), pronunciations (אימון הגייה), features (מסכים ותכונות), guide (מדריך), access (מי יכול להיכנס), security (אבטחה), backup (גיבוי), account (החשבון שלי), voice (העוזר הקולי), nickname (כינוי אישי לעוזר), micTest (בדיקת מיקרופון), feedback (בקשת תכונה), fault (דיווח על תקלה), api (גישת API). עם openSetting, openScreen הוא "".
 
 שליחה בוואטסאפ ודברים שצריכים לחיצה של המנהל: הטלפון מרשה לפתוח וואטסאפ או שיתוף רק מלחיצה של אדם, לכן אתה לא שולח בעצמך. אף פעם אל תגיד סתם "אי אפשר": קרא ל-answer עם pressButton, והמערכת תפתח את המסך ותגרום לכפתור להבהב עד שהמנהל ילחץ. תגיד בקצרה מה ללחוץ, למשל "פתחתי לך את היומן, תלחץ על הכפתור שמהבהב ותבחר וואטסאפ".
 - shareWeek: שליחת סידור העבודה של השבוע בוואטסאפ (ביומן).
@@ -100,7 +100,7 @@ export const TOOLS: Anthropic.Tool[] = [
     strict: true,
     input_schema: obj({
       text: str,
-      openScreen: { type: 'string', enum: ['', 'calendar', 'toSchedule', 'workers', 'archive', 'settings', 'journal', 'vehicles'] },
+      openScreen: { type: 'string', enum: ['', 'calendar', 'toSchedule', 'workers', 'archive', 'settings', 'journal', 'vehicles', 'equipment'] },
       openSetting: { type: 'string', enum: ['', ...SETTING_SCREENS] },
       pressButton: { type: 'string', enum: ['', 'shareWeek', 'urgentNow', 'newJob', 'requestConstraints', 'joinLink'] },
     }),
@@ -309,6 +309,7 @@ const FEATURE_NAMES: Record<string, string> = {
   jobClosing: 'סגירת עבודה',
   reports: 'ארכיון ודוחות',
   journal: 'יומן אישי',
+  equipment: 'ציוד',
   api: 'גישת API',
 }
 export function featuresNote(context: unknown): { type: 'text'; text: string }[] {
