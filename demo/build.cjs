@@ -14,6 +14,9 @@ win.forEach((_, i) => a.push('-loop', '1', '-framerate', '30', '-t', String(D), 
 a.push('-loop', '1', '-framerate', '30', '-t', String(IN), '-i', 'cards/intro.png') // 9
 a.push('-loop', '1', '-framerate', '30', '-t', String(OUT), '-i', 'cards/outro.png') // 10
 a.push('-i', 'music.wav') // 11
+// narration clips (ElevenLabs, Hebrew) and where each starts in the final video, seconds
+const VO = [['intro', 0.7], ['shali', 4.7], ['calendar', 10.2], ['job', 22.7], ['workers', 29.8], ['journal', 43.4], ['settings', 51.8], ['vehicles', 60.6]]
+VO.forEach(([n]) => a.push('-i', `vo/${n}.mp3`)) // 12..19
 const f = []
 f.push(`[0:v]format=yuv420p,fps=30[bg]`)
 f.push(`[1:v]fps=30,setpts=PTS-STARTPTS,scale=500:1000:flags=lanczos,pad=516:1016:8:8:color=0x334155,format=yuva420p,fade=t=in:st=0:d=0.7:alpha=1,fade=t=out:st=${(D - 0.7).toFixed(2)}:d=0.7:alpha=1[ph]`)
@@ -29,7 +32,9 @@ for (const [n, k] of [['intro', 9], ['outro', 10]]) {
 }
 f.push(`[intro][main]xfade=transition=fade:duration=${X}:offset=${(IN - X).toFixed(2)}[x1]`)
 f.push(`[x1][outro]xfade=transition=fade:duration=${X}:offset=${(IN + D - 2 * X).toFixed(2)}[vout]`)
-f.push(`[11:a]atrim=0:${total.toFixed(2)},afade=t=in:st=0:d=2,afade=t=out:st=${(total - 3).toFixed(2)}:d=3[aout]`)
-a.push('-filter_complex', f.join(';'), '-map', '[vout]', '-map', '[aout]', '-t', total.toFixed(2), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '160k', 'masha7000-demo.mp4')
+f.push(`[11:a]atrim=0:${total.toFixed(2)},volume=0.55,afade=t=in:st=0:d=2,afade=t=out:st=${(total - 3).toFixed(2)}:d=3[mus]`)
+VO.forEach(([, t], i) => f.push(`[${12 + i}:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.6,adelay=${Math.round(t * 1000)}|${Math.round(t * 1000)}[v${'o'}${i}]`))
+f.push(`[mus]${VO.map((_, i) => `[vo${i}]`).join('')}amix=inputs=${VO.length + 1}:normalize=0:duration=first,alimiter=limit=0.9[aout]`)
+a.push('-filter_complex', f.join(';'), '-map', '[vout]', '-map', '[aout]', '-t', total.toFixed(2), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '160k', 'masha7000-demo-narrated.mp4')
 console.log('footage', D, 's, total', total.toFixed(1), 's')
 execFileSync('ffmpeg', a, { stdio: 'inherit' })
