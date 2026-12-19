@@ -1707,5 +1707,9 @@
  "קול זכר או נקבה": "Erkek veya kadın sesi",
  "קול זכר": "Erkek sesi",
  "קול נקבה": "Kadın sesi",
- "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "Ayarlar > Sesli asistan bölümünde erkek veya kadın sesi seçin, sonra listeden bir ses. Her seçim bir örnek çalar."
+ "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "Ayarlar > Sesli asistan bölümünde erkek veya kadın sesi seçin, sonra listeden bir ses. Her seçim bir örnek çalar.",
+ "הוספתי לציוד: {name}": "Ekipmana ekledim: {name}",
+ "עדכנתי את הציוד: {name}": "Ekipmanı güncelledim: {name}",
+ "מחקתי מהציוד: {name}": "Ekipmandan sildim: {name}",
+ "אפשר גם לבקש מ-Shali בקול: \"כמה ריתמות יש\", \"מה לא נבדק השנה\", \"תוסיף קסדה\" או \"עדכנתי ביקורת לריתמות\"; לפני שינוי היא מקריאה ומחכה לאישור.": "Shali'ye sesle de söyleyebilirsiniz: \"kaç emniyet kemerimiz var\", \"bu yıl hangisi kontrol edilmedi\", \"bir kask ekle\" veya \"kemerlerin kontrolünü güncelledim\"; her değişiklikten önce okur ve onayınızı bekler."
 }

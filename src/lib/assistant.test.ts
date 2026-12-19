@@ -291,6 +291,24 @@ describe('the rest of the app', () => {
     expect(proposalErrors(proposal({ journalEntries: [{ date: '2026-11-06', start: '', end: '17:30', text: '' }] }), d)).toEqual(['יומן אישי: צריך למלא שעת התחלה'])
   })
 
+  it('knows the equipment, adds, fixes and deletes it, and refuses a bad one', () => {
+    const gear = { id: 'g1', name: 'קסדה', type: 'helmet', model: 'Vertex', lastCheck: '2025-01-01', quantity: 3, condition: 'good', location: 'מחסן' }
+    const d = { ...data(), equipment: [gear] }
+    expect(snapshot(d, NOW).equipment).toEqual([expect.objectContaining({ id: 'g1', typeName: 'קסדות', quantity: 3, late: true })])
+    const add = proposal({ newEquipment: [{ name: ' ריתמה ', type: 'harness', model: 'Newton', lastCheck: '2026-11-01', quantity: 2, condition: 'good', location: 'רכב' }] })
+    expect(proposalErrors(add, d)).toEqual([])
+    const out = applyProposal(add, d, NOW)
+    expect(out.changed.has('equipment')).toBe(true)
+    expect(out.data.equipment).toHaveLength(2)
+    expect(out.data.equipment?.[1]).toMatchObject({ name: 'ריתמה', quantity: 2 })
+    const fix = applyProposal(proposal({ editEquipment: [{ id: 'g1', lastCheck: '2026-11-05', quantity: 0 }] }), d, NOW).data.equipment?.[0]
+    expect(fix).toMatchObject({ lastCheck: '2026-11-05', quantity: 3, model: 'Vertex' })
+    expect(applyProposal(proposal({ deleteEquipmentIds: ['g1'] }), d, NOW).data.equipment).toEqual([])
+    expect(proposalErrors(proposal({ deleteEquipmentIds: ['nope'] }), d)).toHaveLength(1)
+    expect(proposalErrors(proposal({ newEquipment: [{ ...add.newEquipment![0], type: 'boat', quantity: 0 }] }), d)).toHaveLength(1)
+    expect(proposalErrors(proposal({ editEquipment: [{ id: 'g1', condition: 'broken' }] }), d)).toHaveLength(1)
+  })
+
   it('adds a department, a work kind and a job template', () => {
     const p = proposal({
       listItems: [{ list: 'departments', name: 'תחזוקה' }],

@@ -1707,5 +1707,9 @@
  "קול זכר או נקבה": "Male or female voice",
  "קול זכר": "Male voice",
  "קול נקבה": "Female voice",
- "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "In Settings > Voice assistant, pick a male or female voice, then a voice from the list. Each pick plays a sample."
+ "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "In Settings > Voice assistant, pick a male or female voice, then a voice from the list. Each pick plays a sample.",
+ "הוספתי לציוד: {name}": "Added to equipment: {name}",
+ "עדכנתי את הציוד: {name}": "Updated the equipment: {name}",
+ "מחקתי מהציוד: {name}": "Deleted from equipment: {name}",
+ "אפשר גם לבקש מ-Shali בקול: \"כמה ריתמות יש\", \"מה לא נבדק השנה\", \"תוסיף קסדה\" או \"עדכנתי ביקורת לריתמות\"; לפני שינוי היא מקריאה ומחכה לאישור.": "You can also ask Shali by voice: \"how many harnesses do we have\", \"what was not inspected this year\", \"add a helmet\" or \"I inspected the harnesses today\"; before any change she reads it back and waits for your approval."
 }

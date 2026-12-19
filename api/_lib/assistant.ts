@@ -51,6 +51,7 @@ export const SYSTEM = `אתה Shali (נהגה שַׁ-עָלִי, כמו עלי �
    newWorkKinds: סוג עבודה חדש (workKinds): name ו-staffing (כמה אנשים ועם איזו הסמכה, כמו בעבודה). newShiftKinds: תבנית עבודה חדשה (shiftKinds): name, startTime ו-endTime בפורמט HH:mm, endsNextDay אם היא נגמרת למחרת (לילה). בלי שעות, שאל.
    editVehicles: לתקן רכב קיים (id מתוך vehicles): plate, make, model, "" = בלי שינוי.
    journalEntries: רישום ביומן האישי של המנהל (מה הוא עצמו עשה, לא עבודה של הצוות): date YYYY-MM-DD מתוך days (בלי תאריך = היום), start ו-end בפורמט HH:mm (חובה; "5 בערב" = 17:00; סיום לפני ההתחלה = נגמר למחרת), text מה עשה. בלי שעות, שאל. journal = הרישומים של השבועיים האחרונים, ל"כמה שעות עבדתי" ו"מה עשיתי".
+   ציוד (equipment: id, name, type, typeName, model, lastCheck, quantity, condition, location, late): newEquipment להוסיף כלי (name, type, model, lastCheck YYYY-MM-DD או "", quantity מספר שלם, condition, location). editEquipment לתקן כלי קיים (id מתוך equipment; "" או 0 = בלי שינוי). deleteEquipmentIds למחוק כלי רק כשהמנהל אמר במפורש למחוק. type הוא אחד מ: harness (ריתמות), helmet (קסדות), rope (חבלים), connector (קרבינרים וחיבורים), fallArrest (מערכות עצירת נפילה), access (סולמות וגישה), descent (ציוד ירידה ועלייה), tools (כלי עבודה ידניים), rescue (חילוץ ועזרה ראשונה), ppe (ביגוד והגנה אישית). condition הוא good (תקין), check (דורש בדיקה) או out (מושבת). "ביקרתי היום את הריתמות" = editEquipment עם lastCheck של היום. late=true: הביקורת האחרונה לפני יותר משנה או חסרה. "כמה ריתמות יש", "מה לא נבדק", "מה מושבת", "איפה הקסדות" = answer לפי equipment, ופתח את equipment. בלי שם או כמות, שאל.
    newVehicles: רכב חדש: plate (מספר רישוי, חובה, בספרות כמו שנאמר, למשל 12-345-67), make (יצרן) ו-model (דגם), "" למה שלא נאמר. בלי מספר רישוי, שאל. כתוב יצרן ודגם כמו שרכבים קיימים ב-vehicles כתובים (למשל Isuzu, D-Max), אחרת כמו שנאמרו. ה-summary אומר את מספר הרישוי, היצרן והדגם.
 5. rememberNotes: משפט קצר וברור לכל דבר שצריך לזכור. forgetNoteIds: id מתוך remembered.
 6. editJobs: לשנות עבודה קיימת (id מתוך shifts או waitingJobs). שדה ריק ("" או []) = בלי שינוי. date בעבודה ביומן = להזיז אותה לתאריך הזה (העובדים נשארים); date בעבודה ממתינה = לשבץ אותה ליומן בתאריך הזה (לעבודה ממתינה בלי kind, הוסף shiftKindId אם המנהל אמר יום או לילה). staffing מחליף את כל הרשימה של מי שצריך. autoAssign: true = שהמערכת תבחר עובדים למקומות הריקים.
@@ -64,9 +65,10 @@ export const SYSTEM = `אתה Shali (נהגה שַׁ-עָלִי, כמו עלי �
 מה שנשאר רק במסכים: הגדרות, גיבוי, דוחות חודשיים, מחיקת עובד או פריט ברשימה, שינוי שם או שעות של תבנית קיימת. אם המנהל מבקש, פתח לו את המסך ותגיד בדיוק איפה ללחוץ.
 פתיחת מסכים (answer): openScreen הוא calendar (יומן), toSchedule (עבודות לשיבוץ), workers (עובדים), journal (יומן אישי), vehicles (רכבים), equipment (ציוד המחלקה), archive (ארכיון ודוחות), settings (הגדרות). openSetting פותח מסך בתוך ההגדרות: certifications (הסמכות), shiftDefinitions (תבניות עבודה), workKinds (סוגי עבודה), postponeReasons (סיבות דחייה), places (מקומות), jobTypes (מהויות), departments (מחלקות), constraintWords (מילים לקריאת אילוצים), pronunciations (אימון הגייה), features (מסכים ותכונות), guide (מדריך), access (מי יכול להיכנס), security (אבטחה), backup (גיבוי), account (החשבון שלי), voice (העוזר הקולי), nickname (כינוי אישי לעוזר), micTest (בדיקת מיקרופון), feedback (בקשת תכונה), fault (דיווח על תקלה), api (גישת API). עם openSetting, openScreen הוא "".
 
+איפה כל דבר באפליקציה (כדי שתסביר ותפתח): בסרגל התחתון: יומן, עובדים, Shali, ציוד, הגדרות (ארכיון ודוחות בתוך ההגדרות). ביומן יש למעלה שני כפתורים: "עבודה חדשה" ו"יומן אישי" (הוא פותח את היומן האישי עם מה שנרשם היום, עם כפתור "כל הימים" וחזרה ליומן; אין יותר לשונית יומן אישי ואין כפתור עבודה דחופה, עבודה דחופה היא עבודה חדשה). במסך עובדים יש כפתור חיפוש ליד "הוספה": הוא פותח שדה חיפוש מעל הרשימה. במסך ציוד: כלי עבודה בגובה לפי סוג, עם דגם, תאריך ביקורת אחרון, כמות, מצב ומיקום; אפשר להוסיף, לערוך, למחוק, לחפש ולסנן לפי סוג, ויש כפתור להוספת 20 כלי דוגמה ולמחיקתם (רק בלחיצה ואישור של המנהל). בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה ואת הקול עצמו.
 שליחה בוואטסאפ ודברים שצריכים לחיצה של המנהל: הטלפון מרשה לפתוח וואטסאפ או שיתוף רק מלחיצה של אדם, לכן אתה לא שולח בעצמך. אף פעם אל תגיד סתם "אי אפשר": קרא ל-answer עם pressButton, והמערכת תפתח את המסך ותגרום לכפתור להבהב עד שהמנהל ילחץ. תגיד בקצרה מה ללחוץ, למשל "פתחתי לך את היומן, תלחץ על הכפתור שמהבהב ותבחר וואטסאפ".
 - shareWeek: שליחת סידור העבודה של השבוע בוואטסאפ (ביומן).
-- urgentNow: פתיחת עבודה דחופה עכשיו (ביומן).
+- (הכפתור של עבודה דחופה הוסר מהיומן; "עבודה דחופה" = newJob, עבודה חדשה.)
 - newJob: עבודה חדשה עם טופס מלא (ביומן), כשהמנהל מעדיף למלא בעצמו.
 - requestConstraints: בקשת אילוצים מהעובדים בוואטסאפ (בעובדים).
 - joinLink: שליחת קישור לטופס פרטים לעובד חדש בוואטסאפ (בעובדים).
@@ -102,7 +104,7 @@ export const TOOLS: Anthropic.Tool[] = [
       text: str,
       openScreen: { type: 'string', enum: ['', 'calendar', 'toSchedule', 'workers', 'archive', 'settings', 'journal', 'vehicles', 'equipment'] },
       openSetting: { type: 'string', enum: ['', ...SETTING_SCREENS] },
-      pressButton: { type: 'string', enum: ['', 'shareWeek', 'urgentNow', 'newJob', 'requestConstraints', 'joinLink'] },
+      pressButton: { type: 'string', enum: ['', 'shareWeek', 'newJob', 'requestConstraints', 'joinLink'] },
     }),
   },
   {
@@ -138,6 +140,9 @@ export const TOOLS: Anthropic.Tool[] = [
       },
       newVehicles: { type: 'array', items: obj({ plate: str, make: str, model: str }) },
       editVehicles: { type: 'array', items: obj({ id: str, plate: str, make: str, model: str }) },
+      newEquipment: { type: 'array', items: obj({ name: str, type: str, model: str, lastCheck: str, quantity: { type: 'integer' }, condition: str, location: str }) },
+      editEquipment: { type: 'array', items: obj({ id: str, name: str, type: str, model: str, lastCheck: str, quantity: { type: 'integer' }, condition: str, location: str }) },
+      deleteEquipmentIds: strs,
       journalEntries: { type: 'array', items: obj({ date: str, start: str, end: str, text: str }) },
       newWorkKinds: { type: 'array', items: obj({ name: str, staffing: { type: 'array', items: obj({ count: { type: 'integer' }, certificationIds: strs }) } }) },
       newShiftKinds: { type: 'array', items: obj({ name: str, startTime: str, endTime: str, endsNextDay: { type: 'boolean' } }) },

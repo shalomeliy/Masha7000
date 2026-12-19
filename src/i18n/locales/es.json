@@ -1707,5 +1707,9 @@
  "קול זכר או נקבה": "Voz masculina o femenina",
  "קול זכר": "Voz masculina",
  "קול נקבה": "Voz femenina",
- "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "En Ajustes > Asistente de voz eliges voz masculina o femenina y luego una de la lista. Cada elección reproduce una muestra."
+ "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "En Ajustes > Asistente de voz eliges voz masculina o femenina y luego una de la lista. Cada elección reproduce una muestra.",
+ "הוספתי לציוד: {name}": "Añadí al equipo: {name}",
+ "עדכנתי את הציוד: {name}": "Actualicé el equipo: {name}",
+ "מחקתי מהציוד: {name}": "Eliminé del equipo: {name}",
+ "אפשר גם לבקש מ-Shali בקול: \"כמה ריתמות יש\", \"מה לא נבדק השנה\", \"תוסיף קסדה\" או \"עדכנתי ביקורת לריתמות\"; לפני שינוי היא מקריאה ומחכה לאישור.": "También puedes pedírselo a Shali por voz: \"cuántos arneses hay\", \"qué no se ha revisado este año\", \"añade un casco\" o \"revisé los arneses\"; antes de cualquier cambio lo lee y espera tu aprobación."
 }

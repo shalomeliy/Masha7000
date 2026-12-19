@@ -12,6 +12,7 @@ import { autoAssign, busyCrew, busyText, pullFrom } from './planner'
 import { addDays, dayName, hebrewDayName, isNightShift, isWaiting, showDate } from './shifts'
 import { toggleKind } from './workKinds'
 import { cleanEntry, journalError } from './journal'
+import { cleanItem, CONDITIONS, EQUIPMENT_TYPES, inspectionLate, itemError, blankItem, typeName } from './equipment'
 import { applyEdits, editCount, type Edits } from './assistantEdits'
 import { kindOf, workerState } from './workerState'
 import type {
@@ -20,6 +21,7 @@ import type {
   Certification,
   Constraint,
   Department,
+  EquipmentItem,
   JobType,
   JournalEntry,
   PendingJob,
@@ -52,6 +54,7 @@ export interface AppData {
   assistantExamples: AssistantExample[]
   vehicles: Vehicle[]
   journal?: JournalEntry[] // the manager's personal log ("יומן אישי")
+  equipment?: EquipmentItem[] // the department's gear ("ציוד")
 }
 
 export type ListName = 'places' | 'jobTypes' | 'certifications' | 'postponeReasons' | 'departments'
@@ -75,6 +78,8 @@ export interface ProposedJob {
   startTime?: string // HH:mm, when the job starts; '' = not said (never required)
 }
 
+export type EquipmentFields = { name: string; type: string; model: string; lastCheck: string; quantity: number; condition: string; location: string }
+
 export interface Proposal extends Edits {
   summary: string
   jobs: ProposedJob[]
@@ -87,6 +92,10 @@ export interface Proposal extends Edits {
   // ('' = unchanged), personal log entries, new work kinds and new job templates.
   editVehicles?: { id: string; plate: string; make: string; model: string }[]
   journalEntries?: { date: string; start: string; end: string; text: string }[]
+  // Owner, 2026-12-19: Shali knows the equipment screen. '' / 0 = unchanged in editEquipment.
+  newEquipment?: EquipmentFields[]
+  editEquipment?: (Partial<EquipmentFields> & { id: string })[]
+  deleteEquipmentIds?: string[]
   newWorkKinds?: { name: string; staffing: { count: number; certificationIds: string[] }[] }[]
   newShiftKinds?: { name: string; startTime: string; endTime: string; endsNextDay: boolean }[]
   rememberNotes: string[] // things the manager asked the assistant to remember from now on
@@ -260,6 +269,8 @@ export function snapshot(d: AppData, now = new Date(), said = '') {
         ...(j.reasonIds.length ? { postponedFor: j.reasonIds.map((id) => name(id, d.postponeReasons)).filter(Boolean) } : {}),
         ...(j.pinnedIds?.length ? { pinned: j.pinnedIds.map(workerName) } : {}),
       })),
+    // The department's gear (ציוד screen): no personal details in it. late = the last inspection is over a year old.
+    equipment: (d.equipment ?? []).map((e) => ({ id: e.id, name: e.name, type: e.type, typeName: typeName(e.type), model: e.model, lastCheck: e.lastCheck, quantity: e.quantity, condition: e.condition, location: e.location, late: inspectionLate(e, today) })),
     // The manager's personal log, the last two weeks: "כמה שעות עבדתי השבוע", "מה עשיתי ביום שלישי".
     journal: (d.journal ?? [])
       .filter((e) => e.date >= addDays(today, -JOURNAL_DAYS) && e.date <= today)
@@ -323,6 +334,7 @@ export function proposalErrors(p: Proposal, d: AppData): string[] {
     const bad = journalError({ id: '', ...e })
     if (bad) errors.push(`יומן אישי: ${bad}`)
   }
+  errors.push(...equipmentErrors(p, d))
   const kinds = [...d.workKinds]
   for (const k of p.newWorkKinds ?? []) {
     const e = nameError(k.name, kinds)
@@ -338,7 +350,7 @@ export function proposalErrors(p: Proposal, d: AppData): string[] {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(t.startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(t.endTime)) errors.push(`תבנית "${t.name}": צריך שעת התחלה ושעת סיום HH:mm`)
     templates.push({ id: '', name: t.name, requiredCertificationIds: [], startTime: '', endTime: '' })
   }
-  const total = (p.newVehicles?.length ?? 0) + (p.editVehicles?.length ?? 0) + (p.journalEntries?.length ?? 0) + (p.newWorkKinds?.length ?? 0) + (p.newShiftKinds?.length ?? 0) + p.jobs.length + p.assignShiftIds.length + p.workers.length + p.listItems.length + p.rememberNotes.length + p.forgetNoteIds.length + editCount(p)
+  const total = (p.newVehicles?.length ?? 0) + (p.editVehicles?.length ?? 0) + (p.journalEntries?.length ?? 0) + (p.newEquipment?.length ?? 0) + (p.editEquipment?.length ?? 0) + (p.deleteEquipmentIds?.length ?? 0) + (p.newWorkKinds?.length ?? 0) + (p.newShiftKinds?.length ?? 0) + p.jobs.length + p.assignShiftIds.length + p.workers.length + p.listItems.length + p.rememberNotes.length + p.forgetNoteIds.length + editCount(p)
   // Edits are tried on a copy: what the screens would refuse (a worker in two jobs, a missing certification) goes back.
   errors.push(...applyProposal(p, d).errors)
   if (total === 0) errors.push('אין בהצעה שום שינוי')
@@ -417,6 +429,8 @@ export function applyProposal(p: Proposal, before: AppData, now = new Date()): A
     changed.add('vehicles')
     report.push(tx('עדכנתי את רכב {car}', { car: carText(next) }))
   }
+
+  applyEquipment(p, d, changed, report)
 
   for (const e of p.journalEntries ?? []) {
     d.journal = [...(d.journal ?? []), cleanEntry({ id: newId(), ...e })]
@@ -704,6 +718,55 @@ const LISTS: ListName[] = ['places', 'jobTypes', 'certifications', 'postponeReas
 const OUTCOMES = ['done', 'partial', 'postponed', 'cancelled'] as const
 const STATUSES = ['', 'active', 'sick', 'inactive'] as const
 
+const equipFields = (e: Record<string, unknown>) => ({ name: S(e.name), type: S(e.type), model: S(e.model), lastCheck: S(e.lastCheck), condition: S(e.condition), location: S(e.location) })
+
+/** The gear an edit leaves ('' / 0 = as it was), cleaned like the screen cleans it. */
+const fixedGear = (old: EquipmentItem, e: Partial<EquipmentFields>): EquipmentItem =>
+  cleanItem({ ...old, name: e.name || old.name, type: e.type || old.type, model: e.model || old.model, lastCheck: e.lastCheck || old.lastCheck, quantity: e.quantity || old.quantity, condition: e.condition || old.condition, location: e.location || old.location })
+
+function equipmentErrors(p: Proposal, d: AppData): string[] {
+  const out: string[] = []
+  const list = d.equipment ?? []
+  const check = (n: string, it: EquipmentItem) => {
+    const e = itemError(it) ?? (!(EQUIPMENT_TYPES as readonly string[]).includes(it.type) ? `אין סוג ציוד "${it.type}"` : !(CONDITIONS as readonly string[]).includes(it.condition) ? `אין מצב "${it.condition}"` : null)
+    if (e) out.push(`ציוד ${n}: ${e}`)
+  }
+  for (const e of p.newEquipment ?? []) check(`"${e.name}"`, cleanItem({ ...blankItem('new'), ...e }))
+  for (const e of p.editEquipment ?? []) {
+    const old = list.find((x) => x.id === e.id)
+    if (old) check(`"${old.name}"`, fixedGear(old, e))
+    else out.push(`אין ציוד עם id "${e.id}"`)
+  }
+  for (const id of p.deleteEquipmentIds ?? []) if (!list.some((x) => x.id === id)) out.push(`אין ציוד עם id "${id}"`)
+  return out
+}
+
+function applyEquipment(p: Proposal, d: AppData, changed: Set<keyof AppData>, report: string[]) {
+  const before = d.equipment ?? []
+  let list = before
+  for (const e of p.newEquipment ?? []) {
+    const it = cleanItem({ ...blankItem(newId()), ...e })
+    list = [...list, it]
+    report.push(tx('הוספתי לציוד: {name}', { name: it.name }))
+  }
+  for (const e of p.editEquipment ?? []) {
+    const old = list.find((x) => x.id === e.id)
+    if (!old) continue
+    list = upsert(list, fixedGear(old, e))
+    report.push(tx('עדכנתי את הציוד: {name}', { name: old.name }))
+  }
+  for (const id of p.deleteEquipmentIds ?? []) {
+    const old = list.find((x) => x.id === id)
+    if (!old) continue
+    list = list.filter((x) => x.id !== id)
+    report.push(tx('מחקתי מהציוד: {name}', { name: old.name }))
+  }
+  if (list !== before) {
+    d.equipment = list
+    changed.add('equipment')
+  }
+}
+
 /** A vehicle card with the fields the manager corrected ('' = as it was). */
 const fixedCar = (old: Vehicle, c: { plate: string; make: string; model: string }) =>
   cleanVehicle({ ...old, values: { ...old.values, ...(c.plate ? { [PLATE]: c.plate } : {}), ...(c.make ? { [MAKE]: c.make } : {}), ...(c.model ? { [MODEL]: c.model } : {}) } })
@@ -737,6 +800,9 @@ export function normalizeProposal(raw: unknown): Proposal {
     listItems: A(p.listItems, (i) => ({ list: i.list as ListName, name: S(i.name) })).filter((i) => LISTS.includes(i.list)),
     newVehicles: A(p.newVehicles, (v) => ({ plate: S(v.plate), make: S(v.make), model: S(v.model) })),
     editVehicles: A(p.editVehicles, (v) => ({ id: S(v.id), plate: S(v.plate), make: S(v.make), model: S(v.model) })).filter((v) => v.id),
+    newEquipment: A(p.newEquipment, (e) => ({ ...equipFields(e), quantity: Number(e.quantity) || 1 })),
+    editEquipment: A(p.editEquipment, (e) => ({ id: S(e.id), ...equipFields(e), quantity: Math.floor(Number(e.quantity)) || 0 })).filter((e) => e.id),
+    deleteEquipmentIds: SS(p.deleteEquipmentIds),
     journalEntries: A(p.journalEntries, (e) => ({ date: S(e.date), start: S(e.start), end: S(e.end), text: S(e.text) })),
     newWorkKinds: A(p.newWorkKinds, (k) => ({ name: S(k.name), staffing: lines(k.staffing) })),
     newShiftKinds: A(p.newShiftKinds, (t) => ({ name: S(t.name), startTime: S(t.startTime), endTime: S(t.endTime), endsNextDay: B(t.endsNextDay) })),

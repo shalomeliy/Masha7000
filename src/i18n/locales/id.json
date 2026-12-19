@@ -1707,5 +1707,9 @@
  "קול זכר או נקבה": "Suara pria atau wanita",
  "קול זכר": "Suara pria",
  "קול נקבה": "Suara wanita",
- "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "Di Pengaturan > Asisten suara, pilih suara pria atau wanita, lalu satu suara dari daftar. Setiap pilihan memutar contoh."
+ "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "Di Pengaturan > Asisten suara, pilih suara pria atau wanita, lalu satu suara dari daftar. Setiap pilihan memutar contoh.",
+ "הוספתי לציוד: {name}": "Saya tambahkan ke peralatan: {name}",
+ "עדכנתי את הציוד: {name}": "Saya perbarui peralatan: {name}",
+ "מחקתי מהציוד: {name}": "Saya hapus dari peralatan: {name}",
+ "אפשר גם לבקש מ-Shali בקול: \"כמה ריתמות יש\", \"מה לא נבדק השנה\", \"תוסיף קסדה\" או \"עדכנתי ביקורת לריתמות\"; לפני שינוי היא מקריאה ומחכה לאישור.": "Anda juga bisa meminta Shali lewat suara: \"ada berapa harness\", \"apa yang belum diperiksa tahun ini\", \"tambahkan helm\" atau \"saya sudah memeriksa harness\"; sebelum mengubah apa pun ia membacakan dan menunggu persetujuan Anda."
 }

@@ -74,6 +74,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     assistantExamples: useDriveList('assistantExamples'),
     vehicles: useDriveList('vehicles'), // the assistant names them by the last 3 digits of the plate
     journal: useDriveList('journal'), // the manager's personal log
+    equipment: useDriveList('equipment'), // the department's gear
   }
   const loading = Object.values(lists).some((l) => l.query.isPending)
   const data = Object.fromEntries(Object.entries(lists).map(([k, l]) => [k, l.items])) as unknown as AppData
