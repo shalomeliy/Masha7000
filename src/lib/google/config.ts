@@ -31,4 +31,5 @@ export const DRIVE_FILES = {
   newWords: 'new_words.json',
   vehicles: 'vehicles.json',
   journal: 'journal.json',
+  equipment: 'equipment.json',
 } as const

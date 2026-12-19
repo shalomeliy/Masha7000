@@ -176,6 +176,18 @@ export interface JournalEntry {
   text: string
 }
 
+// One piece of the department's gear ("ציוד", the user's request, 2026-12-19), src/lib/equipment.ts.
+export interface EquipmentItem {
+  id: string // ids starting with "sample-eq-" are the removable examples
+  name: string
+  type: string // one of EQUIPMENT_TYPES
+  model: string
+  lastCheck: string // YYYY-MM-DD of the last inspection, or '' when never inspected
+  quantity: number
+  condition: string // good | check | out
+  location: string // where it is
+}
+
 // One vehicle: its values by field id (plate, model, make: src/lib/vehicles.ts).
 export interface Vehicle {
   id: string

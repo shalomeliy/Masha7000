@@ -34,12 +34,14 @@ const screens = {
   voice: () => import('./pages/Voice'),
   workers: () => import('./pages/Workers'),
   journal: () => import('./pages/Journal'),
+  equipment: () => import('./pages/Equipment'),
   settings: () => import('./pages/Settings'),
 }
 const Calendar = lazy(() => screens.calendar().then((m) => ({ default: m.Calendar })))
 const Voice = lazy(() => screens.voice().then((m) => ({ default: m.Voice })))
 const Workers = lazy(() => screens.workers().then((m) => ({ default: m.Workers })))
 const Journal = lazy(() => screens.journal().then((m) => ({ default: m.Journal })))
+const Equipment = lazy(() => screens.equipment().then((m) => ({ default: m.Equipment })))
 const Settings = lazy(() => screens.settings().then((m) => ({ default: m.Settings })))
 
 function prefetchScreens() {
@@ -128,6 +130,7 @@ function SignedIn() {
   }, [])
   // A tab that was turned off while open falls back to the calendar.
   if (tab === 'journal' && !isOn('journal')) setTab('calendar')
+  if (tab === 'equipment' && !isOn('equipment')) setTab('calendar')
   if (tab === 'archive' && !isOn('reports')) setTab('settings')
 
   if (forced || fresh)
@@ -160,13 +163,14 @@ function SignedIn() {
       )}
       <CrashGuard key={shown}>
         <Suspense fallback={shown === 'voice' ? null : <ScreenLoading />}>
-          {shown === 'calendar' && <Calendar />}
+          {shown === 'calendar' && <Calendar onOpenJournal={isOn('journal') ? () => go('journal') : undefined} />}
           {shown === 'workers' && <Workers />}
-          {shown === 'journal' && isOn('journal') && <Journal />}
+          {shown === 'journal' && isOn('journal') && <Journal onBack={() => go('calendar')} />}
+          {shown === 'equipment' && isOn('equipment') && <Equipment />}
           {(shown === 'settings' || shown === 'archive') && <Settings key={`${shown}-${settingsRound}`} openArchive={shown === 'archive'} openItem={shown === 'settings' ? settingsItem : undefined} />}
         </Suspense>
       </CrashGuard>
-      <BottomNav active={shown} onChange={go} voice={voice} voiceLabel={assistantName(nick ?? null)} journal={isOn('journal')} onHold={holdShali} onHoldEnd={unlockSpeech} />
+      <BottomNav active={shown} onChange={go} voice={voice} voiceLabel={assistantName(nick ?? null)} equipment={isOn('equipment')} onHold={holdShali} onHoldEnd={unlockSpeech} />
     </div>
   )
 }

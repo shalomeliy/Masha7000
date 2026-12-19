@@ -5,8 +5,9 @@ import { DRIVE_FILES } from '../google/config'
 import { readShifts, saveShifts, windowStart } from './shiftMonths'
 import { todayIso } from '../dates'
 import { normalizeShift, normalizeWorker, STARTER_DEPARTMENTS, withoutGeneralCert, withNightPlus } from '../catalog'
+import { normalizeEquipment } from '../equipment'
 import { normalizePendingJob, normalizeShiftRecord } from '../shifts'
-import type { ApprovedWord, AssistantNickname, NewWord, AssistantExample, AssistantNote, Certification, Department, JobType, JournalEntry, WorkKind, PendingJob, Place, PostponeReason, Pronunciation, ShiftDefinition, ShiftRecord, Vehicle, Worker, WordGroupSetting } from '../../types/models'
+import type { ApprovedWord, AssistantNickname, NewWord, AssistantExample, AssistantNote, Certification, Department, EquipmentItem, JobType, JournalEntry, WorkKind, PendingJob, Place, PostponeReason, Pronunciation, ShiftDefinition, ShiftRecord, Vehicle, Worker, WordGroupSetting } from '../../types/models'
 
 // One Drive appData JSON file = one list (shifts: one file per month). A missing file is an empty list.
 // Saves write the whole list, optimistically, and roll back if Drive refuses.
@@ -33,6 +34,7 @@ type ListOf = {
   newWords: NewWord
   vehicles: Vehicle
   journal: JournalEntry
+  equipment: EquipmentItem
 }
 type ListFile = keyof ListOf
 
@@ -42,6 +44,7 @@ const normalizers: { [K in ListFile]?: (raw: never) => ListOf[K] } = {
   shiftDefinitions: normalizeShift,
   shifts: normalizeShiftRecord,
   pendingJobs: normalizePendingJob,
+  equipment: normalizeEquipment,
 }
 
 // Lists whose file was not found on the last read; cleared by the first save.

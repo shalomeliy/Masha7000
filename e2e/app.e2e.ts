@@ -27,6 +27,13 @@ async function reopen(page: Page) {
 
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true })
 
+// "יומן אישי" is a button in the calendar since 2026-12-19 (its bottom tab became "ציוד"); it opens on today's entries.
+async function openJournal(page: Page) {
+  await tab(page, 'יומן').click()
+  await page.getByRole('button', { name: 'יומן אישי', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'יומן אישי' })).toBeVisible()
+}
+
 // The vehicles list lives in Settings since 2026-11-20 (its bottom button became "יומן אישי").
 async function openVehicles(page: Page) {
   await tab(page, 'הגדרות').click()
@@ -41,14 +48,16 @@ test('every tab opens without the crash message', async ({ page }) => {
 
   await tab(page, 'יומן').click()
   await expect(page.getByRole('heading', { name: 'יומן עבודות' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'עבודה דחופה עכשיו' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'עבודה חדשה' })).toBeVisible()
 
   await tab(page, 'עובדים').click()
   await expect(page.getByRole('heading', { name: 'עובדים' })).toBeVisible()
   await expect(page.getByText('דני לוי')).toBeVisible()
 
-  await tab(page, 'יומן אישי').click()
-  await expect(page.getByRole('heading', { name: 'יומן אישי' })).toBeVisible()
+  await openJournal(page)
+
+  await tab(page, 'ציוד').click()
+  await expect(page.getByRole('heading', { name: 'ציוד' })).toBeVisible()
 
   await openVehicles(page)
 
@@ -68,7 +77,7 @@ test('opening the calendar lists Drive once, not one search per file', async ({ 
   await openWithFakeDrive(page)
   await tab(page, 'יומן').click()
   await expect(page.getByRole('heading', { name: 'יומן עבודות' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'עבודה דחופה עכשיו' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'עבודה חדשה' })).toBeVisible()
   // Before: one search per list (about 16) and per month of shifts.
   expect(searches.filter((q) => q.includes("name = '")).length).toBe(0)
   expect(searches.length).toBeLessThanOrEqual(3)
@@ -90,7 +99,7 @@ test('a saved vehicle is still there after a reload', async ({ page }) => {
 
 test('a personal log entry needs start and end times, and stays after a reload', async ({ page }) => {
   await openWithFakeDrive(page)
-  await tab(page, 'יומן אישי').click()
+  await openJournal(page)
   await page.getByRole('button', { name: 'הוספת רישום' }).first().click()
   await page.getByLabel('מה עשיתי').fill('E2E סיור בערד')
   await page.getByRole('button', { name: 'שמירה' }).click()
@@ -106,7 +115,7 @@ test('a personal log entry needs start and end times, and stays after a reload',
   await expect(page.getByRole('listitem').getByText('08:30–12:00')).toBeVisible()
 
   await reopen(page)
-  await tab(page, 'יומן אישי').click()
+  await openJournal(page)
   await expect(saved).toBeVisible()
 })
 
@@ -130,7 +139,7 @@ test('dictating "שעת התחלה ... שעת סיום ... בערב" fills the t
     w.webkitSpeechRecognition = FakeRecognition
   })
   await openWithFakeDrive(page)
-  await tab(page, 'יומן אישי').click()
+  await openJournal(page)
   await page.getByRole('button', { name: 'הוספת רישום' }).first().click()
   await page.getByRole('button', { name: 'הקראה' }).click()
   await expect(page.getByLabel('שעת התחלה')).toHaveValue('08:30')
@@ -338,4 +347,35 @@ test('the daily report schedule: off by default, and once on it opens the report
   await expect(page.getByRole('dialog', { name: 'דוח יומי' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'יומן עבודות' })).toBeVisible()
   expect(errors).toEqual([])
+})
+
+test('equipment: examples are added only after a confirmation, found by search, and removed with one button', async ({ page }) => {
+  await openWithFakeDrive(page)
+  await tab(page, 'ציוד').click()
+  await expect(page.getByText('עוד אין ציוד')).toBeVisible()
+  // Nothing is added by itself: a button, then a second yes.
+  await page.getByRole('button', { name: /^הוספת \d+ פריטי דוגמה$/ }).click()
+  await page.getByRole('button', { name: 'לא', exact: true }).click()
+  await expect(page.getByText('עוד אין ציוד')).toBeVisible()
+  await page.getByRole('button', { name: /^הוספת \d+ פריטי דוגמה$/ }).click()
+  await page.getByRole('button', { name: 'כן, להוסיף' }).click()
+  await expect(page.getByText('Petzl Newton')).toBeVisible()
+  await page.getByLabel('חיפוש ציוד').fill('Vertex')
+  await expect(page.getByText('Petzl Vertex Vent')).toBeVisible()
+  await expect(page.getByText('Petzl Newton')).toHaveCount(0)
+  await page.getByLabel('חיפוש ציוד').fill('')
+
+  // An item of my own is not touched by "delete the examples".
+  await page.getByRole('button', { name: 'הוספת פריט' }).first().click()
+  await page.getByLabel('שם הכלי').fill('E2E מסור')
+  await page.getByRole('button', { name: 'שמירה' }).click()
+  await expect(page.getByText('E2E מסור')).toBeVisible()
+  await page.getByRole('button', { name: 'מחיקת פריטי הדוגמה' }).click()
+  await page.getByRole('button', { name: 'כן, למחוק' }).click()
+  await expect(page.getByText('Petzl Newton')).toHaveCount(0)
+  await expect(page.getByText('E2E מסור')).toBeVisible()
+
+  await reopen(page)
+  await tab(page, 'ציוד').click()
+  await expect(page.getByText('E2E מסור')).toBeVisible()
 })

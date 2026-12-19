@@ -1,6 +1,6 @@
 import { dayNames, tx } from '../i18n'
 import { useState } from 'react'
-import { Loader2, MessageCircle, Plus } from 'lucide-react'
+import { ChevronRight, Loader2, MessageCircle, Plus } from 'lucide-react'
 import { DateField } from '../components/DateField'
 import { DictationField } from '../components/DictationField'
 import { DriveError } from '../components/DriveError'
@@ -25,13 +25,23 @@ const dayTitle = (iso: string) => {
   return `${dayNames()[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d}.${m}.${y}`
 }
 
-export function Journal() {
+export function Journal({ onBack }: { onBack?: () => void } = {}) {
   const journal = useDriveList('journal')
   const [editing, setEditing] = useState<JournalEntry | null>(null)
 
+  // Opened from the calendar's "יומן אישי" button: today's entries first (the user, 2026-12-19), all days on a tap.
+  const [allDays, setAllDays] = useState(false)
   const days = byDay(journal.items)
+  const today = todayIso()
+  const shownDays = allDays ? days : days.filter((d) => d.date === today)
   return (
     <section className="space-y-4 px-4 pt-6">
+      {onBack && (
+        <button type="button" onClick={onBack} className="flex min-h-11 items-center gap-1 text-sm text-sky-300">
+          <ChevronRight size={18} aria-hidden />
+          {tx('חזרה ליומן')}
+        </button>
+      )}
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{tx('יומן אישי')}</h1>
         {journal.query.isSuccess && (
@@ -58,7 +68,8 @@ export function Journal() {
         <EmptyState text={tx('עוד אין רישומים. כותבים מה עשית, משעה עד שעה, ושומרים.')} addLabel={tx('הוספת רישום')} onAdd={() => setEditing(blank())} />
       ) : (
         <div className="space-y-5">
-          {days.map((day) => (
+          {shownDays.length === 0 && <p className="text-sm text-slate-400">{tx('אין רישומים להיום.')}</p>}
+          {shownDays.map((day) => (
             <div key={day.date} className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="min-w-0 text-sm font-semibold text-slate-300">
@@ -94,6 +105,11 @@ export function Journal() {
               </ul>
             </div>
           ))}
+          {days.length > shownDays.length || allDays ? (
+            <button type="button" onClick={() => setAllDays(!allDays)} className="min-h-11 w-full rounded-xl border border-slate-700 text-sm text-slate-300">
+              {allDays ? tx('רק היום') : tx('כל הימים')}
+            </button>
+          ) : null}
         </div>
       )}
 

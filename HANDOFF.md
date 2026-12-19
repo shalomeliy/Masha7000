@@ -1,5 +1,12 @@
 # Handoff
 
+## Done: equipment screen + personal log button (2026-12-19)
+
+- Calendar: the amber "עבודה דחופה עכשיו" button was removed; in its place a "יומן אישי" button next to "עבודה חדשה" opens the personal log on today's entries ("כל הימים" shows the rest, "חזרה ליומן" goes back). The urgent-job logic is kept (`urgentShift` in `src/lib/shifts.ts`, the editor's urgent mode); only the button is gone, so Shali's "עבודה דחופה" now points at "עבודה חדשה". Journal is no longer a bottom tab (still `Tab` 'journal', opened from the calendar; gated by feature `journal`).
+- New bottom tab "ציוד" (`src/pages/Equipment.tsx`, rules in `src/lib/equipment.ts`, own Drive file `equipment.json`, in the backup, feature `equipment`). Fields: name, type (10 fixed types), model, last inspection, quantity, condition (תקין / דורש בדיקה / מושבת), location. Inspection older than 12 months or never = "ביקורת באיחור". Search + type filter + add/edit/delete.
+- 20 example items (mast and height work: harnesses, helmets, ropes, carabiners, fall arrest, ladders...) are never added by themselves: button + a second yes. Their ids start with `sample-eq-`; "מחיקת פריטי הדוגמה" removes exactly those. Example names are data (not translated), like vehicle makes. 54 new texts in all 15 languages.
+- Not done: Shali cannot open the equipment screen by voice yet (`Screen` type has no 'equipment'); `demo/record.cjs` still taps the old "יומן אישי" tab. e2e tests "long press on Shali" etc. fail on a clean master too (not from this change).
+
 ## Done: expired-certificate warning + vehicle in the group message (2026-12-14)
 
 - Spec `docs/specs/buyer-objections.md` (approved). This is step 1 of 3; next: no-sign-in demo team (spike first), then jobs Excel import (spike first). Demo paid cap $2 comes out of the existing $5.

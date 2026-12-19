@@ -19,6 +19,7 @@ export const FEATURE_IDS = [
   'reports',
   'shali',
   'journal',
+  'equipment',
   'quickLists',
   'api',
 ] as const
@@ -42,6 +43,7 @@ export const featureName = (id: FeatureId): string =>
     reports: tx('ארכיון ודוחות'),
     shali: tx('Shali (עוזר קולי)'),
     journal: tx('יומן אישי'),
+    equipment: tx('ציוד'),
     quickLists: tx('רשימות לבחירה מהירה'),
     api: tx('גישת API'),
   })[id]
@@ -60,6 +62,7 @@ export const featureHint = (id: FeatureId): string =>
     reports: tx('עבודות ישנות ודוח חודשי לעובד'),
     shali: tx('ניהול בקול: הכפתור הצהוב במרכז'),
     journal: tx('היומן האישי של כל עובד'),
+    equipment: tx('ציוד המחלקה: דגם, כמות, מצב והיכן הוא נמצא'),
     quickLists: tx('מקומות ותיאורי עבודה קבועים לבחירה בלחיצה'),
     api: tx('מפתחות לחיבור מערכות אחרות'),
   })[id]
@@ -127,6 +130,7 @@ export function answersToFeatures(a: Answers): Record<FeatureId, boolean> {
     reports: yes(a.closing, 'no'),
     shali: yes(a.shali, 'no'),
     journal: true,
+    equipment: true,
     quickLists: true,
     api: false,
   }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useFeatures } from '../lib/data/useFeatures'
-import { CalendarArrowUp, Check, ChevronLeft, ChevronRight, MessageCircle, Plus, Wand2, Zap } from 'lucide-react'
+import { CalendarArrowUp, Check, ChevronLeft, ChevronRight, MessageCircle, NotebookPen, Plus, Wand2 } from 'lucide-react'
 import { DriveError } from '../components/DriveError'
 import { fullName, tagNames, upsert } from '../lib/catalog'
 import { blockedCrew, constraintText } from '../lib/constraints'
@@ -13,7 +13,7 @@ import { hoursRange } from '../lib/hourlyShifts'
 import { gapCounts, placeText, shiftGaps, type GapKind, type ShiftGaps } from '../lib/gaps'
 import { dayData, nextJobText, weekData } from '../lib/report'
 import type { Report } from '../lib/report'
-import { addDays, blankShift, dayName, weekday, moveShift, showDate, sortShifts, urgentShift, weekOf } from '../lib/shifts'
+import { addDays, blankShift, dayName, weekday, moveShift, showDate, sortShifts, weekOf } from '../lib/shifts'
 import type { ShiftRecord } from '../types/models'
 import { CloseSheet } from './calendar/CloseJob'
 import { MoveSheet } from './calendar/MoveSheet'
@@ -35,7 +35,7 @@ const SHORT_DAYS = dayNames('short')
 // The drop may be far down the week, so the question is brought into view (once, when it appears).
 const showBox = (el: HTMLElement | null) => el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
-export function Calendar() {
+export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {}) {
   const { isOn } = useFeatures()
   const shifts = useDriveList('shifts')
   const defs = useDriveList('shiftDefinitions')
@@ -118,16 +118,7 @@ export function Calendar() {
         <CalendarSkeleton />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              data-hint="urgentNow"
-              onClick={() => setEditing(urgentShift(new Date(), defs.items))}
-              className="flex min-h-14 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-amber-500 px-2 text-center leading-tight font-semibold text-slate-950 max-[379px]:text-[15px]"
-            >
-              <Zap size={20} aria-hidden className="shrink-0" />
-              {tx('עבודה דחופה עכשיו')}
-            </button>
+          <div className={`grid gap-2 ${onOpenJournal ? 'grid-cols-2' : 'grid-cols-1'}`}>
             <button
               type="button"
               data-hint="newJob"
@@ -137,6 +128,16 @@ export function Calendar() {
               <Plus size={20} aria-hidden className="shrink-0" />
               {tx('עבודה חדשה')}
             </button>
+            {onOpenJournal && (
+              <button
+                type="button"
+                onClick={onOpenJournal}
+                className="flex min-h-14 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-700 px-2 text-center leading-tight font-semibold text-slate-200 max-[379px]:text-[15px]"
+              >
+                <NotebookPen size={20} aria-hidden className="shrink-0" />
+                {tx('יומן אישי')}
+              </button>
+            )}
           </div>
 
           <DailyReport ctx={gapCtx} today={today} onOpenShift={setEditing} />
