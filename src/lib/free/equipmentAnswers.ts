@@ -2,6 +2,8 @@ import type { AppData } from '../assistant'
 import { inspectionLate, typeName } from '../equipment'
 import type { Local } from './types'
 
+// Spelling with or without the yod/vav ("רתמות" = "ריתמות") must find the same gear.
+const plain = (x: string) => x.replace(/[יו]/g, '')
 const names = (xs: string[]) => (xs.length > 4 ? `${xs.slice(0, 4).join(', ')} ועוד ${xs.length - 4}` : xs.join(', '))
 
 /** "כמה ריתמות יש", "מה מושבת", "מה לא נבדק השנה": the gear, said from the data, free (owner, 2026-12-19). */
@@ -17,8 +19,8 @@ export function equipmentAnswer(s: string, d: AppData, today: string): Local {
     return { kind: 'say', text: hit.length ? `${hit.length} פריטים ${what}: ${names(hit.map((e) => e.name))}.` : `אין ציוד ${what}.` }
   }
   const q = /^כמה (.+?) יש/.exec(s)![1].replace(/^ה/, '')
-  const stem = q.length > 3 ? q.replace(/(?:ות|ים|ה)$/, '') : q
-  const hit = list.filter((e) => [e.name, e.model, typeName(e.type)].some((x) => x.includes(stem)))
+  const stem = plain(q.length > 3 ? q.replace(/(?:ות|ים|ה)$/, '') : q)
+  const hit = list.filter((e) => [e.name, e.model, typeName(e.type)].some((x) => plain(x).includes(stem)))
   if (!hit.length) return { kind: 'say', text: `לא מצאתי ציוד בשם ${q}.` }
   return { kind: 'say', text: `יש ${hit.reduce((n, e) => n + e.quantity, 0)} ${q}: ${names(hit.map((e) => `${e.quantity} ${e.name}`))}.` }
 }

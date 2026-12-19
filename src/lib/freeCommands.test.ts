@@ -61,6 +61,7 @@ describe('equipment questions', () => {
   const d = data({ equipment: [eq('a', 'ריתמת גוף', 'harness', 6, 'good', '2026-10-01'), eq('b', 'ריתמה עם חגורה', 'harness', 4, 'out', '2024-01-01'), eq('c', 'קסדה', 'helmet', 8, 'check', '2026-10-01')] })
   it('counts, and lists what is out, to check or late, free', () => {
     expect(run('כמה ריתמות יש', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('יש 10 ריתמות') })
+    expect(run('כמה רתמות יש', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('יש 10') })
     expect(run('מה מושבת', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('ריתמה עם חגורה') })
     expect(run('מה דורש בדיקה', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('קסדה') })
     expect(run('מה לא נבדק השנה', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('ריתמה עם חגורה') })
