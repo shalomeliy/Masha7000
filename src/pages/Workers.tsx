@@ -2,7 +2,7 @@ import { tx } from '../i18n'
 import { useFeatures } from '../lib/data/useFeatures'
 import type { FeatureId } from '../lib/features'
 import { useEffect, useState } from 'react'
-import { Loader2, Plus } from 'lucide-react'
+import { ArrowRight, Loader2, Plus, Search } from 'lucide-react'
 import { DriveError } from '../components/DriveError'
 import { useDriveList } from '../lib/data/useDriveList'
 import { onHint, recentHint, type Hint } from '../lib/hint'
@@ -14,7 +14,6 @@ const TABS: { id: WorkersTab; label: string }[] = [
   { id: 'team', label: tx('הצוות') },
   { id: 'request', label: tx('אילוצים') },
   { id: 'join', label: tx('הצטרפות') },
-  { id: 'search', label: tx('חיפוש') },
 ]
 
 // The voice assistant's "press here" points at a button that lives in one of the tabs.
@@ -38,7 +37,8 @@ export function Workers() {
       }),
     [],
   )
-  const tab = tabs.some((t) => t.id === chosen) ? chosen : 'team'
+  // 'search' is not a tab: it is a view opened from the title's search button, left with its back button.
+  const tab = chosen === 'search' || tabs.some((t) => t.id === chosen) ? chosen : 'team'
   // The workers' cards and forms read the other lists (names, shifts), so they load together.
   const lists = [useDriveList('workers'), useDriveList('certifications'), useDriveList('shiftDefinitions')]
   const loading = lists.some((l) => l.query.isPending)
@@ -56,32 +56,54 @@ export function Workers() {
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{tx('עובדים')}</h1>
         {!loading && !failed && (
-          <button
-            type="button"
-            onClick={add}
-            aria-label={tx('הוספת עובד')}
-            className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg bg-sky-600 px-2.5 text-sm font-semibold text-white active:bg-sky-700"
-          >
-            {tx('הוסף')}
-            <Plus size={16} aria-hidden />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setTab('search')}
+              aria-label={tx('חיפוש')}
+              className="flex min-h-9 items-center gap-1 rounded-lg bg-slate-800 px-2.5 text-sm font-semibold text-slate-100 active:bg-slate-700"
+            >
+              {tx('חיפוש')}
+              <Search size={16} aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={add}
+              aria-label={tx('הוספת עובד')}
+              className="flex min-h-9 items-center gap-1 rounded-lg bg-sky-600 px-2.5 text-sm font-semibold text-white active:bg-sky-700"
+            >
+              {tx('הוסף')}
+              <Plus size={16} aria-hidden />
+            </button>
+          </div>
         )}
       </div>
 
-      <div role="tablist" aria-label={tx('מה להציג')} className={`grid ${['grid-cols-2', 'grid-cols-2', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'][tabs.length]} rounded-xl bg-slate-900 p-1`}>
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={`min-h-11 min-w-0 rounded-lg px-1 text-sm leading-tight font-medium [overflow-wrap:anywhere] ${tab === t.id ? 'bg-slate-700 text-slate-50' : 'text-slate-400'}`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {tab === 'search' ? (
+        <button
+          type="button"
+          onClick={() => setTab('team')}
+          className="flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-medium text-sky-400"
+        >
+          <ArrowRight size={18} aria-hidden />
+          {tx('חזרה לצוות')}
+        </button>
+      ) : (
+        <div role="tablist" aria-label={tx('מה להציג')} className={`grid ${['grid-cols-2', 'grid-cols-2', 'grid-cols-2', 'grid-cols-3'][tabs.length]} rounded-xl bg-slate-900 p-1`}>
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => setTab(t.id)}
+              className={`min-h-11 min-w-0 rounded-lg px-1 text-sm leading-tight font-medium [overflow-wrap:anywhere] ${tab === t.id ? 'bg-slate-700 text-slate-50' : 'text-slate-400'}`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {failed ? (
         <DriveError error={failed.query.error} action="load" onRetry={() => lists.forEach((l) => l.query.isError && l.query.refetch())} />
