@@ -86,10 +86,10 @@ const toggle = (list: string[], id: string) =>
   list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 
 /** The workers screen's tabs: the team list, and one tab for each thing done with the team. */
-export type WorkersTab = "team" | "request" | "join" | "search";
+export type WorkersTab = "team" | "request" | "join";
 
 /** `addRequest` grows by one each time the title row's "add" is pressed: opens a new worker's form. */
-export function WorkersSection({ tab, addRequest = 0 }: { tab: WorkersTab; addRequest?: number }) {
+export function WorkersSection({ tab, addRequest = 0, searchOpen = false }: { tab: WorkersTab; addRequest?: number; searchOpen?: boolean }) {
   const workers = useDriveList("workers");
   const certs = useDriveList("certifications");
   const departments = useDriveList("departments");
@@ -114,9 +114,9 @@ export function WorkersSection({ tab, addRequest = 0 }: { tab: WorkersTab; addRe
   const [stateFilter, setStateFilter] = useState<StateId | null>(null);
   const today = todayIso();
 
-  // The inactive list and the state filter belong to the team tab; the certification filter to the search tab.
+  // The inactive list and the state filter belong to the team tab; the search field and certification filter to the team tab when the title's search button is on.
   const showInactive = tab === "team" && inactiveView;
-  const searching = tab === "search";
+  const searching = tab === "team" && searchOpen;
   const typed = searching && query.trim() !== "";
   // While text is typed the certification chips are hidden, so they do not filter either.
   const chipFiltering = searching && !typed && certFilter.length > 0;
@@ -196,15 +196,12 @@ export function WorkersSection({ tab, addRequest = 0 }: { tab: WorkersTab; addRe
     <>
       {searching && (
         <div className="mb-3 space-y-3">
-          <TabIntro
-            title={tx("מי מתאים לעבודה?")}
-            text={tx("כותבים שם, טלפון, ת.ז או כל פרט אחר, או מסמנים הסמכות, ורואים רק את העובדים שמתאימים.")}
-          />
           <label className="relative block">
             <span className="sr-only">{tx("חיפוש עובד")}</span>
             <Search size={18} aria-hidden className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="search"
+              autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={tx("שם, טלפון, ת.ז, מחלקה...")}

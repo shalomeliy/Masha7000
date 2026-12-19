@@ -2,7 +2,7 @@ import { tx } from '../i18n'
 import { useFeatures } from '../lib/data/useFeatures'
 import type { FeatureId } from '../lib/features'
 import { useEffect, useState } from 'react'
-import { ArrowRight, Loader2, Plus, Search } from 'lucide-react'
+import { Loader2, Plus, Search } from 'lucide-react'
 import { DriveError } from '../components/DriveError'
 import { useDriveList } from '../lib/data/useDriveList'
 import { onHint, recentHint, type Hint } from '../lib/hint'
@@ -37,8 +37,9 @@ export function Workers() {
       }),
     [],
   )
-  // 'search' is not a tab: it is a view opened from the title's search button, left with its back button.
-  const tab = chosen === 'search' || tabs.some((t) => t.id === chosen) ? chosen : 'team'
+  const tab = tabs.some((t) => t.id === chosen) ? chosen : 'team'
+  // The title's search button shows a search field on the team list itself (no separate screen).
+  const [searchOpen, setSearchOpen] = useState(false)
   // The workers' cards and forms read the other lists (names, shifts), so they load together.
   const lists = [useDriveList('workers'), useDriveList('certifications'), useDriveList('shiftDefinitions')]
   const loading = lists.some((l) => l.query.isPending)
@@ -59,7 +60,11 @@ export function Workers() {
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => setTab('search')}
+              aria-pressed={searchOpen}
+              onClick={() => {
+                setTab('team')
+                setSearchOpen((o) => !o)
+              }}
               aria-label={tx('חיפוש')}
               className="flex min-h-9 items-center gap-1 rounded-lg bg-slate-800 px-2.5 text-sm font-semibold text-slate-100 active:bg-slate-700"
             >
@@ -79,31 +84,20 @@ export function Workers() {
         )}
       </div>
 
-      {tab === 'search' ? (
-        <button
-          type="button"
-          onClick={() => setTab('team')}
-          className="flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-medium text-sky-400"
-        >
-          <ArrowRight size={18} aria-hidden />
-          {tx('חזרה לצוות')}
-        </button>
-      ) : (
-        <div role="tablist" aria-label={tx('מה להציג')} className={`grid ${['grid-cols-2', 'grid-cols-2', 'grid-cols-2', 'grid-cols-3'][tabs.length]} rounded-xl bg-slate-900 p-1`}>
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
-              className={`min-h-11 min-w-0 rounded-lg px-1 text-sm leading-tight font-medium [overflow-wrap:anywhere] ${tab === t.id ? 'bg-slate-700 text-slate-50' : 'text-slate-400'}`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      )}
+      <div role="tablist" aria-label={tx('מה להציג')} className={`grid ${['grid-cols-2', 'grid-cols-2', 'grid-cols-2', 'grid-cols-3'][tabs.length]} rounded-xl bg-slate-900 p-1`}>
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            onClick={() => setTab(t.id)}
+            className={`min-h-11 min-w-0 rounded-lg px-1 text-sm leading-tight font-medium [overflow-wrap:anywhere] ${tab === t.id ? 'bg-slate-700 text-slate-50' : 'text-slate-400'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
       {failed ? (
         <DriveError error={failed.query.error} action="load" onRetry={() => lists.forEach((l) => l.query.isError && l.query.refetch())} />
@@ -114,7 +108,7 @@ export function Workers() {
         </p>
       ) : (
         <div role="tabpanel">
-          <WorkersSection tab={tab} addRequest={addRequest} />
+          <WorkersSection tab={tab} addRequest={addRequest} searchOpen={searchOpen} />
         </div>
       )}
     </section>
