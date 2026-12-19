@@ -5,6 +5,7 @@ import { workerState } from '../workerState'
 import { plus, clean, dayText } from './words'
 import type { Local } from './types'
 import { find } from './find'
+import { equipmentAnswer } from './equipmentAnswers'
 
 const SCREENS: [RegExp, Screen][] = [
   [/^(?:ה)?(?:יומן|לוח|לוח העבודות|לוח זמנים)$/, 'calendar'],
@@ -35,6 +36,8 @@ export function fixed(text: string, d: AppData, now: Date): Local {
     for (const [re, screen] of SCREENS) if (re.test(target)) return { kind: 'open', screen, text: `פותח את ${SCREEN_NAME[screen]}.` }
   }
   for (const [re, hint, text] of BUTTONS) if (re.test(s)) return { kind: 'open', screen: HINTS[hint], hint, text }
+  const gear = equipmentAnswer(s, d, plus(now, 0))
+  if (gear) return gear
   const who = /^(?:מי (?:עובד|עובדים|יוצא|יוצאים|בעבודה|משובץ|משובצים)|מה יש(?: לנו)?|איזה עבודות יש|אילו עבודות יש|מה העבודות|מה הסידור|מה מתוכנן|יש עבודות) (.+)$/.exec(s)
   if (who) {
     const f = find(who[1], d, {}, now)
