@@ -3,7 +3,8 @@ import { inspectionLate, typeName } from '../equipment'
 import type { Local } from './types'
 
 // Spelling with or without the yod/vav ("רתמות" = "ריתמות") must find the same gear.
-const plain = (x: string) => x.replace(/[יו]/g, '')
+// Speech recognition also hears "רתמות" as "רקמות" (owner, 2026-12-19), so those match too.
+const plain = (x: string) => x.replace(/[יו]/g, '').replace(/רקמ/g, 'רתמ')
 const names = (xs: string[]) => (xs.length > 4 ? `${xs.slice(0, 4).join(', ')} ועוד ${xs.length - 4}` : xs.join(', '))
 
 /** "כמה ריתמות יש", "מה מושבת", "מה לא נבדק השנה": the gear, said from the data, free (owner, 2026-12-19). */
