@@ -1702,5 +1702,10 @@
  "שם הכלי": "Nama alat",
  "תאריך ביקורת אחרון": "Tanggal inspeksi terakhir",
  "תאריך הביקורת לא תקין": "Tanggal inspeksi tidak valid",
- "תקין": "Baik"
+ "תקין": "Baik",
+ "רגע, בודקת.": "Sebentar, saya cek.",
+ "קול זכר או נקבה": "Suara pria atau wanita",
+ "קול זכר": "Suara pria",
+ "קול נקבה": "Suara wanita",
+ "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "Di Pengaturan > Asisten suara, pilih suara pria atau wanita, lalu satu suara dari daftar. Setiap pilihan memutar contoh."
 }

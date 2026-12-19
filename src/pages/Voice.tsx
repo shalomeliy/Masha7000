@@ -25,7 +25,7 @@ import { AiConsentCard } from '../components/AiConsentCard'
 import { bargeInOn, canBargeIn, watchBargeIn } from '../lib/bargeIn'
 import { micOffOn, micTap, setMicOff } from '../lib/micOff'
 import { warmServer } from '../lib/serverListen'
-import { canListen, currentVoice, iosHomeApp, isIOS, listen, viaServer, unlockSpeech, onSpeaking, onVoicesChanged, prepare, speak, speakAtOnce, stopSpeaking, voiceName, type Listening } from '../lib/speech'
+import { canListen, currentVoice, iosHomeApp, isIOS, listen, viaServer, unlockSpeech, onSpeaking, onVoicesChanged, prepare, speak, speakAtOnce, stopSpeaking, voiceGender, voiceName, type Listening } from '../lib/speech'
 
 // The main screen: one big button. The manager says anything about the app; the assistant asks for
 // what is missing, answers questions, or repeats the requested change and asks "לאשר, או שיש עוד
@@ -99,7 +99,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   const [voice, setVoice] = useState(currentVoice)
   useEffect(() => onVoicesChanged(() => setVoice(currentVoice())), [])
   // Said the moment a request goes to Claude, while the answer is on its way (owner, 2026-11-14), ready ahead.
-  const MOMENT = tx('רגע, בודק.')
+  const MOMENT = voiceGender() === 'female' ? tx('רגע, בודקת.') : tx('רגע, בודק.')
   useEffect(() => prepare(MOMENT), [MOMENT, voice])
   const [realDev, setRealDev] = useState(realAssistantOn)
   const [used, setUsed] = useState(usage)
@@ -244,7 +244,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     try {
       // Features the team turned off: Claude is told not to offer them (api/_lib/assistant.ts featuresNote).
       const featuresOff = FEATURE_IDS.filter((id) => !flags[id])
-      answer = await askAssistant(conversation.current, { ...snapshot(data, undefined, asked.current.join(' ')), featuresOff }, (text) => {
+      answer = await askAssistant(conversation.current, { ...snapshot(data, undefined, asked.current.join(' ')), featuresOff, voiceGender: voiceGender() }, (text) => {
         // Spoken while the rest of the answer is still being written.
         early = text
         say(text)

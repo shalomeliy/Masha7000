@@ -1702,5 +1702,10 @@
  "שם הכלי": "Tool name",
  "תאריך ביקורת אחרון": "Last inspection date",
  "תאריך הביקורת לא תקין": "The inspection date is not valid",
- "תקין": "Good"
+ "תקין": "Good",
+ "רגע, בודקת.": "One moment, checking.",
+ "קול זכר או נקבה": "Male or female voice",
+ "קול זכר": "Male voice",
+ "קול נקבה": "Female voice",
+ "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "In Settings > Voice assistant, pick a male or female voice, then a voice from the list. Each pick plays a sample."
 }

@@ -1702,5 +1702,10 @@
  "שם הכלי": "Nombre de la herramienta",
  "תאריך ביקורת אחרון": "Fecha de la última inspección",
  "תאריך הביקורת לא תקין": "La fecha de la inspección no es válida",
- "תקין": "Bueno"
+ "תקין": "Bueno",
+ "רגע, בודקת.": "Un momento, reviso.",
+ "קול זכר או נקבה": "Voz masculina o femenina",
+ "קול זכר": "Voz masculina",
+ "קול נקבה": "Voz femenina",
+ "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "En Ajustes > Asistente de voz eliges voz masculina o femenina y luego una de la lista. Cada elección reproduce una muestra."
 }

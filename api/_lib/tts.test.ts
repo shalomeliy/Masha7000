@@ -7,7 +7,7 @@ import type { Env } from './env.js'
 describe('cloud voice (server)', () => {
   it('accepts a sentence with a known voice; else the default voice and rate 1; refuses empty or too long', () => {
     expect(readTtsRequest({ text: ' שלום ', voice: 'Charon', rate: 1.25 })).toEqual({ text: 'שלום', voice: 'Charon', rate: 1.25, mode: 'lead' })
-    expect(readTtsRequest({ text: 'שלום', voice: 'Kore', rate: 9 })).toEqual({ text: 'שלום', voice: 'Sadaltager', rate: 1, mode: 'lead' })
+    expect(readTtsRequest({ text: 'שלום', voice: 'Bogus', rate: 9 })).toEqual({ text: 'שלום', voice: 'Sadaltager', rate: 1, mode: 'lead' })
     expect(readTtsRequest({ text: 'שלום', mode: 'patient' })?.mode).toBe('patient')
     expect(readTtsRequest({ text: 'שלום', mode: 'chirp' })?.mode).toBe('chirp')
     expect(readTtsRequest({ text: 'שלום', mode: 'other' })?.mode).toBe('lead')

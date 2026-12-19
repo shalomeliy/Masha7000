@@ -1702,5 +1702,10 @@
  "שם הכלי": "Gerätename",
  "תאריך ביקורת אחרון": "Datum der letzten Prüfung",
  "תאריך הביקורת לא תקין": "Das Prüfdatum ist ungültig",
- "תקין": "In Ordnung"
+ "תקין": "In Ordnung",
+ "רגע, בודקת.": "Moment, ich prüfe.",
+ "קול זכר או נקבה": "Männliche oder weibliche Stimme",
+ "קול זכר": "Männliche Stimme",
+ "קול נקבה": "Weibliche Stimme",
+ "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "In Einstellungen > Sprachassistent wählst du eine männliche oder weibliche Stimme und dann eine aus der Liste. Jede Auswahl spielt eine Hörprobe."
 }

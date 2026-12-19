@@ -274,6 +274,12 @@ export function languageNote(context: unknown): { type: 'text'; text: string }[]
   ]
 }
 
+// The manager chose a female voice for Shali (Settings > העוזר הקולי): she talks about herself in the feminine.
+export function genderNote(context: unknown): { type: 'text'; text: string }[] {
+  if ((context as { voiceGender?: unknown }).voiceGender !== 'female') return []
+  return [{ type: 'text', text: 'המנהל בחר שתהיי עם קול נשי. מעכשיו את עונה בלשון נקבה כשאת מדברת על עצמך ("בדקתי", "אני מוצאת", "אני מוכנה"), ופונה אליו בלשון זכר כרגיל. השאר ללא שינוי.' }]
+}
+
 // The manager's own name for the assistant (Settings > העוזר הקולי, src/lib/nickname.ts). Only letters, a
 // space, a hyphen or an apostrophe, at most 5 (to fit the button), so the field cannot carry other instructions.
 const NICKNAME = /^[א-תa-zA-Z][א-תa-zA-Z '׳-]{1,4}$/
@@ -353,6 +359,7 @@ export async function runAssistant(
         ...languageNote(context),
         ...featuresNote(context),
         ...nicknameNote(context),
+        ...genderNote(context),
       ],
       tools: TOOLS,
       tool_choice: { type: 'auto' },

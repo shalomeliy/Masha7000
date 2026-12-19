@@ -1702,5 +1702,10 @@
  "שם הכלי": "Alet adı",
  "תאריך ביקורת אחרון": "Son kontrol tarihi",
  "תאריך הביקורת לא תקין": "Kontrol tarihi geçerli değil",
- "תקין": "Sağlam"
+ "תקין": "Sağlam",
+ "רגע, בודקת.": "Bir saniye, bakıyorum.",
+ "קול זכר או נקבה": "Erkek veya kadın sesi",
+ "קול זכר": "Erkek sesi",
+ "קול נקבה": "Kadın sesi",
+ "בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה, ואז קול מהרשימה. כל בחירה משמיעה דוגמה.": "Ayarlar > Sesli asistan bölümünde erkek veya kadın sesi seçin, sonra listeden bir ses. Her seçim bir örnek çalar."
 }

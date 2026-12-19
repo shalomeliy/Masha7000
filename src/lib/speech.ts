@@ -1,6 +1,6 @@
 import { language, tx } from '../i18n'
 import { joinTranscripts } from './dictation'
-import { CLOUD_VOICES, cloudOff, prefetchCloud, speakCloud, stopCloud, unlockCloud, type CloudVoice } from './cloudVoice'
+import { CLOUD_VOICES, FEMALE_VOICES, MALE_VOICES, cloudOff, prefetchCloud, speakCloud, stopCloud, unlockCloud, type CloudVoice } from './cloudVoice'
 import { pronounce } from './pronounce'
 import { canRecord, listenViaServer } from './serverListen'
 import { vlog } from './voiceLog'
@@ -161,7 +161,21 @@ export function listen(onText: (text: string) => void, onEnd: (text: string, err
 // A new key on 2026-11-23: the owner made ענן 6 the default for everyone, so earlier picks start over.
 const VOICE_KEY = 'assistant.voice.2'
 const DEFAULT_CLOUD = 'Algieba' // ענן 6, the owner's pick (2026-11-23)
+const DEFAULT_FEMALE = 'Kore'
 const CLOUD = 'cloud:'
+
+// Male or female voice (owner, 2026-12-19): picked in Settings > העוזר הקולי, saved on this phone. Male by default.
+// It also decides how Shali speaks about herself or himself ("רגע, בודק/ת", and the words Claude is told to use).
+export type VoiceGender = 'male' | 'female'
+const GENDER_KEY = 'assistant.gender'
+export function voiceGender(): VoiceGender {
+  try {
+    return localStorage.getItem(GENDER_KEY) === 'female' ? 'female' : 'male'
+  } catch {
+    return 'male'
+  }
+}
+const genderVoices = (): readonly string[] => (voiceGender() === 'female' ? FEMALE_VOICES : MALE_VOICES)
 
 /** A voice to pick: one of Shali's cloud voices, or one of this phone's. */
 export interface VoiceOption {
@@ -170,7 +184,8 @@ export interface VoiceOption {
   device?: SpeechSynthesisVoice
 }
 
-const cloudOptions = (): VoiceOption[] => (language().code === 'he' ? CLOUD_VOICES.map((c) => ({ id: CLOUD + c, cloud: c })) : [])
+const cloudOptions = (): VoiceOption[] =>
+  language().code === 'he' ? CLOUD_VOICES.filter((c) => genderVoices().includes(c)).map((c) => ({ id: CLOUD + c, cloud: c })) : []
 
 /** The phone's voices for the app's language, best-sounding first. */
 function deviceVoices(): SpeechSynthesisVoice[] {
@@ -195,7 +210,20 @@ let picked: string | null = null
 export function currentVoice(): VoiceOption | null {
   const list = voices()
   const id = picked ?? savedVoice()
-  return list.find((v) => v.id === id) ?? list.find((v) => v.cloud === DEFAULT_CLOUD) ?? list[0] ?? null
+  const first = voiceGender() === 'female' ? DEFAULT_FEMALE : DEFAULT_CLOUD
+  return list.find((v) => v.id === id) ?? list.find((v) => v.cloud === first) ?? list[0] ?? null
+}
+
+/** Switches between a male and a female voice; the voice goes back to that gender's default. */
+export function setVoiceGender(g: VoiceGender): VoiceOption | null {
+  try {
+    localStorage.setItem(GENDER_KEY, g)
+    localStorage.removeItem(VOICE_KEY)
+  } catch {
+    // private mode: holds until the page reloads
+  }
+  picked = null
+  return currentVoice()
 }
 
 /** Makes `id` (one of voices()) the voice on this phone, saved for next time (Settings > העוזר הקולי). */
@@ -212,7 +240,7 @@ export function pickVoice(id: string): VoiceOption | null {
 }
 
 export const voiceName = (v: VoiceOption | null) =>
-  !v ? '' : v.cloud ? tx('ענן {n}', { n: CLOUD_VOICES.indexOf(v.cloud) + 1 }) : v.device ? shortVoiceName(v.device) : ''
+  !v ? '' : v.cloud ? tx('ענן {n}', { n: ((FEMALE_VOICES as readonly string[]).includes(v.cloud) ? FEMALE_VOICES : MALE_VOICES).findIndex((c) => c === v.cloud) + 1 }) : v.device ? shortVoiceName(v.device) : ''
 
 /** The phone voice to fall back on: the picked one if it is the phone's, else its best. */
 const deviceVoice = (): SpeechSynthesisVoice | null => currentVoice()?.device ?? deviceVoices()[0] ?? null
