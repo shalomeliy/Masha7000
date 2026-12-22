@@ -118,7 +118,7 @@ async function hearRecording(req: Request): Promise<Response> {
       return json({ text, provider: 'google', ms: Date.now() - started })
     }
   } catch (e) {
-    const detail = (e as Error).message?.slice(0, 800) ?? ''
+    const detail = (e as Error).message?.slice(0, 200) ?? ''
     console.error('stt failed', detail)
     return json({ reason: 'stt-failed', provider, detail }, 502)
   }

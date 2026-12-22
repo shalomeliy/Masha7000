@@ -33,3 +33,6 @@ spikes/cloud-tts/out/
 test-results/
 playwright-report/
 /build
+
+# Local snapshots (Claude log, voice history) hold workers names: never commit (also *.local.json/.txt)
+*.local.*
