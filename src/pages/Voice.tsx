@@ -772,16 +772,18 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   const status =
     phase === 'listening' ? tx('מקשיב... אפשר לדבר') : phase === 'thinking' ? tx('חושב...') : phase === 'saving' ? tx('שומר...') : loading ? tx('טוען נתונים...') : speaking ? tx('{name} מדבר...', { name: assistantName() }) : proposal ? tx('לאשר, או לתקן?') : advice ? tx('איזה פתרון לעשות?') : micOff ? tx('המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר') : talking ? tx('לחץ וענה') : tx('לחץ ודבר')
 
+  // With a read-back card on screen the big circle shrinks, so the card, its buttons and the bottom chips fit a phone without a scroll.
+  const compact = !!proposal || !!advice
   return (
-    <section className="flex min-h-[calc(100dvh-6rem)] flex-col items-center px-4 pt-10">
-      <div className="flex flex-1 flex-col items-center justify-center gap-5">
+    <section className={`flex min-h-[calc(100dvh-6rem)] flex-col items-center px-4 ${compact ? 'pt-4' : 'pt-10'}`}>
+      <div className={`flex flex-1 flex-col items-center justify-center ${compact ? 'gap-2' : 'gap-5'}`}>
         <button
           type="button"
           onClick={toggleMic}
           disabled={busy}
           aria-pressed={phase === 'listening'}
           aria-label={phase === 'listening' ? tx('עצירת ההקשבה') : micOff ? tx('הדלקת המיקרופון ודיבור עם {name}', { name: assistantName() }) : tx('דבר עם {name}', { name: assistantName() })}
-          className={`flex size-44 items-center justify-center rounded-full border-4 shadow-xl transition active:scale-95 disabled:opacity-50 ${
+          className={`flex ${compact ? 'size-24' : 'size-44'} items-center justify-center rounded-full border-4 shadow-xl transition active:scale-95 disabled:opacity-50 ${
             phase === 'listening'
               ? 'animate-pulse border-red-400 bg-red-500/20 text-red-100'
               : speaking && phase === 'idle'
@@ -790,15 +792,15 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
           }`}
         >
           {busy && phase !== 'idle' ? (
-            <Loader2 className="animate-spin" size={64} aria-hidden />
+            <Loader2 className="animate-spin" size={compact ? 40 : 64} aria-hidden />
           ) : phase === 'listening' ? (
-            <Square size={56} aria-hidden />
+            <Square size={compact ? 36 : 56} aria-hidden />
           ) : speaking ? (
-            <AudioLines size={72} aria-hidden />
+            <AudioLines size={compact ? 44 : 72} aria-hidden />
           ) : micOff ? (
-            <MicOff size={72} aria-hidden />
+            <MicOff size={compact ? 44 : 72} aria-hidden />
           ) : (
-            <Mic size={72} aria-hidden />
+            <Mic size={compact ? 44 : 72} aria-hidden />
           )}
         </button>
         <p className="text-lg text-slate-300" role="status">
@@ -850,25 +852,23 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
           </div>
         )}
         {proposal && phase === 'idle' && (
-          <div className="flex gap-3">
+          <div className="flex w-full max-w-md gap-2">
             {asksReturn ? (
               <>
-                <button type="button" onClick={() => void confirm(true, 'job')} className="flex min-h-12 items-center gap-2 rounded-xl bg-emerald-600 px-4 font-semibold text-white">
-                  <Check size={20} aria-hidden />
+                <button type="button" onClick={() => void confirm(true, 'job')} className="flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-600 px-2 text-sm font-semibold text-white">
                   {tx('רק לעבודה הזו')}
                 </button>
-                <button type="button" onClick={() => void confirm(true, 'all')} className="flex min-h-12 items-center gap-2 rounded-xl bg-emerald-600 px-4 font-semibold text-white">
-                  <Check size={20} aria-hidden />
+                <button type="button" onClick={() => void confirm(true, 'all')} className="flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-600 px-2 text-sm font-semibold text-white">
                   {tx('בוטל לגמרי')}
                 </button>
               </>
             ) : (
-              <button type="button" onClick={() => void confirm(true)} className="flex min-h-12 items-center gap-2 rounded-xl bg-emerald-600 px-6 font-semibold text-white">
+              <button type="button" onClick={() => void confirm(true)} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 font-semibold text-white">
                 <Check size={20} aria-hidden />
                 {tx('אשר')}
               </button>
             )}
-            <button type="button" onClick={correct} className="flex min-h-12 items-center gap-2 rounded-xl bg-sky-600 px-6 font-semibold text-white">
+            <button type="button" onClick={correct} className="flex min-h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-sky-600 px-2 text-sm font-semibold text-white">
               <Pencil size={20} aria-hidden />
               {tx('תקן')}
             </button>
