@@ -582,3 +582,6 @@ Merged into `master` on 2026-12-12 with the owner's OK.
 Pure move, no behaviour change (plan and rules: `docs/split-plan.md`). 1,330 lines (~38k tokens, over the read cap) -> `src/lib/free/` (17 modules, largest ~220 lines); `freeCommands.ts` re-exports the same 40 names. `freeDates.ts`, `freeEdits.ts`, `voiceNormalize.ts` import straight from the modules: import cycles 22 -> 19, none new. New code goes into the matching module; a module never imports the entry point.
 
 Known: `api/_lib/v1.test.ts` "all the keys of one team: at most 300 calls" sometimes exceeds the 5 s test timeout on the PC (not related to the split, not changed).
+
+## 2026-12-22: project renamed to SmartShift
+GitHub repo is now shalomeliy/SmartShift (old URL redirects). Display name changed in docs, tab title, PWA manifest, legal pages, downloaded file names. Kept on purpose: Vercel project + masha7000.vercel.app, Google Cloud project id masha7000, Cloud Run service names, env vars, storage keys, APP_MARKER, the "Smart Shifts" calendar name (existing users find their calendar by it), local folder name. Owner step still open: the Cloud Run deploy workflow fails until the Workload Identity condition names shalomeliy/SmartShift (commands in the thread report).

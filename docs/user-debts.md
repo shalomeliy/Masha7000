@@ -38,7 +38,7 @@
 - החלטה 1: חשבון גוגל אישי (12 בודקים × 14 יום) או ארגוני (עוסק + D-U-N-S).
 - לפתוח Apple Developer (99$ לשנה) ו-Google Play Console (25$).
 - לפתוח חשבון גוגל לבודקים (דמו) ולהוסיף לרשימת המורשים.
-- אימות האפליקציה אצל גוגל (OAuth verification) במסוף Google Cloud, ולשנות שם מ-SmartShift ל-Shali.
+- אימות האפליקציה אצל גוגל (OAuth verification) במסוף Google Cloud, (שם מסך ההסכמה נשאר SmartShift, זה השם החדש של האפליקציה, 2026-12-22).
 
 ## גרסה מסווגת (`docs/specs/classified-edition.md`)
 
