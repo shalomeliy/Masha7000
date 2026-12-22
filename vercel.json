@@ -3,7 +3,8 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "functions": { "api/assistant.ts": { "maxDuration": 60 } },
+  "functions": { "api/assistant.ts": { "maxDuration": 60 }, "api/manage.ts": { "maxDuration": 60 } },
+  "crons": [{ "path": "/api/morning-report", "schedule": "0 4 * * *" }],
   "rewrites": [
     { "source": "/api/v1/:path*", "destination": "/api/v1?path=:path*" },
     { "source": "/api/auth/start", "destination": "/api/signin?fn=auth-start" },
@@ -14,6 +15,7 @@
     { "source": "/api/owner", "destination": "/api/manage?fn=owner" },
     { "source": "/api/feedback", "destination": "/api/manage?fn=feedback" },
     { "source": "/api/claude-log", "destination": "/api/manage?fn=claude-log" },
+    { "source": "/api/morning-report", "destination": "/api/manage?fn=morning-report" },
     { "source": "/api/join", "destination": "/api/forms?fn=join" },
     { "source": "/api/constraints", "destination": "/api/forms?fn=constraints" },
     { "source": "/api/access", "destination": "/api/forms?fn=access" },

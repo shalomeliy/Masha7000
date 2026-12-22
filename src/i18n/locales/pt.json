@@ -1613,6 +1613,7 @@
  "זיכרון ({length})": "Memória ({length})",
  "באיזה יום": "Em que dia",
  "הדוח נפתח כשהאפליקציה פתוחה בשעה הזו, או בפעם הראשונה שפותחים אותה אחריה באותו יום. התראה לטלפון כשהאפליקציה סגורה עוד לא קיימת.": "O relatório abre quando o app está aberto nesse horário, ou na primeira vez que você o abre depois disso no mesmo dia. Notificação no celular com o app fechado ainda não existe.",
+ "כשהשליחה דלוקה, מגיע גם מייל בוקר אחד ביום, בין שש לשבע בבוקר, אל בעל הצוות: הסמכות שפג תוקפן, עבודות בלי צוות מלא והעבודות של מחר. זה קורה גם כשהאפליקציה סגורה.": "Com o envio ativado, também chega todo dia um e-mail matinal, entre 6h e 7h, ao dono da equipe: certificações vencidas, trabalhos sem equipe completa e os trabalhos de amanhã. Isso acontece mesmo com o app fechado.",
  "הדוח נפתח לבד ביומן בשעה שנבחרה": "O relatório abre sozinho no calendário no horário escolhido",
  "כבוי: הדוח נפתח רק בלחיצה על \"דוח יומי\" ביומן": "Desligado: o relatório abre só ao tocar em \"Relatório diário\" no calendário",
  "כל יום": "Todos os dias",

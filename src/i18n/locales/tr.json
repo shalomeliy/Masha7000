@@ -1613,6 +1613,7 @@
  "זיכרון ({length})": "Hafıza ({length})",
  "באיזה יום": "Hangi gün",
  "הדוח נפתח כשהאפליקציה פתוחה בשעה הזו, או בפעם הראשונה שפותחים אותה אחריה באותו יום. התראה לטלפון כשהאפליקציה סגורה עוד לא קיימת.": "Rapor, uygulama bu saatte açıksa veya aynı gün bu saatten sonra ilk açıldığında açılır. Uygulama kapalıyken telefona bildirim henüz yok.",
+ "כשהשליחה דלוקה, מגיע גם מייל בוקר אחד ביום, בין שש לשבע בבוקר, אל בעל הצוות: הסמכות שפג תוקפן, עבודות בלי צוות מלא והעבודות של מחר. זה קורה גם כשהאפליקציה סגורה.": "Gönderme açıkken her gün sabah 6 ile 7 arasında ekip sahibine bir sabah e-postası da gelir: süresi dolmuş sertifikalar, tam ekibi olmayan işler ve yarının işleri. Uygulama kapalıyken de olur.",
  "הדוח נפתח לבד ביומן בשעה שנבחרה": "Rapor seçilen saatte takvimde kendiliğinden açılır",
  "כבוי: הדוח נפתח רק בלחיצה על \"דוח יומי\" ביומן": "Kapalı: rapor yalnızca takvimde \"Günlük rapor\"a dokununca açılır",
  "כל יום": "Her gün",

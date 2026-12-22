@@ -1613,6 +1613,7 @@
  "זיכרון ({length})": "Memori ({length})",
  "באיזה יום": "Hari apa",
  "הדוח נפתח כשהאפליקציה פתוחה בשעה הזו, או בפעם הראשונה שפותחים אותה אחריה באותו יום. התראה לטלפון כשהאפליקציה סגורה עוד לא קיימת.": "Laporan terbuka saat aplikasi terbuka pada jam ini, atau saat pertama kali dibuka setelahnya pada hari yang sama. Notifikasi ponsel saat aplikasi tertutup belum tersedia.",
+ "כשהשליחה דלוקה, מגיע גם מייל בוקר אחד ביום, בין שש לשבע בבוקר, אל בעל הצוות: הסמכות שפג תוקפן, עבודות בלי צוות מלא והעבודות של מחר. זה קורה גם כשהאפליקציה סגורה.": "Saat pengiriman aktif, satu email pagi juga datang setiap hari, antara pukul 6 dan 7 pagi, ke pemilik tim: sertifikasi yang kedaluwarsa, pekerjaan tanpa kru lengkap, dan pekerjaan besok. Ini terjadi meski aplikasi tertutup.",
  "הדוח נפתח לבד ביומן בשעה שנבחרה": "Laporan terbuka sendiri di kalender pada jam yang dipilih",
  "כבוי: הדוח נפתח רק בלחיצה על \"דוח יומי\" ביומן": "Mati: laporan hanya terbuka saat menekan \"Laporan harian\" di kalender",
  "כל יום": "Setiap hari",

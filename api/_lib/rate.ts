@@ -38,6 +38,7 @@ export const LIMITS = {
   apiKeysManage: { max: 120, windowSeconds: 600 },
   accessIp: { max: 20, windowSeconds: 3600 }, // the public access request
   accessEmail: { max: 3, windowSeconds: 86_400 },
+  cronBad: { max: 10, windowSeconds: 600 }, // wrong secrets on the morning-report cron URL, per address
   alertType: { max: 1, windowSeconds: 900 }, // one security-alert mail per event type
   alertDay: { max: 20, windowSeconds: 86_400 }, // and 20 a day in all
 } satisfies Record<string, Limit>

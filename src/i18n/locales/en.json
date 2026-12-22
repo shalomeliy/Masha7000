@@ -1613,6 +1613,7 @@
  "זיכרון ({length})": "Memory ({length})",
  "באיזה יום": "On which day",
  "הדוח נפתח כשהאפליקציה פתוחה בשעה הזו, או בפעם הראשונה שפותחים אותה אחריה באותו יום. התראה לטלפון כשהאפליקציה סגורה עוד לא קיימת.": "The report opens when the app is open at this hour, or the first time you open it after that hour on the same day. A phone notification while the app is closed does not exist yet.",
+ "כשהשליחה דלוקה, מגיע גם מייל בוקר אחד ביום, בין שש לשבע בבוקר, אל בעל הצוות: הסמכות שפג תוקפן, עבודות בלי צוות מלא והעבודות של מחר. זה קורה גם כשהאפליקציה סגורה.": "When sending is on, one morning email also arrives each day, between 6 and 7 AM, to the team owner: certifications that expired, jobs without a full crew, and tomorrow's jobs. It happens even when the app is closed.",
  "הדוח נפתח לבד ביומן בשעה שנבחרה": "The report opens by itself in the calendar at the chosen hour",
  "כבוי: הדוח נפתח רק בלחיצה על \"דוח יומי\" ביומן": "Off: the report opens only when you tap \"Daily report\" in the calendar",
  "כל יום": "Every day",

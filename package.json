@@ -11,6 +11,7 @@
     "test": "vitest run --passWithNoTests",
     "verify": "npm run lint && npm run test && npm run build",
     "e2e": "playwright test",
+    "spec-tests": "node scripts/spec-tests.mjs",
     "build:server": "tsc -p tsconfig.server.json",
     "start:server": "node build/server/server/main.js"
   },

@@ -4,7 +4,8 @@ import { REPORT_FREQUENCIES, REPORT_HOURS, scheduleOf, type ReportFrequency, typ
 import { dayNames, tx } from '../../i18n'
 
 // Settings > עבודות ושיבוץ > דוח יומי (the owner, 2026-11-30): sending the daily report, off by default,
-// at an hour and how often. Sending = the app opens the report by itself at that hour.
+// at an hour and how often. Sending = the app opens the report by itself at that hour, and (2026-12-22) one
+// morning email to the team owner from the server's cron (api/_lib/morningReport.ts).
 
 const FREQUENCY_NAMES: Record<ReportFrequency, () => string> = {
   daily: () => tx('כל יום'),
@@ -52,6 +53,7 @@ export function DailyReportSection() {
         )}
       </div>
       <p className="text-sm text-slate-400">{tx('הדוח נפתח כשהאפליקציה פתוחה בשעה הזו, או בפעם הראשונה שפותחים אותה אחריה באותו יום. התראה לטלפון כשהאפליקציה סגורה עוד לא קיימת.')}</p>
+      <p className="text-sm text-slate-400">{tx('כשהשליחה דלוקה, מגיע גם מייל בוקר אחד ביום, בין שש לשבע בבוקר, אל בעל הצוות: הסמכות שפג תוקפן, עבודות בלי צוות מלא והעבודות של מחר. זה קורה גם כשהאפליקציה סגורה.')}</p>
     </div>
   )
 }
