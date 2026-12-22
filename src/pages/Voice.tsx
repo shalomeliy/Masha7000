@@ -25,6 +25,7 @@ import { AiConsentCard } from '../components/AiConsentCard'
 import { bargeInOn, canBargeIn, watchBargeIn } from '../lib/bargeIn'
 import { micOffOn, micTap, setMicOff } from '../lib/micOff'
 import { warmServer } from '../lib/serverListen'
+import { withoutToolName } from '../lib/speakable'
 import { canListen, currentVoice, iosHomeApp, isIOS, listen, viaServer, unlockSpeech, onSpeaking, onVoicesChanged, prepare, speak, speakAtOnce, stopSpeaking, voiceGender, voiceName, type Listening } from '../lib/speech'
 
 // The main screen: one big button. The manager says anything about the app; the assistant asks for
@@ -204,7 +205,8 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on leaving and coming back only
   }, [active])
 
-  const say = (text: string) => {
+  const say = (raw: string) => {
+    const text = withoutToolName(raw)
     setLines((l) => [...l, { who: 'app', text }])
     speak(text)
   }

@@ -8,6 +8,11 @@ export interface VoiceLike {
   voiceURI: string
 }
 
+// The model sometimes starts a sentence with the name of the tool it is using ("ask_user: כמה מטפסים?").
+// That is internal: never shown or spoken.
+const TOOL_PREFIX = /^\s*(?:ask_user|answer|propose|advise|solve|rank)\s*[:：-]\s*/i
+export const withoutToolName = (text: string): string => text.replace(TOOL_PREFIX, '')
+
 /** Does this voice speak the language? Old Android and Chrome still name Hebrew "iw". */
 export function speaksLanguage(v: VoiceLike, code: string): boolean {
   const lang = v.lang.toLowerCase().replace('_', '-')

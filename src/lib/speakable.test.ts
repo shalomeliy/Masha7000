@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rankVoices, shortVoiceName, speakable, speaksLanguage } from './speakable'
+import { rankVoices, shortVoiceName, speakable, speaksLanguage, withoutToolName } from './speakable'
 
 const v = (name: string, lang = 'he-IL') => ({ name, lang, localService: true, voiceURI: name })
 
@@ -41,5 +41,14 @@ describe('voices', () => {
     expect(shortVoiceName(v('Microsoft Hila Online (Natural) - Hebrew (Israel)'))).toBe('Hila Online')
     expect(shortVoiceName(v('Carmit (משופר)'))).toBe('Carmit')
     expect(shortVoiceName(v('Google עברית'))).toBe('עברית')
+  })
+})
+
+describe('withoutToolName', () => {
+  it('drops a tool name the model put at the start of a sentence', () => {
+    expect(withoutToolName('ask_user: כמה מטפסים?')).toBe('כמה מטפסים?')
+    expect(withoutToolName('  answer：עד מתי?')).toBe('עד מתי?')
+    expect(withoutToolName('כמה מטפסים?')).toBe('כמה מטפסים?')
+    expect(withoutToolName('למה כתבת answer: בתוך המשפט')).toBe('למה כתבת answer: בתוך המשפט')
   })
 })
