@@ -775,8 +775,9 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   // With a read-back card on screen the big circle shrinks, so the card, its buttons and the bottom chips fit a phone without a scroll.
   const compact = !!proposal || !!advice
   return (
-    <section className={`flex min-h-[calc(100dvh-6rem)] flex-col items-center px-4 ${compact ? 'pt-4' : 'pt-10'}`}>
-      <div className={`flex flex-1 flex-col items-center justify-center ${compact ? 'gap-2' : 'gap-5'}`}>
+    <section className={`flex h-[calc(100dvh-6rem)] flex-col items-center px-4 ${compact ? 'pt-4' : 'pt-10'}`}>
+      {/* With the text open, the assistant part stays put and only the text list below scrolls (owner, 2026-12-22). */}
+      <div className={`flex min-h-0 flex-col items-center ${showText ? 'max-h-[60%] flex-none overflow-y-auto' : 'flex-1 justify-center'} ${compact ? 'gap-2' : 'gap-5'}`}>
         <button
           type="button"
           onClick={toggleMic}
@@ -900,6 +901,20 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
         )}
       </div>
 
+      {showText && (
+        <div className="min-h-0 w-full max-w-md flex-1 overflow-y-auto py-2">
+          <ol className="space-y-2 pb-2">
+            {lines.map((line, i) => (
+              <li
+                key={i}
+                className={`rounded-2xl px-4 py-2 text-sm ${line.who === 'me' ? 'ms-8 bg-sky-900/50 text-sky-50' : 'me-8 bg-slate-800 text-slate-100'}`}
+              >
+                {line.text}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       <div className="w-full max-w-md space-y-3 pb-4">
         {typing && (
           <form
@@ -994,18 +1009,6 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
               </li>
             ))}
           </ul>
-        )}
-        {showText && (
-          <ol className="space-y-2">
-            {lines.map((line, i) => (
-              <li
-                key={i}
-                className={`rounded-2xl px-4 py-2 text-sm ${line.who === 'me' ? 'ms-8 bg-sky-900/50 text-sky-50' : 'me-8 bg-slate-800 text-slate-100'}`}
-              >
-                {line.text}
-              </li>
-            ))}
-          </ol>
         )}
       </div>
       {quick && !active &&
