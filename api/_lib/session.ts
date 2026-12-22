@@ -101,9 +101,9 @@ export async function canUseCloudVoice(env: Env, email: string, team?: Team | nu
   return t.isRoot ? canUseAssistant(env, email, t) : t.record.claude === true
 }
 
-/** What the app is told about who signed in. isOwner = owns the team he is in (root or a customer's). */
+/** What the app is told about who signed in. isOwner = owns the team he is in (root or a customer's); admin = sees every setting (owner, team owner, or a manager the owner did not mark regular). */
 export async function whoIs(env: Env, email: string, team: Team) {
-  return { email, isOwner: team.isTeamOwner, root: team.isRoot, assistant: await canUseAssistant(env, email, team) }
+  return { email, isOwner: team.isTeamOwner, admin: team.isAdmin, root: team.isRoot, assistant: await canUseAssistant(env, email, team) }
 }
 
 export const hasMfa = async (env: Env, email: string) => (await kv.get(env, KEYS.mfa(email))) !== null

@@ -13,6 +13,8 @@ export const KEYS = {
   refresh: 'owner:refresh',
   access: 'owner:access',
   allowed: 'allowed',
+  /** Allowed managers the owner marked as regular (not admin): no access list, API keys, backup or security settings. Not in this set = admin, so every manager from before roles stays an admin. */
+  regular: 'regular',
   /** Allowed managers the owner also opened the voice assistant to (it spends the owner's monthly budget). */
   assistant: 'assistant',
   /** Of those, the ones whose Shali may also ask Claude (the owner's budget; the owner's choice per manager, 2026-11-23). */

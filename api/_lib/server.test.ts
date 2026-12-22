@@ -266,18 +266,19 @@ describe('token', () => {
 })
 
 describe('owner controls', () => {
-  it('only the owner can change the list', async () => {
+  it('only the owner can change the list (a regular manager cannot even read it)', async () => {
     store.set('allowed', new Set(['deputy@example.com']))
+    store.set('regular', new Set(['deputy@example.com']))
     store.set('owner:refresh', await seal(KEY, 'refresh-1'))
     const deputy = await managerSession('deputy@example.com')
     expect((await post(owner, deputy, { action: 'add', email: 'x@example.com' })).status).toBe(403)
 
     const boss = await managerSession(OWNER)
     const added = await post(owner, boss, { action: 'add', email: ' New@Example.com ' })
-    expect(await added.json()).toEqual({ owner: OWNER, emails: ['deputy@example.com', 'new@example.com'], assistant: [], claude: [] })
+    expect(await added.json()).toEqual({ owner: OWNER, emails: ['deputy@example.com', 'new@example.com'], admins: [], assistant: [], claude: [] })
     expect((await post(owner, boss, { action: 'add', email: 'not an email' })).status).toBe(400)
     await post(owner, boss, { action: 'remove', email: 'deputy@example.com' })
-    expect(await (await post(owner, boss, { action: 'list' })).json()).toEqual({ owner: OWNER, emails: ['new@example.com'], assistant: [], claude: [] })
+    expect(await (await post(owner, boss, { action: 'list' })).json()).toEqual({ owner: OWNER, emails: ['new@example.com'], admins: [], assistant: [], claude: [] })
   })
 
   it('disconnect revokes the Drive token at Google', async () => {
@@ -680,7 +681,7 @@ describe('voice assistant for another manager', () => {
     const boss = await managerSession(OWNER)
     expect((await post(owner, boss, { action: 'assistant', email: 'stranger@example.com', on: true })).status).toBe(400)
     const opened = await post(owner, boss, { action: 'assistant', email: 'deputy@example.com', on: true })
-    expect(await opened.json()).toEqual({ owner: OWNER, emails: ['deputy@example.com'], assistant: ['deputy@example.com'], claude: [] })
+    expect(await opened.json()).toEqual({ owner: OWNER, emails: ['deputy@example.com'], admins: ['deputy@example.com'], assistant: ['deputy@example.com'], claude: [] })
     expect(await (await post(token, deputy)).json()).toMatchObject({ assistant: true })
     // Free commands only: the budget is the owner's, so Claude is never asked for them.
     store.set(`spend:${new Date().toISOString().slice(0, 7)}`, String(0))

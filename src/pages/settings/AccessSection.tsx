@@ -1,9 +1,9 @@
 import { tx } from '../../i18n'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Loader2, Mic, RotateCcw, Sparkles, Trash2 } from 'lucide-react'
+import { Loader2, Mic, RotateCcw, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
 import { inputClass } from '../../components/Sheet'
-import { addAccess, disconnectDrive, listAccess, removeAccess, setAssistant, setAssistantClaude } from '../../lib/google/owner'
+import { addAccess, disconnectDrive, listAccess, removeAccess, setAssistant, setAssistantClaude, setRole } from '../../lib/google/owner'
 import type { AccessList } from '../../lib/google/owner'
 import { resetMfaOf } from '../../lib/google/mfa'
 import { useAuth } from '../../store/auth'
@@ -24,16 +24,26 @@ function RootAccessSection() {
   const qc = useQueryClient()
   const access = useQuery({ queryKey: ['access'], queryFn: listAccess })
   const [email, setEmail] = useState('')
+  const [newAdmin, setNewAdmin] = useState(false)
+  // Only the owner sets roles, the voice assistant and the Drive link; another admin adds regular managers and removes them.
+  const owner = useAuth((a) => a.who?.isOwner === true)
   const [confirm, setConfirm] = useState<string | null>(null) // email awaiting a second tap, 'reset:<email>', or 'disconnect'
   const [resetDone, setResetDone] = useState<string | null>(null)
   const change = useMutation({
     mutationFn: ({ action, email }: { action: 'add' | 'remove'; email: string }) =>
-      action === 'add' ? addAccess(email) : removeAccess(email),
+      action === 'add' ? addAccess(email, owner && newAdmin) : removeAccess(email),
     onSuccess: (list: AccessList, { action }) => {
       qc.setQueryData(['access'], list)
       setConfirm(null)
-      if (action === 'add') setEmail('')
+      if (action === 'add') {
+        setEmail('')
+        setNewAdmin(false)
+      }
     },
+  })
+  const role = useMutation({
+    mutationFn: ({ email, admin }: { email: string; admin: boolean }) => setRole(email, admin),
+    onSuccess: (list: AccessList) => qc.setQueryData(['access'], list),
   })
   // Shali per manager: free commands only, or (the owner's choice per manager, 2026-11-23) with Claude too,
   // from the owner's monthly budget.
@@ -87,6 +97,25 @@ function RootAccessSection() {
                 {e}
               </span>
               {(() => {
+                const admin = access.data.admins ? access.data.admins.includes(e) : true
+                const label = admin ? tx('אדמין') : tx('מנהל רגיל')
+                return owner ? (
+                  <button
+                    type="button"
+                    aria-pressed={admin}
+                    aria-label={admin ? tx('אדמין: לחץ כדי להפוך למנהל רגיל') : tx('מנהל רגיל: לחץ כדי להפוך לאדמין')}
+                    disabled={role.isPending}
+                    onClick={() => role.mutate({ email: e, admin: !admin })}
+                    className={`flex min-h-11 items-center gap-1 rounded-lg px-3 ${admin ? 'bg-sky-400/20 text-sky-200' : 'text-slate-400'}`}
+                  >
+                    <ShieldCheck size={16} aria-hidden />
+                    {label}
+                  </button>
+                ) : (
+                  <span className="text-slate-400">{label}</span>
+                )
+              })()}
+              {owner && (() => {
                 const on = access.data.assistant?.includes(e) === true
                 return (
                   <button
@@ -101,7 +130,7 @@ function RootAccessSection() {
                   </button>
                 )
               })()}
-              {access.data.assistant?.includes(e) === true &&
+              {owner && access.data.assistant?.includes(e) === true &&
                 (() => {
                   const on = access.data.claude?.includes(e) === true
                   return (
@@ -117,6 +146,7 @@ function RootAccessSection() {
                     </button>
                   )
                 })()}
+              {(owner || access.data.admins?.includes(e) === false) && (
               <button
                 type="button"
                 disabled={reset.isPending}
@@ -126,6 +156,8 @@ function RootAccessSection() {
                 <RotateCcw size={16} aria-hidden />
                 {confirm === `reset:${e}` ? tx('לאפס? לחץ שוב') : resetDone === e ? tx('אופס') : tx('איפוס אימות')}
               </button>
+              )}
+              {(owner || access.data.admins?.includes(e) === false) && (
               <button
                 type="button"
                 disabled={change.isPending}
@@ -135,6 +167,7 @@ function RootAccessSection() {
                 <Trash2 size={16} aria-hidden />
                 {confirm === e ? tx('למחוק? לחץ שוב') : tx('מחיקה')}
               </button>
+              )}
             </li>
           ))}
         </ul>
@@ -162,11 +195,23 @@ function RootAccessSection() {
           {tx('הוספה')}
         </button>
       </form>
+      {owner && (
+        <label className="flex min-h-11 items-center gap-2 text-sm text-slate-300">
+          <input type="checkbox" checked={newAdmin} onChange={(e) => setNewAdmin(e.target.checked)} className="size-5" />
+          {tx('להוסיף כאדמין (רואה את כל ההגדרות)')}
+        </label>
+      )}
+      <p className="text-xs text-slate-500">{tx('אדמין רואה את כל ההגדרות. מנהל רגיל רואה רק את מה שצריך לעבודה היומית: רשימות, עובדים, רכבים ודוח יומי, בלי גישה, מפתחות וגיבוי.')}</p>
       <p className="text-xs text-slate-500">{tx('עוזר קולי: מי שמסומן בצהוב יכול לדבר עם Shali, רק במה שהוא כבר למד לעשות בחינם. "גם Claude": ה-Shali שלו פונה גם ל-Claude, מהתקציב החודשי שלך.')}</p>
       <p className="text-xs text-slate-500">{tx('איפוס אימות: למי שאיבד את הטלפון. הוא ינותק מכל המכשירים, ובכניסה הבאה יגדיר את אפליקציית האימות מחדש.')}</p>
       {reset.isError && (
         <p role="alert" className="text-sm text-red-400">
           {(reset.error as Error).message}
+        </p>
+      )}
+      {role.isError && (
+        <p role="alert" className="text-sm text-red-400">
+          {(role.error as Error).message}
         </p>
       )}
       {voice.isError && (
@@ -180,6 +225,7 @@ function RootAccessSection() {
         </p>
       )}
 
+      {owner && (
       <div className="space-y-2 pt-2">
         <button
           type="button"
@@ -196,7 +242,8 @@ function RootAccessSection() {
           </p>
         )}
       </div>
-      <CustomersSection />
+      )}
+      {owner && <CustomersSection />}
     </div>
   )
 }

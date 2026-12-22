@@ -34,8 +34,8 @@ export interface TeamRecord {
 }
 
 export type Team =
-  | { id: typeof ROOT; isRoot: true; isTeamOwner: boolean }
-  | { id: string; isRoot: false; isTeamOwner: boolean; record: TeamRecord }
+  | { id: typeof ROOT; isRoot: true; isTeamOwner: boolean; isAdmin: boolean }
+  | { id: string; isRoot: false; isTeamOwner: boolean; isAdmin: boolean; record: TeamRecord }
 
 /** The store keys that only exist per customer team. */
 const T = {
@@ -93,17 +93,18 @@ const saveTeam = async (env: Env, rec: TeamRecord) => kv.set(env, T.record(rec.i
 
 /** Which team this email works in, or null (refuse). Root is checked first and wins. */
 export async function teamOf(env: Env, email: string): Promise<Team | null> {
-  if (email === env.ownerEmail) return { id: ROOT, isRoot: true, isTeamOwner: true }
-  if (await kv.isMember(env, KEYS.allowed, email)) return { id: ROOT, isRoot: true, isTeamOwner: false }
+  if (email === env.ownerEmail) return { id: ROOT, isRoot: true, isTeamOwner: true, isAdmin: true }
+  // Roles: the owner is always an admin; a root manager is an admin unless the owner marked him regular.
+  if (await kv.isMember(env, KEYS.allowed, email)) return { id: ROOT, isRoot: true, isTeamOwner: false, isAdmin: !(await kv.isMember(env, KEYS.regular, email)) }
   const owned = await kv.get(env, T.ownerOf(email))
   if (owned) {
     const record = await readTeam(env, owned)
-    if (record && record.owner === email) return { id: record.id, isRoot: false, isTeamOwner: true, record }
+    if (record && record.owner === email) return { id: record.id, isRoot: false, isTeamOwner: true, isAdmin: true, record }
   }
   const joined = await kv.get(env, T.memberOf(email))
   if (joined) {
     const record = await readTeam(env, joined)
-    if (record && (await kv.isMember(env, T.members(joined), email))) return { id: record.id, isRoot: false, isTeamOwner: false, record }
+    if (record && (await kv.isMember(env, T.members(joined), email))) return { id: record.id, isRoot: false, isTeamOwner: false, isAdmin: false, record }
   }
   return null
 }

@@ -1738,5 +1738,13 @@
  "דחיה דחייה לילה": "ertele erteleme gecikme gece",
  "אילוצים וואטסאפ": "kısıtlamalar whatsapp",
  "הגייה בטוי מילים": "telaffuz kelimeler",
- "בהגדרות יש שדה חיפוש למעלה: כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Ayarların üstünde bir arama alanı var: bir kelime yazın (örneğin \"rapor\" ya da \"yedek\") ve yalnızca eşleşen ekranlar görünür. Ekranı açmak için bir sonuca dokunun."
+ "בהגדרות יש שדה חיפוש למעלה: כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Ayarların üstünde bir arama alanı var: bir kelime yazın (örneğin \"rapor\" ya da \"yedek\") ve yalnızca eşleşen ekranlar görünür. Ekranı açmak için bir sonuca dokunun.",
+ "אדמין": "Yönetici",
+ "אדמין רואה את כל ההגדרות. מנהל רגיל רואה רק את מה שצריך לעבודה היומית: רשימות, עובדים, רכבים ודוח יומי, בלי גישה, מפתחות וגיבוי.": "Yönetici tüm ayarları görür. Normal müdür yalnızca günlük işin gerektirdiğini görür: listeler, çalışanlar, araçlar ve günlük rapor; erişim, anahtarlar ve yedek yok.",
+ "אדמין: לחץ כדי להפוך למנהל רגיל": "Yönetici: normal müdür yapmak için dokunun",
+ "יש שני תפקידים: אדמין רואה את כל ההגדרות, מנהל רגיל רואה רק את מה שצריך לעבודה היומית. מנהל שנוסף חדש הוא מנהל רגיל; בצוות של בעל האפליקציה אפשר להפוך אותו לאדמין.": "İki rol var: yönetici tüm ayarları görür, normal müdür yalnızca günlük işin gerektirdiğini görür. Yeni eklenen müdür normaldir; uygulama sahibinin ekibinde yönetici yapılabilir.",
+ "להוסיף כאדמין (רואה את כל ההגדרות)": "Yönetici olarak ekle (tüm ayarları görür)",
+ "מנהל רגיל": "Normal müdür",
+ "מנהל רגיל: לחץ כדי להפוך לאדמין": "Normal müdür: yönetici yapmak için dokunun",
+ "תפקיד מנהל שונה": "Müdürün rolü değişti"
 }

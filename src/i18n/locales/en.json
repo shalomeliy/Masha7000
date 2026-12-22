@@ -1738,5 +1738,13 @@
  "דחיה דחייה לילה": "postpone postponement delay night",
  "אילוצים וואטסאפ": "constraints whatsapp",
  "הגייה בטוי מילים": "pronunciation words",
- "בהגדרות יש שדה חיפוש למעלה: כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Settings has a search field at the top: type a word (for example \"report\" or \"backup\") and only the matching screens show. Tap a result to open that screen."
+ "בהגדרות יש שדה חיפוש למעלה: כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Settings has a search field at the top: type a word (for example \"report\" or \"backup\") and only the matching screens show. Tap a result to open that screen.",
+ "אדמין": "Admin",
+ "אדמין רואה את כל ההגדרות. מנהל רגיל רואה רק את מה שצריך לעבודה היומית: רשימות, עובדים, רכבים ודוח יומי, בלי גישה, מפתחות וגיבוי.": "Admins see all settings. A regular manager sees only what daily work needs: lists, workers, vehicles and the daily report, with no access, keys or backup.",
+ "אדמין: לחץ כדי להפוך למנהל רגיל": "Admin: tap to make a regular manager",
+ "יש שני תפקידים: אדמין רואה את כל ההגדרות, מנהל רגיל רואה רק את מה שצריך לעבודה היומית. מנהל שנוסף חדש הוא מנהל רגיל; בצוות של בעל האפליקציה אפשר להפוך אותו לאדמין.": "There are two roles: an admin sees all settings, a regular manager sees only what daily work needs. A newly added manager is regular; in the app owner's team he can be made an admin.",
+ "להוסיף כאדמין (רואה את כל ההגדרות)": "Add as admin (sees all settings)",
+ "מנהל רגיל": "Regular manager",
+ "מנהל רגיל: לחץ כדי להפוך לאדמין": "Regular manager: tap to make an admin",
+ "תפקיד מנהל שונה": "Manager role changed"
 }

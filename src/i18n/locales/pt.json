@@ -1738,5 +1738,13 @@
  "דחיה דחייה לילה": "adiar adiamento atraso noite",
  "אילוצים וואטסאפ": "restrições whatsapp",
  "הגייה בטוי מילים": "pronúncia palavras",
- "בהגדרות יש שדה חיפוש למעלה: כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "As configurações têm um campo de pesquisa no topo: digite uma palavra (por exemplo \"relatório\" ou \"cópia\") e só as telas correspondentes aparecem. Toque num resultado para abrir a tela."
+ "בהגדרות יש שדה חיפוש למעלה: כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "As configurações têm um campo de pesquisa no topo: digite uma palavra (por exemplo \"relatório\" ou \"cópia\") e só as telas correspondentes aparecem. Toque num resultado para abrir a tela.",
+ "אדמין": "Administrador",
+ "אדמין רואה את כל ההגדרות. מנהל רגיל רואה רק את מה שצריך לעבודה היומית: רשימות, עובדים, רכבים ודוח יומי, בלי גישה, מפתחות וגיבוי.": "O administrador vê todas as configurações. O gestor comum vê só o que o trabalho diário precisa: listas, trabalhadores, veículos e o relatório diário, sem acesso, chaves ou backup.",
+ "אדמין: לחץ כדי להפוך למנהל רגיל": "Administrador: toque para torná-lo gestor comum",
+ "יש שני תפקידים: אדמין רואה את כל ההגדרות, מנהל רגיל רואה רק את מה שצריך לעבודה היומית. מנהל שנוסף חדש הוא מנהל רגיל; בצוות של בעל האפליקציה אפשר להפוך אותו לאדמין.": "Há dois papéis: o administrador vê todas as configurações e o gestor comum só o que o trabalho diário precisa. Um gestor recém-adicionado é comum; na equipe do dono do app ele pode virar administrador.",
+ "להוסיף כאדמין (רואה את כל ההגדרות)": "Adicionar como administrador (vê todas as configurações)",
+ "מנהל רגיל": "Gestor comum",
+ "מנהל רגיל: לחץ כדי להפוך לאדמין": "Gestor comum: toque para torná-lo administrador",
+ "תפקיד מנהל שונה": "Papel do gestor alterado"
 }

@@ -12,7 +12,8 @@ import { useDriveList } from '../lib/data/useDriveList'
 import { ensureShiftsCalendar, deleteEvent, listEvents, upsertEvent } from '../lib/google/calendar'
 import { readJson, writeJson } from '../lib/google/drive'
 import { TIME_ZONE } from '../lib/google/config'
-import { authMode, isRootTeam } from '../lib/google/auth'
+import { authMode, isAdmin, isRootTeam } from '../lib/google/auth'
+import { canOpenSetting } from '../lib/settingsRoles'
 import { useAuth } from '../store/auth'
 import { useFeatures } from '../lib/data/useFeatures'
 import type { FeatureId } from '../lib/features'
@@ -241,7 +242,9 @@ const ITEM_WORDS: Partial<Record<ItemId, string>> = {
   pronunciations: tx('הגייה בטוי מילים'),
 }
 
-function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => boolean = () => true, root = true): Group[] {
+function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => boolean = () => true, root = true, admin = true, signedIn = false): Group[] {
+  // Signed in as an admin: the screens that manage people and keys (the rest of the admin-only ones are cut at the end).
+  const manage = signedIn && admin
   const all: Group[] = [
     {
       id: 'features',
@@ -284,7 +287,7 @@ function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => bool
       title: tx('גישה ואבטחה'),
       explain: tx('מי נכנס לאפליקציה ואיך'),
       icon: ShieldCheck,
-      items: [...(isOwner ? [panelItem('access')] : []), ...(server ? [panelItem('security')] : [])],
+      items: [...(manage ? [panelItem('access')] : []), ...(server ? [panelItem('security')] : [])],
     },
     {
       id: 'data',
@@ -292,7 +295,7 @@ function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => bool
       explain: tx('גיבוי, ובדיקה שהחיבור לגוגל עובד'),
       icon: HardDrive,
       // micTest: stage 0 of the speech-to-text upgrade (2026-11-21), for everyone, so a test account on an iPhone sees it.
-      items: [panelItem('backup'), panelItem('connection'), panelItem('micTest'), ...(isOwner && server ? [panelItem('api')] : [])],
+      items: [panelItem('backup'), panelItem('connection'), panelItem('micTest'), ...(manage && server ? [panelItem('api')] : [])],
     },
     {
       id: 'legal',
@@ -335,7 +338,7 @@ function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => bool
       icon: Mic,
       // The voice for everyone who may use Shali (owner, 2026-11-23); the rest is the owner's only (the dev server has no sign-in).
       // The Claude log is the app owner's alone: a customer team's owner never sees it (part 2).
-      items: [panelItem('nickname'), panelItem('voice'), ...((isOwner && server) || import.meta.env.DEV ? [listItem('pronunciations'), ...(root ? [panelItem('claudeLog')] : [])] : [])],
+      items: [panelItem('nickname'), panelItem('voice'), ...((manage && server) || import.meta.env.DEV ? [listItem('pronunciations')] : []), ...(((isOwner && server) || import.meta.env.DEV) && root ? [panelItem('claudeLog')] : [])],
     },
     {
       id: 'account',
@@ -345,7 +348,7 @@ function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => bool
       items: [panelItem('account')],
     },
   ]
-  const shown = (e: Entry) => !('id' in e) || !ITEM_FEATURE[e.id] || isOn(ITEM_FEATURE[e.id]!)
+  const shown = (e: Entry) => !('id' in e) || ((!ITEM_FEATURE[e.id] || isOn(ITEM_FEATURE[e.id]!)) && canOpenSetting(e.id, admin))
   return all.map((g) => ({ ...g, items: g.items.filter(shown) })).filter((g) => g.items.length > 0)
 }
 
@@ -372,7 +375,7 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
   const [groupId, setGroupId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   // Shali may open one of its screens straight away (App.tsx); an id this screen does not have opens nothing.
-  const [open, setOpen] = useState<ItemId | null>(openArchive ? 'archive' : openItem && isItem(openItem) ? openItem : null)
+  const [open, setOpen] = useState<ItemId | null>(openArchive ? 'archive' : openItem && isItem(openItem) && canOpenSetting(openItem, isAdmin(who)) ? openItem : null)
   useBackTo(groupId !== null, () => setGroupId(null))
   useBackTo(open !== null, () => setOpen(null))
   // The editors read each other's lists (names, usage counts), so they load together.
@@ -407,7 +410,8 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
         )
       : lists[id].items.length
   const { isOn } = useFeatures()
-  const topics = groups(who?.isOwner === true, authMode() === 'server', isOn, isRootTeam(who))
+  const admin = isAdmin(who)
+  const topics = groups(who?.isOwner === true, authMode() === 'server', isOn, isRootTeam(who), admin, who !== null)
   const group = topics.find((g) => g.id === groupId)
   // A screen is found by its name, its explanation, its topic's name or the words in ITEM_WORDS.
   const found = query.trim()

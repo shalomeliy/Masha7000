@@ -24,6 +24,7 @@ export type AuditEvent =
   | 'logout-all'
   | 'access-add'
   | 'access-remove'
+  | 'access-role'
   | 'assistant-access'
   | 'drive-connect'
   | 'drive-disconnect'

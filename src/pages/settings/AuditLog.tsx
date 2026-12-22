@@ -20,6 +20,7 @@ const LABEL: Record<string, string> = {
   'logout-all': tx('נותק מכל המכשירים'),
   'access-add': tx('מנהל נוסף לרשימה'),
   'access-remove': tx('מנהל הוסר מהרשימה'),
+  'access-role': tx('תפקיד מנהל שונה'),
   'assistant-access': tx('שינוי גישה לעוזר הקולי'),
   'drive-connect': tx('Drive חובר'),
   'drive-disconnect': tx('Drive נותק'),
