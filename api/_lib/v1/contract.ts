@@ -185,7 +185,7 @@ const slotSchema = obj({ certificationIds: ids, workKindId: strOrNull })
 
 export const SCHEMA = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
-  title: 'Masha7000 API',
+  title: 'SmartShift API',
   version: SCHEMA_VERSION,
   $defs: {
     Constraint: obj(

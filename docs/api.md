@@ -1,4 +1,4 @@
-# Masha7000 API (v1)
+# SmartShift API (v1)
 
 The outside API lets another system read and write the app's data: workers, shifts, jobs waiting to be scheduled, and the lists they use. Everything is JSON.
 

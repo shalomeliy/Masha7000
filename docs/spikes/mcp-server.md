@@ -4,7 +4,7 @@ Date: 2026-11-23. Spike code was in `spikes/mcp/`; the full build replaced it wi
 
 ## Question
 
-Can Claude (Desktop or Code) read the Masha7000 calendar through a small MCP server that only wraps the existing `/api/v1`, with no new server code and no way to change data?
+Can Claude (Desktop or Code) read the SmartShift calendar through a small MCP server that only wraps the existing `/api/v1`, with no new server code and no way to change data?
 
 ## What was built
 

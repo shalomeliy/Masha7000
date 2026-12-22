@@ -1,6 +1,6 @@
-# Demo video: Smart Shift (spec, 2026-12-19)
+# Demo video: SmartShift (spec, 2026-12-19)
 
-The app is called **Smart Shift** (not Masha7000). Goal: a 2-3 minute video that tells the story of how the app runs a work team without mistakes. Narration is Hebrew, warm and story-like, in short sentences; captions per scene; sample data only.
+The app is called **SmartShift** (not Masha7000). Goal: a 2-3 minute video that tells the story of how the app runs a work team without mistakes. Narration is Hebrew, warm and story-like, in short sentences; captions per scene; sample data only.
 
 Screens as they are now: bottom bar = יומן, עובדים, Shali (voice), ציוד, הגדרות. The personal log is a button on the calendar; vehicles and archive live in Settings; the workers screen has tabs הצוות / אילוצים / הצטרפות and a search button.
 

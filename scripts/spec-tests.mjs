@@ -18,7 +18,7 @@ const git = (a) => spawnSync('git', a, { encoding: 'utf8' }).stdout.trim()
 const run = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', ...FILES, '--reporter=verbose'], { encoding: 'utf8', env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' } })
 const out = `${run.stdout}${run.stderr}`.replace(/\u001b\[[0-9;]*m/g, '')
 const header = [
-  'Masha7000 spec tests',
+  'SmartShift spec tests',
   `run at: ${new Date().toISOString()}`,
   `commit: ${git(['rev-parse', '--short', 'HEAD'])}${git(['status', '--porcelain', '--', ...FILES]) ? ' (+ uncommitted changes in these files)' : ''}`,
   `node: ${process.version}`,

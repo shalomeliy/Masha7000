@@ -145,5 +145,5 @@ export function monthCsv(rep: PeriodReport): string {
   return '﻿' + lines.map((l) => l.map(cell).join(',')).join('\r\n') + '\r\n'
 }
 
-/** `masha7000-2026-10.csv` for a month, `masha7000-week-2026-11-01.csv` for a week (its Sunday). */
-export const csvFileName = (period: string) => `masha7000-${period.length > 7 ? 'week-' : ''}${period}.csv`
+/** `smartshift-2026-10.csv` for a month, `smartshift-week-2026-11-01.csv` for a week (its Sunday). */
+export const csvFileName = (period: string) => `smartshift-${period.length > 7 ? 'week-' : ''}${period}.csv`

@@ -85,7 +85,7 @@ describe('backup file', () => {
   })
 
   it('names and dates the file', () => {
-    expect(backupFileName(new Date(2026, 9, 30))).toBe('masha7000-backup-2026-10-30.json')
+    expect(backupFileName(new Date(2026, 9, 30))).toBe('smartshift-backup-2026-10-30.json')
     expect(backupDate('2026-10-29T08:00:00Z')).toBe('29.10.2026')
   })
 })

@@ -1,4 +1,4 @@
-// Masha7000 MCP write tools: add a job, change a job, add a waiting job, change a worker's status,
+// SmartShift MCP write tools: add a job, change a job, add a waiting job, change a worker's status,
 // add a constraint. Only through the existing write endpoints of /api/v1 (POST and PATCH, no deletes),
 // and only with a key made with the "write" permission.
 //

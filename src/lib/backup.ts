@@ -140,7 +140,7 @@ export function backupDate(iso: string): string {
 
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-export const backupFileName = (now = new Date()) => `masha7000-backup-${isoDay(now)}.json`
+export const backupFileName = (now = new Date()) => `smartshift-backup-${isoDay(now)}.json`
 
 /** The Sunday that starts this week (Sunday to Saturday), as YYYY-MM-DD. */
 export function weekStart(now = new Date()): string {

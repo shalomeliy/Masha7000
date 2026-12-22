@@ -9,13 +9,13 @@
 CLAUDE.md
 ```
 
-**צעד 2.** מעתיקים מ-Masha7000 את התקן המלא לאותו מקום באפליקציה החדשה:
+**צעד 2.** מעתיקים מ-SmartShift את התקן המלא לאותו מקום באפליקציה החדשה:
 
 ```
 docs/security/STANDARD.md
 ```
 
-**צעד 3.** מעתיקים מ-Masha7000 גם את תבנית הדוח לאותו מקום:
+**צעד 3.** מעתיקים מ-SmartShift גם את תבנית הדוח לאותו מקום:
 
 ```
 docs/security/REPORT-TEMPLATE.md
@@ -32,7 +32,7 @@ This app follows the owner's security standard: `docs/security/STANDARD.md` (con
 DATA, WEB, IN, LOG, BAK, SUP, CHG, PRIV, VEN, INC, LEG, GOV, each with a pass/fail test and a mapping to
 ISO/IEC 27001:2022 Annex A, ISO/IEC 27017:2026, 27018:2025, 27701:2025, OWASP ASVS 5.0 / Top 10:2025, and the
 Israeli Privacy Protection Law (Amendment 13) and Data Security Regulations 2017). Reference implementation:
-the Masha7000 app (`docs/security/masha7000-controls.md` there).
+the SmartShift app (`docs/security/masha7000-controls.md` there).
 
 - App level in the standard: R<1|2|3>. Israeli security level: <individual | basic | medium | high>, because <...>.
   If either is unknown, decide it first (STANDARD.md sections 1 and 2) and ask the owner when it depends on
@@ -67,5 +67,5 @@ the Masha7000 app (`docs/security/masha7000-controls.md` there).
 
 - בפרויקט חדש: אחרי ההדבקה, לכתוב ל-Claude "תעשה בדיקת אבטחה לפי התקן". הפעם הראשונה תהיה ארוכה יותר,
   כי צריך לקבוע רמה ולבנות את הבסיס.
-- בפרויקט קיים: אותו דבר. הדוח הראשון יראה את כל הפערים מול Masha7000.
+- בפרויקט קיים: אותו דבר. הדוח הראשון יראה את כל הפערים מול SmartShift.
 - כשהתקן מתעדכן (גרסה חדשה של `STANDARD.md` כאן), להעתיק אותו שוב לכל הפרויקטים.

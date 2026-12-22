@@ -1,2 +1,2 @@
-# Masha7000
+# SmartShift
 Manage work shifts

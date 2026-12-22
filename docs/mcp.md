@@ -1,4 +1,4 @@
-# Masha7000 MCP server
+# SmartShift MCP server
 
 Lets Claude Code on the owner's PC answer questions about the shift calendar ("מי פנוי מחר?", "מה יש ביומן השבוע?", "מי בחופש?") from the live app, and, with a write key, add and change things ("תוסיף עבודה בחולון מחר בלילה עם יותם ומנחם"). Code: `mcp/server.mjs` (reading, protocol) and `mcp/write.mjs` (changes); tests: `mcp/server.test.ts`, `mcp/write.test.ts`. Spike and live test: `docs/spikes/mcp-server.md`.
 
@@ -41,7 +41,7 @@ Names, not ids: workers, shift kinds and certifications are found by name (full 
 
 1. App: Settings > נתונים וגוגל > גישת API > new key. Personal details: no. Write: yes only if changes through Claude are wanted.
 2. PowerShell: `setx MASHA_API_KEY <the key>`, then close Claude completely and open it again. A new key replaces the old one the same way.
-3. `.mcp.json` in the repo already registers the server. Open a new Claude Code session in the Masha7000 folder and approve the `masha7000` server when asked.
+3. `.mcp.json` in the repo already registers the server. Open a new Claude Code session in the SmartShift folder and approve the `masha7000` server when asked.
 
 The new Claude desktop chat does not read `claude_desktop_config.json`, so the server works in Claude Code only.
 

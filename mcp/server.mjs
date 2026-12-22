@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Masha7000 MCP server: lets Claude (Claude Code on the owner's PC, via .mcp.json) read the shift
+// SmartShift MCP server: lets Claude (Claude Code on the owner's PC, via .mcp.json) read the shift
 // calendar through the outside API (/api/v1), and, with a key that has the write permission, add and
 // change jobs, worker status and constraints (mcp/write.mjs: a Hebrew read-back first, a write only
 // after the manager approved that exact change). No deletes. A key without personal details is enough.
@@ -150,7 +150,7 @@ export function makeApi(key = process.env.MASHA_API_KEY || '', base = BASE, fetc
         ...(payload ? { body: JSON.stringify(payload) } : {}),
       })
     } catch (e) {
-      throw new Error(`cannot reach the Masha7000 API (${e.message})`)
+      throw new Error(`cannot reach the SmartShift API (${e.message})`)
     }
     const body = await res.json().catch(() => null)
     if (body?.error?.code === 'no-scope') throw new Error('לא נכתב כלום: המפתח הזה מותר רק לקריאה. כדי לשנות דרך Claude צריך מפתח חדש עם הרשאת כתיבה (הגדרות > גישת API).')
@@ -254,7 +254,7 @@ export function makeHandler(tools) {
           capabilities: { tools: {} },
           serverInfo: { name: 'masha7000', version: '1.1.0' },
           instructions:
-            'The Masha7000 shift calendar (Israel). Call `today` first to resolve relative dates. Answer the manager in Hebrew, short. ' +
+            'The SmartShift shift calendar (Israel). Call `today` first to resolve relative dates. Answer the manager in Hebrew, short. ' +
             'Changes (add_shift, update_shift, add_pending_job, set_worker_status, add_constraint) always go in two steps: first call without confirm, then read the readBack and warnings to the manager in full and ask whether to do it. ' +
             'Never set confirm: true until the manager explicitly approved the latest read-back. After any correction, call again without confirm and read the full new change back again, until he approves it. ' +
             'Then call with confirm: true and the changeCode of the approved read-back. Nothing can be deleted through these tools.',
