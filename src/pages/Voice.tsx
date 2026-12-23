@@ -775,11 +775,11 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     phase === 'listening' ? tx('מקשיב... אפשר לדבר') : phase === 'thinking' ? tx('חושב...') : phase === 'saving' ? tx('שומר...') : loading ? tx('טוען נתונים...') : speaking ? tx('{name} מדבר...', { name: assistantName() }) : proposal ? tx('לאשר, או לתקן?') : advice ? tx('איזה פתרון לעשות?') : micOff ? tx('המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר') : talking ? tx('לחץ וענה') : tx('לחץ ודבר')
 
   // With a read-back card on screen the big circle shrinks, so the card, its buttons and the bottom chips fit a phone without a scroll.
-  const compact = !!proposal || !!advice
+  const compact = !!proposal || !!advice || !!consentFor
   return (
-    <section className={`flex h-[calc(100dvh-6rem)] flex-col items-center px-4 ${compact ? 'pt-4' : 'pt-10'}`}>
+    <section className={`flex h-[calc(100dvh-6rem)] flex-col items-center overflow-y-auto px-4 ${compact ? 'pt-4' : 'pt-10'}`}>
       {/* With the text open, the assistant part stays put and only the text list below scrolls (owner, 2026-12-22). */}
-      <div className={`flex min-h-0 flex-col items-center ${showText ? 'max-h-[60%] flex-none overflow-y-auto' : 'flex-1 justify-center'} ${compact ? 'gap-2' : 'gap-5'}`}>
+      <div className={`flex min-h-0 flex-col items-center ${showText ? 'max-h-[60%] flex-none overflow-y-auto' : consentFor ? 'flex-none' : 'flex-1 justify-center'} ${compact ? 'gap-2' : 'gap-5'}`}>
         <button
           type="button"
           onClick={toggleMic}
@@ -917,7 +917,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
           </ol>
         </div>
       )}
-      <div className="w-full max-w-md space-y-3 pb-4">
+      <div className="w-full max-w-md shrink-0 space-y-3 pb-4">
         {typing && (
           <form
             onSubmit={(e) => {
