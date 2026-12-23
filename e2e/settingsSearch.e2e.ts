@@ -23,7 +23,7 @@ test('searching Settings finds the daily report, opens it, and clearing restores
   await field.fill('דוח')
   const report = page.getByRole('button', { name: /דוח יומי/ })
   await expect(report).toBeVisible()
-  await expect(page.getByRole('button', { name: /עבודות ושיבוץ/ })).toHaveCount(0)
+  await expect(page.getByText('מה שבוחרים כשפותחים עבודה ביומן')).toHaveCount(0) // the topic row itself is gone, only matching screens are listed
 
   await report.click()
   await expect(page.getByRole('heading', { name: 'דוח יומי' }).first()).toBeVisible()
@@ -32,7 +32,7 @@ test('searching Settings finds the daily report, opens it, and clearing restores
 
   await page.getByRole('button', { name: 'ניקוי החיפוש' }).click()
   await expect(field).toHaveValue('')
-  await expect(page.getByRole('button', { name: /עבודות ושיבוץ/ })).toBeVisible()
+  await expect(page.getByText('מה שבוחרים כשפותחים עבודה ביומן')).toBeVisible()
 })
 
 test('words inside a screen find it, and a word nobody has shows a short message', async ({ page }) => {
