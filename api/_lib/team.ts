@@ -58,6 +58,7 @@ export function teamKeys(id: string) {
       consForm: KEYS.consForm,
       consSubs: KEYS.consSubs,
       consAnswered: KEYS.consAnswered,
+      calForm: KEYS.calForm,
       consFirst: KEYS.consFirst,
       consDevice: KEYS.consDevice,
       consEdit: KEYS.consEdit,
@@ -75,6 +76,7 @@ export function teamKeys(id: string) {
     consForm: t('cons:form'),
     consSubs: t('cons:subs'),
     consAnswered: t('cons:answered'),
+    calForm: t('cal:form'),
     consFirst: (week: string, workerId: string) => t(`cons:first:${week}:${workerId}`),
     consDevice: (week: string, workerId: string) => t(`cons:device:${week}:${workerId}`),
     consEdit: (token: string) => t(`cons:edit:${token}`),
@@ -185,19 +187,19 @@ export async function disconnectTeamDrive(env: Env, id: string) {
 // A public form link (/join/<code>, /constraints/<code>) -> its team: fcode:<kind>:<sha256 of the code>
 // holds the sealed team id. Customer teams only; a code with no record is root's, checked against
 // root's form as always. The team comes only from this record, never from the request.
-const formCodeKey = async (kind: 'join' | 'cons', code: string) => `fcode:${kind}:${await sha256url(code)}`
+const formCodeKey = async (kind: 'join' | 'cons' | 'cal', code: string) => `fcode:${kind}:${await sha256url(code)}`
 
-export async function linkFormCode(env: Env, kind: 'join' | 'cons', code: string, teamId: string) {
+export async function linkFormCode(env: Env, kind: 'join' | 'cons' | 'cal', code: string, teamId: string) {
   if (teamId === ROOT) return
   await kv.set(env, await formCodeKey(kind, code), await seal(env.sessionKey, { teamId }))
 }
 
-export async function unlinkFormCode(env: Env, kind: 'join' | 'cons', code: string | undefined) {
+export async function unlinkFormCode(env: Env, kind: 'join' | 'cons' | 'cal', code: string | undefined) {
   if (code) await kv.del(env, await formCodeKey(kind, code))
 }
 
 /** The team whose form this public code is: a customer's id when one linked it, otherwise root. */
-export async function teamOfFormCode(env: Env, kind: 'join' | 'cons', code: unknown): Promise<string> {
+export async function teamOfFormCode(env: Env, kind: 'join' | 'cons' | 'cal', code: unknown): Promise<string> {
   if (typeof code !== 'string' || !code || code.length > 64) return ROOT
   const rec = await open<{ teamId: string }>(env.sessionKey, await kv.get(env, await formCodeKey(kind, code)))
   return rec && isCustomerId(rec.teamId) && (await readTeam(env, rec.teamId)) ? rec.teamId : ROOT
@@ -216,9 +218,9 @@ export async function removeTeam(env: Env, id: string, revokeKeys: (env: Env, te
   await forget(env, rec.owner)
   await revokeKeys(env, id)
   const keys = teamKeys(id)
-  for (const [kind, key] of [['join', keys.joinForm], ['cons', keys.consForm]] as const)
+  for (const [kind, key] of [['join', keys.joinForm], ['cons', keys.consForm], ['cal', keys.calForm]] as const)
     await unlinkFormCode(env, kind, (await open<{ code: string }>(env.sessionKey, await kv.get(env, key)))?.code)
-  await kv.del(env, keys.joinForm, keys.joinSubs, keys.joinSent, keys.consForm, keys.consSubs, keys.consAnswered, keys.apiKeys, keys.apiLog, T.members(id), T.record(id))
+  await kv.del(env, keys.joinForm, keys.joinSubs, keys.joinSent, keys.consForm, keys.consSubs, keys.consAnswered, keys.calForm, keys.apiKeys, keys.apiLog, T.members(id), T.record(id))
   if ((await kv.get(env, T.ownerOf(rec.owner))) === id) await kv.del(env, T.ownerOf(rec.owner))
   await kv.remove(env, T.all, id)
   return true

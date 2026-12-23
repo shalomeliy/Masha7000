@@ -26,6 +26,8 @@ export const KEYS = {
   consForm: 'cons:form',
   consSubs: 'cons:subs',
   consAnswered: 'cons:answered',
+  /** The workers' calendar link (api/_lib/routes/calendar.ts): the sealed { code, epoch } record. */
+  calForm: 'cal:form',
   /** When a worker first answered a week (ms), for the two-hour window to fix it. */
   consFirst: (week: string, workerId: string) => `cons:first:${week}:${workerId}`,
   /** The phone (a random id it keeps) that first answered a week for a worker: another phone's answer waits for the manager. */
