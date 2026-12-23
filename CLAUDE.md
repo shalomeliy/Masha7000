@@ -23,6 +23,7 @@ Reply to the user in Hebrew (masculine form), short and direct, no emojis.
 - Hook: `.claude/settings.json` runs `.claude/hooks/git-guard.mjs` before every shell command and blocks `git add -A`/`.`/`-u`, `stash`, `checkout`/`switch`, `restore`, `reset --hard`, `clean` in the shared PC folder (off in cloud sessions). Commit only your own files by name.
 - MCP server: `mcp/server.mjs` (read) + `mcp/write.mjs` (add/change, no delete), registered in `.mcp.json`, key from the `MASHA_API_KEY` user env var. Lets Claude Code read and change the calendar through `/api/v1`. Owner's rule: every change is read back in Hebrew and written only after his explicit approval of that exact change (enforced by `changeCode`). See `docs/mcp.md`.
 - Git: remote `https://github.com/shalomeliy/SmartShift`, branch `master`. Standing rule from the user: at the end of every version, commit and push to that repo.
+- Commit identity (owner's rule, 2026-12-23): every commit, in every session (PC or cloud), is authored and committed as the owner, `Shalom Eliyahu <shalom.eliy@gmail.com>`, with no `Co-Authored-By` line. Set it before the first commit: `git config user.name "Shalom Eliyahu"` and `git config user.email shalom.eliy@gmail.com` (this repo only, not `--global`). Reason: Vercel Hobby does not deploy commits by other authors from a private repo. Check before pushing: `git log origin/master.. --format='%an <%ae>'`.
 
 ## Never spend the API key locally
 
