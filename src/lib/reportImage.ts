@@ -168,7 +168,7 @@ function page(c: Ctx, draw: boolean, report: Report): number {
   }
   text(c, draw, report.title, right, 84, font(800, 60), '#ffffff')
   text(c, draw, report.subtitle, right, 160, font(600, 42), '#7dd3fc')
-  text(c, draw, 'Shali', PAD, 84, font(700, 30), '#64748b', 'left')
+  text(c, draw, 'SmartShift', PAD, 84, font(700, 30), '#64748b', 'left')
 
   let y = headH + 40
   const week = report.days.length > 1
