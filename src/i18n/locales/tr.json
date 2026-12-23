@@ -1760,12 +1760,13 @@
  "הקישור סגור, והיומנים שהעובדים הוסיפו הפסיקו להתעדכן.": "Bağlantı kapatıldı ve çalışanların eklediği takvimler güncellenmeyi bıraktı.",
  "יומן לעובדים": "Çalışanlar için takvim",
  "יומן לעובדים: שליחת קישור בוואטסאפ": "Çalışanlar için takvim: WhatsApp'tan bağlantı gönder",
- "כל עובד מקליד את הנייד שלו ומוסיף את המשמרות שלו ליומן בטלפון.": "Her çalışan cep telefonu numarasını yazar ve vardiyalarını telefonundaki takvime ekler.",
- "כל שינוי בסידור מגיע ליומן שלו לבד, והוא רואה רק את המשמרות של עצמו.": "Çizelgedeki her değişiklik kendiliğinden takvimine gelir ve çalışan yalnızca kendi vardiyalarını görür.",
- "מקלידים את הנייד, ובלחיצה אחת המשמרות שלך נכנסות ליומן בטלפון. כל שינוי בסידור מגיע ליומן לבד.": "Cep telefonu numaranı yaz, tek dokunuşla vardiyaların telefonundaki takvime girsin. Çizelgedeki her değişiklik takvime kendiliğinden gelir.",
  "סגירת הקישור": "Bağlantıyı kapat",
  "קישור שבו כל עובד מוסיף את המשמרות שלו ליומן בטלפון": "Her çalışanın vardiyalarını telefonundaki takvime eklediği bir bağlantı",
- "שולחים את הקישור לקבוצה. כל עובד מקליד את הנייד שלו ומוסיף ליומן בטלפון את המשמרות שלו: מקום, תיאור העבודה ושעות. שינוי בסידור מגיע ליומן שלו לבד, בדרך כלל תוך כמה שעות.": "Bağlantıyı gruba gönder. Her çalışan cep telefonu numarasını yazar ve vardiyalarını telefonundaki takvime ekler: yer, iş açıklaması ve saatler. Çizelgedeki değişiklik takvimine kendiliğinden gelir, genellikle birkaç saat içinde.",
- "שולחים לעובדים בוואטסאפ קישור אחד. כל עובד מקליד את הנייד שלו, והמשמרות שלו נכנסות ליומן בטלפון ומתעדכנות לבד כשהסידור משתנה. כל עובד רואה רק את המשמרות של עצמו.": "Çalışanlara WhatsApp'tan tek bir bağlantı gönder. Her çalışan cep telefonu numarasını yazar, vardiyaları telefonundaki takvime girer ve çizelge değişince kendiliğinden güncellenir. Herkes yalnızca kendi vardiyalarını görür.",
- "שלום לכולם, כדי שהמשמרות שלכם יופיעו לבד ביומן בטלפון, נא ללחוץ על הקישור, להקליד את הנייד ולהוסיף ליומן:\n{url}": "Herkese merhaba, vardiyalarınız telefondaki takvimde kendiliğinden görünsün diye bağlantıya dokunun, cep telefonu numaranızı yazın ve takvime ekleyin:\n{url}"
+ "השם הזה כבר לא ברשימה. פנה למנהל.": "Bu isim artık listede yok. Yöneticiye sor.",
+ "כל עובד לוחץ על השם שלו ומוסיף את המשמרות שלו ליומן בטלפון.": "Her çalışan kendi ismine dokunur ve vardiyalarını telefonundaki takvime ekler.",
+ "כל שינוי בסידור מגיע ליומן שלו לבד.": "Çizelgedeki her değişiklik kendiliğinden takvimine gelir.",
+ "לוחצים על השם שלך, ובלחיצה אחת המשמרות שלך נכנסות ליומן בטלפון. כל שינוי בסידור מגיע ליומן לבד.": "İsmine dokun, tek dokunuşla vardiyaların telefonundaki takvime girsin. Çizelgedeki her değişiklik takvime kendiliğinden gelir.",
+ "שולחים את הקישור לקבוצה. כל עובד לוחץ על השם שלו ומוסיף ליומן בטלפון את המשמרות שלו: מקום, תיאור העבודה ושעות. כל מי שמקבל את הקישור רואה את רשימת השמות ויכול לבחור כל אחד, אז שולחים אותו רק לקבוצת העובדים. שינוי בסידור מגיע ליומן שלו לבד, בדרך כלל תוך כמה שעות.": "Bağlantıyı gruba gönder. Her çalışan kendi ismine dokunur ve vardiyalarını telefonundaki takvime ekler: yer, iş açıklaması ve saatler. Bağlantıyı alan herkes isim listesini görür ve istediğini seçebilir, bu yüzden yalnızca çalışanların grubuna gönder. Çizelgedeki değişiklik takvimine kendiliğinden gelir, genellikle birkaç saat içinde.",
+ "שולחים לעובדים בוואטסאפ קישור אחד. כל עובד לוחץ על השם שלו, והמשמרות שלו נכנסות ליומן בטלפון ומתעדכנות לבד כשהסידור משתנה.": "Çalışanlara WhatsApp'tan tek bir bağlantı gönder. Her çalışan kendi ismine dokunur, vardiyaları telefonundaki takvime girer ve çizelge değişince kendiliğinden güncellenir.",
+ "שלום לכולם, כדי שהמשמרות שלכם יופיעו לבד ביומן בטלפון, נא ללחוץ על הקישור, ללחוץ על השם שלכם ולהוסיף ליומן:\n{url}": "Herkese merhaba, vardiyalarınız telefondaki takvimde kendiliğinden görünsün diye bağlantıya dokunun, isminize dokunun ve takvime ekleyin:\n{url}"
 }

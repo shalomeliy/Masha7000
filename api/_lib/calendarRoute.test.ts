@@ -47,6 +47,7 @@ async function opened() {
   return code
 }
 const join = async (code: string, phone: string) => post({ action: 'submit', code, phone })
+const joinById = async (code: string, workerId: string) => post({ action: 'submit', code, workerId })
 
 describe('workers calendar link', () => {
   it('a worker gets an address that serves only their own open shifts', async () => {
@@ -63,6 +64,19 @@ describe('workers calendar link', () => {
     expect(text).not.toContain('s2@smartshift')
     expect(text).not.toContain('רינה')
     expect(text).not.toContain('s3@smartshift') // closed
+  })
+
+  it('lists the active workers by full name and lets a worker pick their own', async () => {
+    const code = await opened()
+    const listed = (await (await page(code)).json()) as { workers: { id: string; name: string }[] }
+    expect(listed.workers.map((w) => w.id).sort()).toEqual(['w1', 'w2', 'w3', 'w4'])
+    expect(listed.workers.find((w) => w.id === 'w1')!.name).toBe('דני א')
+    expect(JSON.stringify(listed)).not.toContain('050')
+    const { token } = (await (await joinById(code, 'w2')).json()) as { token: string }
+    const text = (await (await feed(token)).text()).replace(/\r\n /g, '')
+    expect(text).toContain('s2@smartshift')
+    expect(text).not.toContain('s1@smartshift')
+    expect((await joinById(code, 'nobody')).status).toBe(404)
   })
 
   it('refuses an unknown number and a number that two workers share', async () => {
