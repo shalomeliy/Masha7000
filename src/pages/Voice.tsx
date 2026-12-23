@@ -447,7 +447,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     }
     if (!proposal && !advice && asksName(text)) {
       setError(null)
-      say(assistantName() === PRODUCT_NAME ? tx('קוראים לי Shali.') : tx('קוראים לי {name}. השם של האפליקציה הוא Shali.', { name: assistantName() }))
+      say(assistantName() === PRODUCT_NAME ? tx('קוראים לי Shali.') : tx('קוראים לי {name}. השם של האפליקציה הוא SmartShift.', { name: assistantName() }))
       return
     }
     if (proposal && asksReturn) {
