@@ -14,13 +14,14 @@ const TABS: { id: WorkersTab; label: string }[] = [
   { id: 'team', label: tx('הצוות') },
   { id: 'request', label: tx('אילוצים') },
   { id: 'join', label: tx('הצטרפות') },
+  { id: 'calendar', label: tx('יומן') },
 ]
 
 // The voice assistant's "press here" points at a button that lives in one of the tabs.
 const HINT_TAB: Partial<Record<Hint, WorkersTab>> = { requestConstraints: 'request', joinLink: 'join' }
 
 // The tabs of features the team can turn off (Settings > מסכים ותכונות).
-const TAB_FEATURE: Partial<Record<WorkersTab, FeatureId>> = { request: 'constraintForm', join: 'joinForm' }
+const TAB_FEATURE: Partial<Record<WorkersTab, FeatureId>> = { request: 'constraintForm', join: 'joinForm', calendar: 'workerCalendar' }
 
 export function Workers() {
   const { isOn } = useFeatures()
@@ -84,7 +85,7 @@ export function Workers() {
         )}
       </div>
 
-      <div role="tablist" aria-label={tx('מה להציג')} className={`grid ${['grid-cols-2', 'grid-cols-2', 'grid-cols-2', 'grid-cols-3'][tabs.length]} rounded-xl bg-slate-900 p-1`}>
+      <div role="tablist" aria-label={tx('מה להציג')} className={`grid ${['grid-cols-2', 'grid-cols-2', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'][tabs.length]} rounded-xl bg-slate-900 p-1`}>
         {tabs.map((t) => (
           <button
             key={t.id}

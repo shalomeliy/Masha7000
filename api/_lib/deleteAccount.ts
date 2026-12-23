@@ -39,6 +39,6 @@ export async function deleteAccount(env: Env, email: string, team: Team): Promis
   if (refresh) await revoke(refresh)
   await revokeTeamKeys(env, ROOT)
   for (const other of await kv.members(env, KEYS.allowed)) await forget(env, other)
-  await kv.del(env, KEYS.refresh, KEYS.access, KEYS.allowed, KEYS.assistant, KEYS.claudeLog, KEYS.apiLog, KEYS.apiKeys, KEYS.joinForm, KEYS.joinSubs, KEYS.joinSent, KEYS.consForm, KEYS.consSubs, KEYS.consAnswered)
+  await kv.del(env, KEYS.refresh, KEYS.access, KEYS.allowed, KEYS.assistant, KEYS.claudeLog, KEYS.apiLog, KEYS.apiKeys, KEYS.joinForm, KEYS.joinSubs, KEYS.joinSent, KEYS.consForm, KEYS.consSubs, KEYS.consAnswered, KEYS.calForm)
   await forget(env, email)
 }
