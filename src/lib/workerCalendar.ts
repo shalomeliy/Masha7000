@@ -10,7 +10,7 @@ export const calendarLinkUrl = (code: string, origin = window.location.origin) =
 export const calendarCodeOf = (pathname: string) => /^\/calendar\/([\w-]{8,64})\/?$/.exec(pathname)?.[1] ?? null
 
 export const calendarMessage = (url: string) =>
-  tx('שלום לכולם, כדי שהמשמרות שלכם יופיעו לבד ביומן בטלפון, נא ללחוץ על הקישור, להקליד את הנייד ולהוסיף ליומן:\n{url}', { url })
+  tx('שלום לכולם, כדי שהמשמרות שלכם יופיעו לבד ביומן בטלפון, נא ללחוץ על הקישור, ללחוץ על השם שלכם ולהוסיף ליומן:\n{url}', { url })
 
 /** The subscription address of one worker's calendar. */
 export const feedUrl = (token: string, origin = window.location.origin) => `${origin}/api/calendar?t=${encodeURIComponent(token)}`
@@ -21,7 +21,7 @@ export const googleAddUrl = (token: string, origin = window.location.origin) => 
 
 const REASONS: Record<string, string> = {
   closed: tx('הקישור הזה כבר סגור. בקש מהמנהל קישור חדש.'),
-  'unknown-phone': tx('המספר הזה לא מופיע אצל המנהל. בדוק שכתבת את הנייד שלך כמו שהמנהל מכיר אותו, או פנה למנהל.'),
+  'unknown-worker': tx('השם הזה כבר לא ברשימה. פנה למנהל.'),
   'too-many': tx('יותר מדי ניסיונות. נסה שוב בעוד שעה.'),
   unavailable: tx('משהו השתבש. נסה שוב בעוד רגע.'),
   'no-session': tx('החיבור במכשיר הזה נגמר. צריך להתחבר שוב.'),
@@ -42,8 +42,12 @@ async function call<T>(init: RequestInit, query = ''): Promise<T> {
 }
 const post = <T>(body: object) => call<T>({ method: 'POST', body: JSON.stringify(body) })
 
-export const readCalendarLink = (code: string) => call<{ open: true }>({ method: 'GET' }, `?c=${encodeURIComponent(code)}`)
-export const joinCalendar = (code: string, phone: string) => post<{ ok: true; firstName: string; token: string }>({ action: 'submit', code, phone })
+export interface CalendarWorker {
+  id: string
+  name: string
+}
+export const readCalendarLink = (code: string) => call<{ open: true; workers: CalendarWorker[] }>({ method: 'GET' }, `?c=${encodeURIComponent(code)}`)
+export const joinCalendar = (code: string, workerId: string) => post<{ ok: true; firstName: string; token: string }>({ action: 'submit', code, workerId })
 /** The manager's side: open (keeps the link and the addresses given out), new link, close. */
 export const openCalendarLink = () => post<{ code: string }>({ action: 'open' })
 export const renewCalendarLink = () => post<{ code: string }>({ action: 'renew' })

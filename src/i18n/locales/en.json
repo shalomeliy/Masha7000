@@ -1760,12 +1760,13 @@
  "הקישור סגור, והיומנים שהעובדים הוסיפו הפסיקו להתעדכן.": "The link is closed, and the calendars the workers added have stopped updating.",
  "יומן לעובדים": "Calendar for workers",
  "יומן לעובדים: שליחת קישור בוואטסאפ": "Calendar for workers: send a link on WhatsApp",
- "כל עובד מקליד את הנייד שלו ומוסיף את המשמרות שלו ליומן בטלפון.": "Each worker types their mobile number and adds their shifts to the calendar on their phone.",
- "כל שינוי בסידור מגיע ליומן שלו לבד, והוא רואה רק את המשמרות של עצמו.": "Every change in the schedule reaches their calendar by itself, and they see only their own shifts.",
- "מקלידים את הנייד, ובלחיצה אחת המשמרות שלך נכנסות ליומן בטלפון. כל שינוי בסידור מגיע ליומן לבד.": "Type your mobile number, and with one tap your shifts go into the calendar on your phone. Every change in the schedule reaches the calendar by itself.",
  "סגירת הקישור": "Close the link",
  "קישור שבו כל עובד מוסיף את המשמרות שלו ליומן בטלפון": "A link where each worker adds their shifts to the calendar on their phone",
- "שולחים את הקישור לקבוצה. כל עובד מקליד את הנייד שלו ומוסיף ליומן בטלפון את המשמרות שלו: מקום, תיאור העבודה ושעות. שינוי בסידור מגיע ליומן שלו לבד, בדרך כלל תוך כמה שעות.": "Send the link to the group. Each worker types their mobile number and adds their shifts to the calendar on their phone: place, job description and hours. A change in the schedule reaches their calendar by itself, usually within a few hours.",
- "שולחים לעובדים בוואטסאפ קישור אחד. כל עובד מקליד את הנייד שלו, והמשמרות שלו נכנסות ליומן בטלפון ומתעדכנות לבד כשהסידור משתנה. כל עובד רואה רק את המשמרות של עצמו.": "Send workers one link on WhatsApp. Each worker types their mobile number, and their shifts go into the calendar on their phone and update by themselves when the schedule changes. Each worker sees only their own shifts.",
- "שלום לכולם, כדי שהמשמרות שלכם יופיעו לבד ביומן בטלפון, נא ללחוץ על הקישור, להקליד את הנייד ולהוסיף ליומן:\n{url}": "Hi everyone, so that your shifts show up by themselves in the calendar on your phone, please tap the link, type your mobile number and add to the calendar:\n{url}"
+ "השם הזה כבר לא ברשימה. פנה למנהל.": "This name is no longer on the list. Ask the manager.",
+ "כל עובד לוחץ על השם שלו ומוסיף את המשמרות שלו ליומן בטלפון.": "Each worker presses their own name and adds their shifts to the calendar on their phone.",
+ "כל שינוי בסידור מגיע ליומן שלו לבד.": "Every change in the schedule reaches their calendar by itself.",
+ "לוחצים על השם שלך, ובלחיצה אחת המשמרות שלך נכנסות ליומן בטלפון. כל שינוי בסידור מגיע ליומן לבד.": "Press your name, and with one tap your shifts go into the calendar on your phone. Every change in the schedule reaches the calendar by itself.",
+ "שולחים את הקישור לקבוצה. כל עובד לוחץ על השם שלו ומוסיף ליומן בטלפון את המשמרות שלו: מקום, תיאור העבודה ושעות. כל מי שמקבל את הקישור רואה את רשימת השמות ויכול לבחור כל אחד, אז שולחים אותו רק לקבוצת העובדים. שינוי בסידור מגיע ליומן שלו לבד, בדרך כלל תוך כמה שעות.": "Send the link to the group. Each worker presses their own name and adds their shifts to the calendar on their phone: place, job description and hours. Anyone who gets the link sees the list of names and can pick anyone, so send it only to the workers' group. A change in the schedule reaches their calendar by itself, usually within a few hours.",
+ "שולחים לעובדים בוואטסאפ קישור אחד. כל עובד לוחץ על השם שלו, והמשמרות שלו נכנסות ליומן בטלפון ומתעדכנות לבד כשהסידור משתנה.": "Send workers one link on WhatsApp. Each worker presses their own name, and their shifts go into the calendar on their phone and update by themselves when the schedule changes.",
+ "שלום לכולם, כדי שהמשמרות שלכם יופיעו לבד ביומן בטלפון, נא ללחוץ על הקישור, ללחוץ על השם שלכם ולהוסיף ליומן:\n{url}": "Hi everyone, so that your shifts show up by themselves in the calendar on your phone, please tap the link, press your name and add to the calendar:\n{url}"
 }

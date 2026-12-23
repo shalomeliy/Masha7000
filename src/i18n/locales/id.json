@@ -1760,12 +1760,13 @@
  "הקישור סגור, והיומנים שהעובדים הוסיפו הפסיקו להתעדכן.": "Tautan ditutup, dan kalender yang ditambahkan karyawan berhenti diperbarui.",
  "יומן לעובדים": "Kalender untuk karyawan",
  "יומן לעובדים: שליחת קישור בוואטסאפ": "Kalender untuk karyawan: kirim tautan lewat WhatsApp",
- "כל עובד מקליד את הנייד שלו ומוסיף את המשמרות שלו ליומן בטלפון.": "Setiap karyawan mengetik nomor ponselnya dan menambahkan shift-nya ke kalender di ponselnya.",
- "כל שינוי בסידור מגיע ליומן שלו לבד, והוא רואה רק את המשמרות של עצמו.": "Setiap perubahan jadwal sampai ke kalendernya sendiri, dan ia hanya melihat shift miliknya.",
- "מקלידים את הנייד, ובלחיצה אחת המשמרות שלך נכנסות ליומן בטלפון. כל שינוי בסידור מגיע ליומן לבד.": "Ketik nomor ponsel Anda, dan dengan satu ketukan shift Anda masuk ke kalender di ponsel. Setiap perubahan jadwal sampai ke kalender dengan sendirinya.",
  "סגירת הקישור": "Tutup tautan",
  "קישור שבו כל עובד מוסיף את המשמרות שלו ליומן בטלפון": "Tautan tempat setiap karyawan menambahkan shift-nya ke kalender di ponselnya",
- "שולחים את הקישור לקבוצה. כל עובד מקליד את הנייד שלו ומוסיף ליומן בטלפון את המשמרות שלו: מקום, תיאור העבודה ושעות. שינוי בסידור מגיע ליומן שלו לבד, בדרך כלל תוך כמה שעות.": "Kirim tautan ke grup. Setiap karyawan mengetik nomor ponselnya dan menambahkan shift-nya ke kalender di ponsel: tempat, deskripsi pekerjaan, dan jam. Perubahan jadwal sampai ke kalendernya sendiri, biasanya dalam beberapa jam.",
- "שולחים לעובדים בוואטסאפ קישור אחד. כל עובד מקליד את הנייד שלו, והמשמרות שלו נכנסות ליומן בטלפון ומתעדכנות לבד כשהסידור משתנה. כל עובד רואה רק את המשמרות של עצמו.": "Kirim satu tautan ke karyawan lewat WhatsApp. Setiap karyawan mengetik nomor ponselnya, lalu shift-nya masuk ke kalender di ponsel dan diperbarui sendiri saat jadwal berubah. Setiap orang hanya melihat shift miliknya.",
- "שלום לכולם, כדי שהמשמרות שלכם יופיעו לבד ביומן בטלפון, נא ללחוץ על הקישור, להקליד את הנייד ולהוסיף ליומן:\n{url}": "Halo semuanya, agar shift Anda muncul sendiri di kalender ponsel, ketuk tautan, ketik nomor ponsel, lalu tambahkan ke kalender:\n{url}"
+ "השם הזה כבר לא ברשימה. פנה למנהל.": "Nama ini sudah tidak ada di daftar. Tanyakan ke manajer.",
+ "כל עובד לוחץ על השם שלו ומוסיף את המשמרות שלו ליומן בטלפון.": "Setiap karyawan mengetuk namanya sendiri dan menambahkan shift-nya ke kalender di ponselnya.",
+ "כל שינוי בסידור מגיע ליומן שלו לבד.": "Setiap perubahan jadwal sampai ke kalendernya sendiri.",
+ "לוחצים על השם שלך, ובלחיצה אחת המשמרות שלך נכנסות ליומן בטלפון. כל שינוי בסידור מגיע ליומן לבד.": "Ketuk nama Anda, dan dengan satu ketukan shift Anda masuk ke kalender di ponsel. Setiap perubahan jadwal sampai ke kalender dengan sendirinya.",
+ "שולחים את הקישור לקבוצה. כל עובד לוחץ על השם שלו ומוסיף ליומן בטלפון את המשמרות שלו: מקום, תיאור העבודה ושעות. כל מי שמקבל את הקישור רואה את רשימת השמות ויכול לבחור כל אחד, אז שולחים אותו רק לקבוצת העובדים. שינוי בסידור מגיע ליומן שלו לבד, בדרך כלל תוך כמה שעות.": "Kirim tautan ke grup. Setiap karyawan mengetuk namanya sendiri dan menambahkan shift-nya ke kalender di ponsel: tempat, deskripsi pekerjaan, dan jam. Siapa pun yang menerima tautan melihat daftar nama dan bisa memilih siapa saja, jadi kirim hanya ke grup karyawan. Perubahan jadwal sampai ke kalendernya sendiri, biasanya dalam beberapa jam.",
+ "שולחים לעובדים בוואטסאפ קישור אחד. כל עובד לוחץ על השם שלו, והמשמרות שלו נכנסות ליומן בטלפון ומתעדכנות לבד כשהסידור משתנה.": "Kirim satu tautan ke karyawan lewat WhatsApp. Setiap karyawan mengetuk namanya sendiri, lalu shift-nya masuk ke kalender di ponsel dan diperbarui sendiri saat jadwal berubah.",
+ "שלום לכולם, כדי שהמשמרות שלכם יופיעו לבד ביומן בטלפון, נא ללחוץ על הקישור, ללחוץ על השם שלכם ולהוסיף ליומן:\n{url}": "Halo semuanya, agar shift Anda muncul sendiri di kalender ponsel, ketuk tautan, ketuk nama Anda, lalu tambahkan ke kalender:\n{url}"
 }

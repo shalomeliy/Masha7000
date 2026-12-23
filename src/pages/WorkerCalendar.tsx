@@ -1,46 +1,39 @@
 import { useEffect, useState } from 'react'
 import { CalendarPlus, CheckCircle2, Copy, Loader2 } from 'lucide-react'
 import { tx } from '../i18n'
-import { Field, inputClass } from '../components/Sheet'
-import { isIsraeliMobile } from '../lib/catalog'
-import { savedPhone, savePhone } from '../lib/constraintForm'
-import { feedUrl, googleAddUrl, joinCalendar, readCalendarLink, webcalUrl } from '../lib/workerCalendar'
+import { inputClass } from '../components/Sheet'
+import { feedUrl, googleAddUrl, joinCalendar, readCalendarLink, webcalUrl, type CalendarWorker } from '../lib/workerCalendar'
 
 // The page a worker opens from the WhatsApp link: the mobile number picks the worker, then the shifts
 // are added to the phone's calendar by address and stay up to date by themselves. No sign-in.
 
 export function WorkerCalendar({ code }: { code: string }) {
-  const [open, setOpen] = useState<boolean | null>(null)
+  const [workers, setWorkers] = useState<CalendarWorker[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [phone, setPhone] = useState(savedPhone)
+  const [query, setQuery] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState<string | null>(null)
   const [done, setDone] = useState<{ name: string; token: string } | null>(null)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
     document.title = tx('המשמרות שלי ביומן')
     readCalendarLink(code).then(
-      () => setOpen(true),
+      (r) => setWorkers(r.workers),
       (e: Error) => setLoadError(e.message),
     )
   }, [code])
 
-  const send = async () => {
-    if (!isIsraeliMobile(phone)) {
-      setError(tx('הטלפון הנייד לא תקין. צריך 10 ספרות שמתחילות ב-05, למשל 050-1234567'))
-      return
-    }
+  const pick = async (w: CalendarWorker) => {
     setError(null)
-    setBusy(true)
+    setBusy(w.id)
     try {
-      const r = await joinCalendar(code, phone)
-      savePhone(phone)
+      const r = await joinCalendar(code, w.id)
       setDone({ name: r.firstName, token: r.token })
     } catch (e) {
       setError((e as Error).message)
     } finally {
-      setBusy(false)
+      setBusy(null)
     }
   }
 
@@ -59,7 +52,7 @@ export function WorkerCalendar({ code }: { code: string }) {
         <p role="alert" className="text-slate-300">{loadError}</p>
       </main>
     )
-  if (!open)
+  if (!workers)
     return (
       <main className="flex min-h-full items-center justify-center gap-2 text-slate-400">
         <Loader2 className="animate-spin" size={20} aria-hidden />
@@ -89,20 +82,25 @@ export function WorkerCalendar({ code }: { code: string }) {
       </main>
     )
 
+  const shown = workers.filter((w) => w.name.includes(query.trim()))
   return (
-    <main className="mx-auto max-w-md space-y-5 px-4 pb-16 pt-6">
+    <main className="mx-auto max-w-md space-y-4 px-4 pb-16 pt-6">
       <header className="space-y-1">
         <h1 className="text-2xl font-bold">{tx('המשמרות שלי ביומן')}</h1>
-        <p className="text-sm text-slate-400">{tx('מקלידים את הנייד, ובלחיצה אחת המשמרות שלך נכנסות ליומן בטלפון. כל שינוי בסידור מגיע ליומן לבד.')}</p>
+        <p className="text-sm text-slate-400">{tx('לוחצים על השם שלך, ובלחיצה אחת המשמרות שלך נכנסות ליומן בטלפון. כל שינוי בסידור מגיע ליומן לבד.')}</p>
       </header>
-      <Field label={tx('הטלפון הנייד שלך (חובה)')} hint={tx('אותו מספר שיש למנהל. לפיו הוא יודע שזה אתה.')}>
-        <input type="tel" dir="ltr" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={`${inputClass} text-right`} />
-      </Field>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tx('חיפוש')} aria-label={tx('חיפוש')} className={inputClass} />
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
-      <button type="button" disabled={busy} onClick={send} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-600 font-semibold text-white disabled:opacity-50">
-        {busy && <Loader2 className="animate-spin" size={18} aria-hidden />}
-        {tx('המשך')}
-      </button>
+      <ul className="space-y-2">
+        {shown.map((w) => (
+          <li key={w.id}>
+            <button type="button" disabled={busy !== null} onClick={() => pick(w)} className="flex min-h-12 w-full items-center justify-between gap-2 rounded-xl border border-slate-700 px-4 text-start font-medium text-slate-100 active:bg-slate-800 disabled:opacity-50">
+              {w.name}
+              {busy === w.id && <Loader2 className="animate-spin" size={18} aria-hidden />}
+            </button>
+          </li>
+        ))}
+      </ul>
     </main>
   )
 }

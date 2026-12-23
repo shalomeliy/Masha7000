@@ -11,13 +11,13 @@ import { isCustomerId, linkFormCode, ROOT, teamKeys, teamOfFormCode, unlinkFormC
 import * as store from '../v1/store.js'
 
 // The workers' calendar link: the manager shares one link (/calendar/<code>) in the workers' WhatsApp
-// group. A worker types their mobile number there (the number picks them from the workers in the
-// manager's Drive, the server reads it itself) and gets a private subscription address. Their calendar
+// group. A worker presses their own name there (the names come from the workers in the manager's
+// Drive, read by the server; a mobile number also works) and gets a private subscription address. Their calendar
 // app (Google, iPhone, Outlook) subscribes to it and keeps their own shifts up to date by itself.
 //
-// GET  /api/calendar?c=<code>                  public: is the link open (404 when closed)
+// GET  /api/calendar?c=<code>                  public: { workers: [{ id, name }] }, 404 when closed
 // GET  /api/calendar?t=<token>                 public: the worker's calendar (ICS), 404 when the link is closed or renewed
-// POST /api/calendar { action: 'submit', code, phone }              public: { firstName, token }
+// POST /api/calendar { action: 'submit', code, workerId | phone }   public: { firstName, token }
 // POST /api/calendar { action: 'open' | 'close' | 'status' | 'renew' }   signed-in managers
 //
 // Per-team, as the other forms (api/_lib/team.ts): a manager's action uses his session's team, a
@@ -81,9 +81,15 @@ export const GET = guarded(async (req: Request) => {
   if (tokenText) return feed(env, req, tokenText)
   if (await overLimit(env, 'calRead', clientIp(req))) return json({ reason: 'too-many' }, 429)
   const code = params.get('c')
-  const form = await readForm(env, teamKeys(await teamOfFormCode(env, 'cal', code)))
+  const teamId = await teamOfFormCode(env, 'cal', code)
+  const form = await readForm(env, teamKeys(teamId))
   if (!form || !code || code !== form.code) return json({ reason: 'closed' }, 404)
-  return json({ open: true })
+  // The names the worker picks from (the manager's choice, 2026-12-23): active workers, full name, nothing else.
+  const drive = await teamToken(env, teamId)
+  if (!('token' in drive)) return json({ reason: 'unavailable' }, 503)
+  const list = (await store.workers(new Drive(drive.token))).filter((w) => w.status !== 'inactive')
+  const workers = list.map((w) => ({ id: w.id, name: `${w.firstName} ${w.lastName}`.trim() })).filter((w) => w.name).sort((a, b) => a.name.localeCompare(b.name, 'he'))
+  return json({ open: true, workers })
 })
 
 export const POST = guarded(async (req: Request) => {
@@ -98,13 +104,14 @@ export const POST = guarded(async (req: Request) => {
     const teamId = await teamOfFormCode(env, 'cal', body.code)
     const form = await readForm(env, teamKeys(teamId))
     if (!form || body.code !== form.code) return json({ reason: 'closed' }, 404)
-    const phone = phoneDigits(body.phone)
-    if (!/^05\d{8}$/.test(phone)) return json({ reason: 'unknown-phone' }, 404)
     const drive = await teamToken(env, teamId)
     if (!('token' in drive)) return json({ reason: 'unavailable' }, 503)
-    const found = (await store.workers(new Drive(drive.token))).filter((w) => w.status !== 'inactive' && phoneDigits(w.mobilePhone) === phone)
+    const all = (await store.workers(new Drive(drive.token))).filter((w) => w.status !== 'inactive')
+    // The worker picks their own name (the manager's choice, 2026-12-23); a mobile number still works.
+    const phone = phoneDigits(body.phone)
+    const found = typeof body.workerId === 'string' ? all.filter((w) => w.id === body.workerId) : /^05\d{8}$/.test(phone) ? all.filter((w) => phoneDigits(w.mobilePhone) === phone) : []
     // Two workers with one number: refuse rather than guess whose calendar it is.
-    if (found.length !== 1) return json({ reason: 'unknown-phone' }, 404)
+    if (found.length !== 1) return json({ reason: 'unknown-worker' }, 404)
     return json({ ok: true, firstName: found[0].firstName, token: makeFeedToken(env.sessionKey, teamId, found[0].id, form.epoch) })
   }
 
