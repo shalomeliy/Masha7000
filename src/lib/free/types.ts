@@ -23,12 +23,18 @@ export interface PendingJob {
   pinned?: string[] // "מתי יוסי וניר פנויים" (src/lib/freeDates.ts): the answer leads to the days they are free
 }
 
+/** The jobs (ids, the one asked about first) that still lack a place or a description: "תשלים חוסרים" asks about them one by one. */
+export interface PendingFill {
+  ids: string[]
+}
+
 export type Local =
   | { kind: 'open'; screen: Screen; hint?: Hint; text: string }
   | { kind: 'say'; text: string }
   | { kind: 'propose'; proposal: Proposal }
   | { kind: 'advise'; spoken: string; options: SolverOption[]; extra: Edits; extraText: string }
   | { kind: 'ask'; question: string; pending: PendingJob }
+  | { kind: 'fill'; question: string; pending: PendingFill }
   | { kind: 'which'; question: string; pending: PendingWho }
   | { kind: 'whichCar'; question: string; pending: PendingCar }
   | null

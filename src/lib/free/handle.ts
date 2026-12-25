@@ -10,13 +10,14 @@ import { learnedSick } from './sick'
 import { newWorker } from './newWorker'
 import { moveJob } from './move'
 import { carToJob } from './carEdits'
+import { fillGaps } from './fillGaps'
 
 // ---- Handling a sentence ----
 
 /** The first sentence of a conversation: handled here, or null for Claude. */
 export function handleFree(text: string, d: AppData, L: Learned, now = new Date()): Local {
   // Read before layer 1: "לא יכול" and "לא בוצעה" are values here, not corrections.
-  const done = fixed(text, d, now) ?? newWorker(text, d, now) ?? moveJob(text, d, L, now) ?? absence(text, d, L, now) ?? closeJob(text, d, L, now) ?? assignToJob(text, d, L, now)
+  const done = fixed(text, d, now) ?? fillGaps(text, d, now) ?? newWorker(text, d, now) ?? moveJob(text, d, L, now) ?? absence(text, d, L, now) ?? closeJob(text, d, L, now) ?? assignToJob(text, d, L, now)
   if (done) return done
   // Layer 1 of the templates: corrections inside the sentence, a start time, labels and filler.
   const n = normalize(text, reader(d, L, now))

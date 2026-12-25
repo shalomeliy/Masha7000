@@ -1791,5 +1791,7 @@
  "עבודות ללא שיבוץ מלא": "Jobs not fully staffed",
  "עבודות עם פרטים חסרים": "Jobs with missing details",
  "חסר מיקום": "No place",
- "חסר תיאור עבודה": "No job description"
+ "חסר תיאור עבודה": "No job description",
+ "הכפתור הכתום בכותרת מראה כמה עבודות דורשות טיפול: עבודות שמחכות ליום, עבודות בלי שיבוץ מלא ועבודות בלי מיקום או תיאור. לוחצים על עבודה ברשימה כדי לפתוח אותה.": "The orange button in the header shows how many jobs need attention: jobs waiting for a day, jobs not fully staffed and jobs with no place or description. Tap a job in the list to open it.",
+ "תשלים חוסרים": "Complete the gaps"
 }

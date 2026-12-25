@@ -1791,5 +1791,7 @@
  "עבודות ללא שיבוץ מלא": "Missions sans équipe complète",
  "עבודות עם פרטים חסרים": "Missions avec des informations manquantes",
  "חסר מיקום": "Lieu manquant",
- "חסר תיאור עבודה": "Description de la mission manquante"
+ "חסר תיאור עבודה": "Description de la mission manquante",
+ "הכפתור הכתום בכותרת מראה כמה עבודות דורשות טיפול: עבודות שמחכות ליום, עבודות בלי שיבוץ מלא ועבודות בלי מיקום או תיאור. לוחצים על עבודה ברשימה כדי לפתוח אותה.": "Le bouton orange de l'en-tête indique combien de missions demandent de l'attention : missions en attente d'un jour, sans équipe complète, sans lieu ou sans description. Touchez une mission de la liste pour l'ouvrir.",
+ "תשלים חוסרים": "Complète les manques"
 }

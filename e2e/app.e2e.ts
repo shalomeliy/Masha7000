@@ -379,3 +379,32 @@ test('equipment: examples are added only after a confirmation, found by search, 
   await tab(page, 'ציוד').click()
   await expect(page.getByText('E2E מסור')).toBeVisible()
 })
+
+// "תשלים חוסרים" (owner, 2026-12-25): free, never Claude. A job with no crew gets one automatic-assignment read-back;
+// with everything staffed Shali asks about a missing detail, and the answer is its own read-back.
+test('"תשלים חוסרים" assigns the empty jobs, then asks about a missing detail', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    sessionStorage.clear()
+    localStorage.setItem('dev.mockDrive', '1')
+  })
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await page.evaluate(() => {
+    const files = JSON.parse(sessionStorage.getItem('dev.mockDrive.files') ?? '[]')
+    const d = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)
+    const m = d.slice(0, 7)
+    const body = JSON.stringify([{ id: 'a1', date: d, shiftDefinitionId: 's1', location: 'ערד', jobDescription: '', staffing: [{ count: 1, certificationIds: [] }], crew: [] }])
+    files.push([`shifts-${m}.json`, { id: 'id-sh', name: `shifts-${m}.json`, version: 1, body }])
+    sessionStorage.setItem('dev.mockDrive.files', JSON.stringify(files))
+  })
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await page.getByRole('button', { name: 'השתקת המיקרופון שלי' }).click()
+  const line = page.getByPlaceholder('אפשר גם להקליד')
+  await line.fill('תשלים חוסרים')
+  await page.getByRole('button', { name: 'שלח' }).click()
+  // Free (the counter), and a read-back waits for the manager's yes.
+  await expect(page.getByText('1 פקודות בחינם, 0 דרך Claude')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'אשר' })).toBeVisible()
+})

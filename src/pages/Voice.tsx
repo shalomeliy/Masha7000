@@ -13,7 +13,7 @@ import type { Edits } from '../lib/assistantEdits'
 import { optionsText, preferenceLesson, solve, type OptionKind, type Problem, type SolverOption } from '../lib/solvers'
 import { AssistantTimeoutError, askAssistant, fetchBudget, userTurn, type AssistantAnswer, type Budget, type Turn } from '../lib/assistantApi'
 import { realAssistantOn, setRealAssistant } from '../dev/realAssistant'
-import { carFix, claudePart, continueCar, continueJob, continueWho, countTurn, exampleAction, handleFree, knownResult, learn, mergeProposals, pickedOption, sickPlan, splitFree, usage, whyNotFree, type Local, type PendingCar, type PendingJob, type PendingWho } from '../lib/freeCommands'
+import { carFix, claudePart, continueCar, continueFill, continueJob, continueWho, countTurn, exampleAction, handleFree, knownResult, learn, mergeProposals, pickedOption, sickPlan, splitFree, usage, whyNotFree, type Local, type PendingCar, type PendingFill, type PendingJob, type PendingWho } from '../lib/freeCommands'
 import { saveEntry, type ClaudeLogEntry, type LogOutcome } from '../lib/claudeLog'
 import { useDriveList } from '../lib/data/useDriveList'
 import { HINTS, showHint, type Hint } from '../lib/hint'
@@ -118,6 +118,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   const solved = useRef<{ problem: Problem['kind']; options: SolverOption[] } | null>(null) // the planner's last options
   const asked = useRef<string[]>([]) // what the manager said in this conversation, for the example kept on a yes
   const last = useRef<AssistantAnswer | null>(null)
+  const pendingFill = useRef<PendingFill | null>(null) // "תשלים חוסרים": the job whose missing detail was asked
   const pendingJob = useRef<PendingJob | null>(null) // a job being opened here, free, waiting for a missing detail
   const pendingWho = useRef<PendingWho | null>(null) // a name close to two workers, waiting for "which one"
   const pendingCar = useRef<PendingCar | null>(null) // two vehicles that fit what was said, waiting for "which one"
@@ -217,6 +218,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     last.current = null
     asked.current = []
     pendingJob.current = null
+    pendingFill.current = null
     pendingWho.current = null
     pendingCar.current = null
     fromFree.current = false
@@ -488,6 +490,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
       // The answer to "למי התכוונת": the first sentence again, with the worker picked, as if said that way.
       const waitingWho = pendingWho.current
       const waitingJob = pendingJob.current
+      const waitingFill = pendingFill.current
       const waitingCar = pendingCar.current
       const who = waitingWho ? continueWho(text, waitingWho, data, learned, now) : null
       if (who) asked.current = [who.text]
@@ -496,17 +499,19 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
       if (car && !waitingCar?.base) asked.current = [car.text]
       // A vehicle said while a proposal made here waits ("לא, רכב 812"): the same proposal with it, free.
       const fix = !waitingCar && proposal && fromFree.current ? carFix(text, proposal, data, learned, now) : null
-      const local = who ? who.local : car ? car.local : fix ? fix : waitingWho || waitingCar ? null : waitingJob ? continueJob(text, waitingJob, data, learned, now) : asked.current.length === 1 ? handleFree(text, data, learned, now) : null
+      const local = who ? who.local : car ? car.local : fix ? fix : waitingWho || waitingCar ? null : waitingFill ? continueFill(text, waitingFill, data, learned, now) : waitingJob ? continueJob(text, waitingJob, data, learned, now) : asked.current.length === 1 ? handleFree(text, data, learned, now) : null
       pendingWho.current = null
       pendingCar.current = null
+      pendingFill.current = null
       if (actFree(local)) return
       // One long sentence with several requests: the known ones here, free; only the rest to Claude.
-      if (!local && !waitingWho && !waitingJob && asked.current.length === 1 && actSplit(text, learned, now)) return
+      if (!local && !waitingWho && !waitingJob && !waitingFill && asked.current.length === 1 && actSplit(text, learned, now)) return
       // Why it was not done free, for the log (the developer teaches the next action from it).
       const why = whyNotFree(asked.current[0], data, learned, now)
       if (local?.kind === 'propose') logStart(`a free proposal failed the checks: ${proposalErrors(local.proposal, data).join('; ')}`, why.understood)
       else if (waitingWho) logStart('the answer to "which worker did you mean" was not understood', why.understood)
       else if (waitingCar) logStart('the answer to "which vehicle" was not understood', why.understood)
+      else if (waitingFill) logStart('the answer to the free question about a job\'s missing detail was not understood', why.understood)
       else if (waitingJob) logStart(`the answer to the free question about the job's ${waitingJob.missing[0]} was not understood`, why.understood)
       else if (asked.current.length > 1) logStart('a later sentence of a conversation that started free', why.understood)
       else logStart(why.reason, why.understood)
@@ -585,6 +590,10 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
       // A proposal being corrected waits in the question; the answer makes it again.
       pendingCar.current = local.pending
       setProposal(null)
+      setTalking(true)
+      say(local.question)
+    } else if (local.kind === 'fill') {
+      pendingFill.current = local.pending
       setTalking(true)
       say(local.question)
     } else if (local.kind === 'ask') {

@@ -1791,5 +1791,7 @@
  "עבודות ללא שיבוץ מלא": "Trabajos sin equipo completo",
  "עבודות עם פרטים חסרים": "Trabajos con datos incompletos",
  "חסר מיקום": "Falta el lugar",
- "חסר תיאור עבודה": "Falta la descripción del trabajo"
+ "חסר תיאור עבודה": "Falta la descripción del trabajo",
+ "הכפתור הכתום בכותרת מראה כמה עבודות דורשות טיפול: עבודות שמחכות ליום, עבודות בלי שיבוץ מלא ועבודות בלי מיקום או תיאור. לוחצים על עבודה ברשימה כדי לפתוח אותה.": "El botón naranja del encabezado muestra cuántos trabajos necesitan atención: trabajos que esperan un día, sin equipo completo y sin lugar o descripción. Toca un trabajo de la lista para abrirlo.",
+ "תשלים חוסרים": "Completa los pendientes"
 }
