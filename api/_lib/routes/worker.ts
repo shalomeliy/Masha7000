@@ -10,6 +10,7 @@ import { requireManager } from '../session.js'
 import { isCustomerId, readTeam, ROOT, teamKeys, teamOfFormCode } from '../team.js'
 import type { StoredWorker } from '../v1/normalize.js'
 import * as store from '../v1/store.js'
+import { cleanAnswer, type ConstraintAnswer } from '../constraintForm.js'
 import { readForm } from './calendar.js'
 
 // The worker portal (docs/plans/worker-screens-PLAN.md, stage 1): a worker opens the group link /w/<code>, presses their
@@ -149,6 +150,51 @@ async function shiftsOf(env: Env, who: Who) {
 
 const nameOf = (w: { firstName: string; lastName: string }) => `${w.firstName} ${w.lastName}`.trim()
 
+// "האילוצים שלי" (docs/specs/worker-screens.md, stage 1ב): the worker sees his constraints, and sends next week's
+// answers. Every portal answer waits for the manager (the owner's decision, 2026-12-25): it goes into the same queue
+// as the weekly form's answers from another phone (`disputed`), so the manager's screen already accepts or removes it,
+// and it never reaches the worker's card by itself.
+const MAX_OPEN = 10
+const todayAndNextWeek = () => {
+  const today = israelDay(new Date())
+  const dow = new Date(`${today}T00:00:00Z`).getUTCDay()
+  return { today, nextWeek: addDays(today, 7 - dow) }
+}
+async function myPending(env: Env, who: Who) {
+  const all = await kv.members(env, who.keys.consSubs)
+  const opened = await Promise.all(all.map(async (sealed) => ({ sealed, answer: await open<ConstraintAnswer>(env.sessionKey, sealed) })))
+  return opened.filter((o): o is { sealed: string; answer: ConstraintAnswer } => o.answer !== null && o.answer.portal === true && o.answer.workerId === who.worker.id)
+}
+async function constraintsAction(env: Env, who: Who, body: Record<string, unknown>) {
+  const { today, nextWeek } = todayAndNextWeek()
+  const mine = await myPending(env, who)
+  if (body.action === 'cons-list') {
+    // The manager's notes (a pasted WhatsApp message, dictation) stay with the manager: only the shape of each constraint.
+    const constraints = who.worker.constraints
+      .filter((c) => c.when === 'always' || !c.to || c.to >= today)
+      .map((c) => ({ id: c.id, kind: c.kind ?? null, when: c.when, from: c.from ?? null, to: c.to ?? null, weekdays: c.weekdays ?? null, nightsOnly: c.nightsOnly === true, part: c.part ?? null }))
+    return json({
+      nextWeek,
+      constraints,
+      pending: mine.map(({ answer: a }) => ({ id: a.id, weekStart: a.weekStart, days: a.days, notes: a.notes ?? '' })).sort((a, b) => a.weekStart.localeCompare(b.weekStart)),
+    })
+  }
+  if (body.action === 'cons-cancel') {
+    const found = typeof body.id === 'string' ? mine.find((o) => o.answer.id === body.id) : undefined
+    if (found) await kv.remove(env, who.keys.consSubs, found.sealed)
+    return json({ ok: true })
+  }
+  // cons-week: a new answer for next week replaces this worker's earlier waiting one for the same week.
+  const cleaned = cleanAnswer(body)
+  if (!cleaned) return json({ reason: 'bad-days' }, 400)
+  const earlier = mine.filter((o) => o.answer.weekStart === nextWeek)
+  if (mine.length - earlier.length >= MAX_OPEN) return json({ reason: 'too-many-open' }, 429)
+  const answer: ConstraintAnswer = { id: randomToken(9), at: Date.now(), workerId: who.worker.id, weekStart: nextWeek, ...cleaned, disputed: true, portal: true }
+  await kv.add(env, who.keys.consSubs, await seal(env.sessionKey, answer))
+  for (const o of earlier) await kv.remove(env, who.keys.consSubs, o.sealed)
+  return json({ ok: true, weekStart: nextWeek, id: answer.id })
+}
+
 export const GET = guarded(async (req: Request) => {
   const env = readEnv()
   if (!env) return json({ reason: 'not-configured' }, 503)
@@ -220,7 +266,7 @@ export const POST = guarded(async (req: Request) => {
     return json({ ok: true, status: 'pending', firstName: worker.firstName }, 200, [await made(device)])
   }
 
-  if (body.action === 'seen' || body.action === 'subscribe' || body.action === 'leave') {
+  if (body.action === 'seen' || body.action === 'subscribe' || body.action === 'leave' || body.action === 'cons-list' || body.action === 'cons-week' || body.action === 'cons-cancel') {
     if (await overLimit(env, 'wMe', clientIp(req))) return json({ reason: 'too-many' }, 429)
     const c = await check(env, req)
     if ('refuse' in c) return c.refuse
@@ -231,6 +277,7 @@ export const POST = guarded(async (req: Request) => {
       await kv.remove(env, who.keys.wConn, who.worker.id)
       return json({ ok: true }, 200, [clearCookie(WORKER_COOKIE)])
     }
+    if (body.action === 'cons-list' || body.action === 'cons-week' || body.action === 'cons-cancel') return constraintsAction(env, who, body)
     if (body.action === 'subscribe') return json({ ok: true, token: makeFeedToken(env.sessionKey, who.teamId, who.worker.id, who.epoch) })
     const shiftId = typeof body.shiftId === 'string' ? body.shiftId.slice(0, 80) : ''
     const stamp = typeof body.stamp === 'string' ? body.stamp.slice(0, 20) : ''

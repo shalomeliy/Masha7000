@@ -1843,5 +1843,18 @@
  "ראיתי": "Sudah lihat",
  "שלום {name}": "Halo {name}",
  "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Halo semuanya, ini tempat Anda melihat shift. Tekan tautan, tekan nama Anda, dan tambahkan ke kalender di ponsel:\n{url}",
- "תשלח לעובדים את היומן": "Kirim kalender ke para pekerja"
+ "תשלח לעובדים את היומן": "Kirim kalender ke para pekerja",
+ "{name}: אילוצים מהפורטל": "{name}: batasan dari portal",
+ "אושר": "Disetujui",
+ "אילוצים לשבוע הבא": "Batasan untuk minggu depan",
+ "אין לך אילוצים רשומים.": "Anda tidak punya batasan yang tercatat.",
+ "בוחרים את הימים שאין לך אפשרות לעבוד. המנהל מאשר לפני שזה נכנס.": "Pilih hari-hari Anda tidak bisa bekerja. Manajer menyetujui sebelum masuk.",
+ "ביטול הבקשה": "Batalkan permintaan",
+ "בלשונית \"האילוצים שלי\" העובד רואה את האילוצים שלו ושולח אילוצים לשבוע הבא. הם מופיעים אצלך בעובדים > אילוצים, ונכנסים לכרטיס שלו רק אחרי שתאשר.": "Di tab \"Batasan saya\" pekerja melihat batasannya dan mengirim batasan minggu depan. Muncul di Anda pada Pekerja > Batasan, dan masuk ke kartu pekerja hanya setelah Anda menyetujui.",
+ "האילוצים שלי": "Batasan saya",
+ "העובד שלח מהפורטל אילוצים לשבוע {v}. הם נכנסים לכרטיס שלו רק אחרי שתאשר.": "Pekerja mengirim batasan dari portal untuk minggu {v}. Masuk ke kartunya hanya setelah Anda menyetujui.",
+ "יש לך כבר הרבה בקשות שממתינות למנהל. חכה שיטפל בהן.": "Anda sudah punya banyak permintaan yang menunggu manajer. Tunggu sampai ditangani.",
+ "לשבוע {v} עד {v2}": "Untuk minggu {v} sampai {v2}",
+ "ממתין למנהל": "Menunggu manajer",
+ "נשלח למנהל. זה יופיע כאן כממתין עד שהוא יאשר.": "Dikirim ke manajer. Tampil di sini sebagai menunggu sampai disetujui."
 }

@@ -1843,5 +1843,18 @@
  "ראיתי": "Seen",
  "שלום {name}": "Hello {name}",
  "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Hello everyone, here is your place to see your shifts. Please press the link, press your name, and add them to the calendar on your phone:\n{url}",
- "תשלח לעובדים את היומן": "Send the workers the calendar"
+ "תשלח לעובדים את היומן": "Send the workers the calendar",
+ "{name}: אילוצים מהפורטל": "{name}: constraints from the portal",
+ "אושר": "Approved",
+ "אילוצים לשבוע הבא": "Constraints for next week",
+ "אין לך אילוצים רשומים.": "You have no constraints on record.",
+ "בוחרים את הימים שאין לך אפשרות לעבוד. המנהל מאשר לפני שזה נכנס.": "Choose the days you cannot work. The manager approves before it goes in.",
+ "ביטול הבקשה": "Cancel the request",
+ "בלשונית \"האילוצים שלי\" העובד רואה את האילוצים שלו ושולח אילוצים לשבוע הבא. הם מופיעים אצלך בעובדים > אילוצים, ונכנסים לכרטיס שלו רק אחרי שתאשר.": "In the \"My constraints\" tab the worker sees their constraints and sends constraints for next week. They appear for you in Workers > Constraints, and go into the worker's card only after you approve.",
+ "האילוצים שלי": "My constraints",
+ "העובד שלח מהפורטל אילוצים לשבוע {v}. הם נכנסים לכרטיס שלו רק אחרי שתאשר.": "The worker sent constraints for the week of {v} from the portal. They go into the card only after you approve.",
+ "יש לך כבר הרבה בקשות שממתינות למנהל. חכה שיטפל בהן.": "You already have many requests waiting for the manager. Wait until they are handled.",
+ "לשבוע {v} עד {v2}": "For the week {v} to {v2}",
+ "ממתין למנהל": "Waiting for the manager",
+ "נשלח למנהל. זה יופיע כאן כממתין עד שהוא יאשר.": "Sent to the manager. It shows here as waiting until they approve."
 }

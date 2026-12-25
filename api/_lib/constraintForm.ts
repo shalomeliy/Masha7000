@@ -18,6 +18,8 @@ export interface ConstraintAnswer {
   /** Sent from another phone than the week's first answer for this worker: waits for the manager (accept or remove). */
   disputed?: true
   device?: string
+  /** Sent from the worker portal (api/_lib/routes/worker.ts): always waits for the manager (docs/specs/worker-screens.md). */
+  portal?: true
 }
 
 /** The id a worker's phone keeps for the form; '' when missing or not one. */

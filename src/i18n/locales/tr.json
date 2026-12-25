@@ -1843,5 +1843,18 @@
  "ראיתי": "Gördüm",
  "שלום {name}": "Merhaba {name}",
  "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Herkese merhaba, vardiyalarınızı buradan görebilirsiniz. Bağlantıya basın, adınıza basın ve telefondaki takvime ekleyin:\n{url}",
- "תשלח לעובדים את היומן": "Çalışanlara takvimi gönder"
+ "תשלח לעובדים את היומן": "Çalışanlara takvimi gönder",
+ "{name}: אילוצים מהפורטל": "{name}: portaldan kısıtlamalar",
+ "אושר": "Onaylandı",
+ "אילוצים לשבוע הבא": "Gelecek hafta için kısıtlamalar",
+ "אין לך אילוצים רשומים.": "Kayıtlı kısıtlaman yok.",
+ "בוחרים את הימים שאין לך אפשרות לעבוד. המנהל מאשר לפני שזה נכנס.": "Çalışamayacağın günleri seç. Yönetici onaylamadan geçerli olmaz.",
+ "ביטול הבקשה": "Talebi iptal et",
+ "בלשונית \"האילוצים שלי\" העובד רואה את האילוצים שלו ושולח אילוצים לשבוע הבא. הם מופיעים אצלך בעובדים > אילוצים, ונכנסים לכרטיס שלו רק אחרי שתאשר.": "\"Kısıtlamalarım\" sekmesinde çalışan kısıtlamalarını görür ve gelecek haftanın kısıtlamalarını gönderir. Sende Çalışanlar > Kısıtlamalar içinde görünür ve sen onaylayana kadar çalışanın kartına girmez.",
+ "האילוצים שלי": "Kısıtlamalarım",
+ "העובד שלח מהפורטל אילוצים לשבוע {v}. הם נכנסים לכרטיס שלו רק אחרי שתאשר.": "Çalışan portaldan {v} haftası için kısıtlamalar gönderdi. Sen onaylayana kadar karta girmez.",
+ "יש לך כבר הרבה בקשות שממתינות למנהל. חכה שיטפל בהן.": "Yöneticinin onayını bekleyen birçok talebin var. Bunlar sonuçlanana kadar bekle.",
+ "לשבוע {v} עד {v2}": "{v} ile {v2} haftası için",
+ "ממתין למנהל": "Yöneticiyi bekliyor",
+ "נשלח למנהל. זה יופיע כאן כממתין עד שהוא יאשר.": "Yöneticiye gönderildi. Onaylayana kadar burada beklemede görünür."
 }
