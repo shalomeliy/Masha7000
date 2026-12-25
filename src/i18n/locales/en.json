@@ -1786,5 +1786,10 @@
  "עוד לא בעבודה": "Not in work yet",
  "עוד לא נקראה": "Not read yet",
  "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "In Settings, tap \"Search\" at the top, type a word (for example \"report\" or \"backup\") and only the matching screens show. Tap a result to open that screen.",
- "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Missing a setting? In Settings tap \"Settings request\", write or dictate it, and it is emailed for review. Each request has three icons: received, approved (green) or not approved (red), and moved to work."
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Missing a setting? In Settings tap \"Settings request\", write or dictate it, and it is emailed for review. Each request has three icons: received, approved (green) or not approved (red), and moved to work.",
+ "חוסרים ביומן": "Open items in the calendar",
+ "עבודות ללא שיבוץ מלא": "Jobs not fully staffed",
+ "עבודות עם פרטים חסרים": "Jobs with missing details",
+ "חסר מיקום": "No place",
+ "חסר תיאור עבודה": "No job description"
 }

@@ -24,6 +24,7 @@ import { WeekPlanSheet } from './calendar/WeekPlanSheet'
 import { DailyReport } from './calendar/DailyReport'
 import { EditMark, WorkerDial } from './workers/common'
 import { WaitingJobs } from './ToSchedule'
+import { OpenItems } from './calendar/OpenItems'
 import { jobVehicleText } from '../lib/vehicles'
 import { dayNames, tx } from '../i18n'
 import { CalendarSkeleton } from '../components/Skeleton'
@@ -80,6 +81,11 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
   const shown = (r: ShiftRecord) => !filter || !!gaps.get(r.id)?.kinds.includes(filter)
   // "שבץ את השבוע": open shifts from today on that still have an empty place.
   const toPlan = weekShifts.filter((r) => !r.closure && r.date >= today && gaps.get(r.id)?.missing.length)
+  // Open jobs from today on that need something (the header button): not fully staffed, or with no place or no description.
+  const openAhead = records.filter((r) => !r.closure && r.date >= today)
+  const unfilled = openAhead.filter((r) => shiftGaps(r, gapCtx).missing.length > 0)
+  const noDetails = openAhead.filter((r) => !r.location.trim() || !r.jobDescription.trim())
+  const openFromList = (r: ShiftRecord) => setEditing(r)
   const changeWeek = (start: string) => (setWeekStart(start), setFilter(null))
 
   const drop = async (day: string) => {
@@ -115,7 +121,7 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
         {!failed && !loading && (
           <div className="flex shrink-0 items-center gap-1.5">
             {/* Jobs still waiting for a day (until 2026-11-13 the "לשיבוץ" tab): a button with their number, the list opens in a sheet. */}
-            {isOn('jobClosing') && <WaitingJobs compact />}
+            <WaitingJobs compact hideWaiting={!isOn('jobClosing')} extra={<OpenItems unfilled={unfilled} noDetails={noDetails} onOpen={openFromList} />} extraCount={unfilled.length + noDetails.length} />
             {onOpenJournal && (
               <button
                 type="button"

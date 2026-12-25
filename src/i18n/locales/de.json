@@ -1786,5 +1786,10 @@
  "עוד לא בעבודה": "Noch nicht in Arbeit",
  "עוד לא נקראה": "Noch nicht gelesen",
  "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Tippe in den Einstellungen oben auf \"Suche\", gib ein Wort ein (zum Beispiel \"Bericht\" oder \"Sicherung\"), dann siehst du nur die passenden Bildschirme. Tippe auf ein Ergebnis, um ihn zu öffnen.",
- "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Fehlt eine Einstellung? Tippe in den Einstellungen auf \"Einstellungswunsch\", schreibe oder diktiere ihn, und er wird per E-Mail zur Prüfung geschickt. Jeder Wunsch hat drei Symbole: eingegangen, genehmigt (grün) oder nicht genehmigt (rot), und in Arbeit genommen."
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Fehlt eine Einstellung? Tippe in den Einstellungen auf \"Einstellungswunsch\", schreibe oder diktiere ihn, und er wird per E-Mail zur Prüfung geschickt. Jeder Wunsch hat drei Symbole: eingegangen, genehmigt (grün) oder nicht genehmigt (rot), und in Arbeit genommen.",
+ "חוסרים ביומן": "Offene Punkte im Kalender",
+ "עבודות ללא שיבוץ מלא": "Aufträge ohne volle Besetzung",
+ "עבודות עם פרטים חסרים": "Aufträge mit fehlenden Angaben",
+ "חסר מיקום": "Ort fehlt",
+ "חסר תיאור עבודה": "Beschreibung fehlt"
 }

@@ -1786,5 +1786,10 @@
  "עוד לא בעבודה": "Pas encore en travail",
  "עוד לא נקראה": "Pas encore lue",
  "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Dans les réglages, touchez \"Rechercher\" en haut, tapez un mot (par exemple \"rapport\" ou \"sauvegarde\") et seuls les écrans correspondants s'affichent. Touchez un résultat pour ouvrir l'écran.",
- "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Il vous manque un réglage ? Dans les réglages, touchez \"Demande de réglage\", écrivez ou dictez, et elle est envoyée par e-mail pour examen. Chaque demande a trois icônes : reçue, approuvée (vert) ou non approuvée (rouge), et passée en travail."
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Il vous manque un réglage ? Dans les réglages, touchez \"Demande de réglage\", écrivez ou dictez, et elle est envoyée par e-mail pour examen. Chaque demande a trois icônes : reçue, approuvée (vert) ou non approuvée (rouge), et passée en travail.",
+ "חוסרים ביומן": "Points ouverts du calendrier",
+ "עבודות ללא שיבוץ מלא": "Missions sans équipe complète",
+ "עבודות עם פרטים חסרים": "Missions avec des informations manquantes",
+ "חסר מיקום": "Lieu manquant",
+ "חסר תיאור עבודה": "Description de la mission manquante"
 }

@@ -1,6 +1,7 @@
 import { tx } from '../i18n'
 import { useFeatures } from '../lib/data/useFeatures'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { CalendarPlus, Trash2 } from 'lucide-react'
 import { DictationField } from '../components/DictationField'
 import { DriveError } from '../components/DriveError'
@@ -29,7 +30,8 @@ import { jobVehicleText } from '../lib/vehicles'
 // calendar, and the manager's list of postpone reasons (Settings). Until 2026-11-13 they had their own
 // bottom tab, "לשיבוץ"; the user removed it, and the jobs kept in the file show in the calendar.
 
-export function WaitingJobs({ compact }: { compact?: boolean } = {}) {
+// `extra`/`extraCount` (compact only): other open items of the calendar (jobs not fully staffed, jobs with missing details) shown above the waiting jobs in the same sheet.
+export function WaitingJobs({ compact, extra, extraCount = 0, hideWaiting }: { compact?: boolean; extra?: ReactNode; extraCount?: number; hideWaiting?: boolean } = {}) {
   const jobs = useDriveList('pendingJobs')
   const workers = useDriveList('workers')
   const reasons = useDriveList('postponeReasons')
@@ -39,12 +41,12 @@ export function WaitingJobs({ compact }: { compact?: boolean } = {}) {
   const vehicles = useDriveList('vehicles')
   const { isOn } = useFeatures()
   // Newest first: the job added last is on top.
-  const waiting = jobs.items.filter((j) => isWaiting(j, shifts.items)).sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
+  const waiting = hideWaiting ? [] : jobs.items.filter((j) => isWaiting(j, shifts.items)).sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
   const [editing, setEditing] = useState<PendingJob | null>(null)
   const [scheduling, setScheduling] = useState<ShiftRecord | null>(null)
   const [listOpen, setListOpen] = useState(false)
 
-  if (!waiting.length) return null
+  if (!waiting.length && !(compact && extraCount)) return null
   const title = waiting.length === 1 ? tx('עבודה אחת מחכה ליום') : tx('{n} עבודות מחכות ליום', { n: waiting.length })
   const list = (
         <ul className={compact ? 'space-y-2' : 'space-y-2 px-3 pb-3'}>
@@ -90,19 +92,27 @@ export function WaitingJobs({ compact }: { compact?: boolean } = {}) {
       {compact ? (
         <button
           type="button"
-          aria-label={title}
+          aria-label={extraCount ? tx('חוסרים ביומן') : title}
           onClick={() => setListOpen(true)}
           className="relative flex size-11 items-center justify-center rounded-xl border border-amber-500 bg-amber-500/15 text-amber-200"
         >
           <CalendarPlus size={20} aria-hidden />
           <span aria-hidden className="absolute -end-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[11px] font-bold text-slate-950">
-            {waiting.length}
+            {waiting.length + extraCount}
           </span>
         </button>
       ) : null}
       {compact && (
-        <Sheet open={listOpen} title={title} onClose={() => setListOpen(false)}>
-          {list}
+        <Sheet open={listOpen} title={extraCount ? tx('חוסרים ביומן') : title} onClose={() => setListOpen(false)}>
+          <div className="space-y-4">
+            {extra}
+            {waiting.length > 0 && (
+              <div className="space-y-2">
+                {extraCount > 0 && <h3 className="text-sm font-semibold text-amber-300">{title}</h3>}
+                {list}
+              </div>
+            )}
+          </div>
         </Sheet>
       )}
       {!compact && <details className="rounded-2xl border border-amber-500/50 bg-amber-500/10">

@@ -1786,5 +1786,10 @@
  "עוד לא בעבודה": "Henüz çalışmada değil",
  "עוד לא נקראה": "Henüz okunmadı",
  "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Ayarlarda üstteki \"Ara\" düğmesine dokun, bir kelime yaz (örneğin \"rapor\" ya da \"yedek\") ve yalnızca eşleşen ekranlar görünür. Ekranı açmak için bir sonuca dokun.",
- "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Eksik bir ayar mı var? Ayarlarda \"Ayar isteği\"ne dokun, yaz veya söyle, incelenmek üzere e-postayla gider. Her isteğin üç simgesi var: alındı, onaylandı (yeşil) ya da onaylanmadı (kırmızı), ve çalışmaya alındı."
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Eksik bir ayar mı var? Ayarlarda \"Ayar isteği\"ne dokun, yaz veya söyle, incelenmek üzere e-postayla gider. Her isteğin üç simgesi var: alındı, onaylandı (yeşil) ya da onaylanmadı (kırmızı), ve çalışmaya alındı.",
+ "חוסרים ביומן": "Takvimdeki eksikler",
+ "עבודות ללא שיבוץ מלא": "Ekibi tam olmayan işler",
+ "עבודות עם פרטים חסרים": "Bilgileri eksik işler",
+ "חסר מיקום": "Yer yok",
+ "חסר תיאור עבודה": "İş açıklaması yok"
 }
