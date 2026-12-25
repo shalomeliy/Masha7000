@@ -34,6 +34,7 @@ import { fixedConstraints } from "../../lib/workerAgenda";
 import { WorkerMonth } from "./WorkerMonth";
 import { ConstraintFormPanel } from "./ConstraintFormSection";
 import { JoinButton, JoinPending } from "./JoinSection";
+import { CalendarLinkButton } from "./CalendarSection";
 import { authMode } from "../../lib/google/auth";
 import { tx } from '../../i18n'
 import { departmentColor } from "../../lib/departmentColor";
@@ -86,7 +87,7 @@ const toggle = (list: string[], id: string) =>
   list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
 
 /** The workers screen's tabs: the team list, and one tab for each thing done with the team. */
-export type WorkersTab = "team" | "request" | "join";
+export type WorkersTab = "team" | "request" | "join" | "calendar";
 
 /** `addRequest` grows by one each time the title row's "add" is pressed: opens a new worker's form. */
 export function WorkersSection({ tab, addRequest = 0, searchOpen = false }: { tab: WorkersTab; addRequest?: number; searchOpen?: boolean }) {
@@ -151,6 +152,24 @@ export function WorkersSection({ tab, addRequest = 0, searchOpen = false }: { ta
         />
         <ConstraintFormPanel />
         {sheets}
+      </>
+    );
+  }
+
+  if (tab === "calendar") {
+    return (
+      <>
+        <TabIntro
+          title={tx("המשמרות של כל עובד ביומן שלו")}
+          text={tx("שולחים לעובדים בוואטסאפ קישור אחד. כל עובד לוחץ על השם שלו, והמשמרות שלו נכנסות ליומן בטלפון ומתעדכנות לבד כשהסידור משתנה.")}
+        />
+        {authMode() === "server" ? (
+          <CalendarLinkButton />
+        ) : (
+          <p className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">
+            {tx("הטופס עובד רק באתר החי של האפליקציה.")}
+          </p>
+        )}
       </>
     );
   }
