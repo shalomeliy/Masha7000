@@ -282,11 +282,11 @@ test('muting my microphone after talking still gets an answer', async ({ page })
   await expect(page.getByRole('status').filter({ hasText: 'לאשר, או לתקן?' })).toBeVisible()
 })
 
-test('the daily report opens from the calendar and opens a worker from a line', async ({ page }) => {
+test('the daily report opens from the workers screen and opens a worker from a line', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await openWithFakeDrive(page)
-  await tab(page, 'יומן').click()
+  await tab(page, 'עובדים').click()
   const button = page.getByRole('button', { name: /^דוח יומי/ })
   await expect(button).toBeVisible()
   await button.click()
@@ -345,7 +345,7 @@ test('the daily report schedule: off by default, and once on it opens the report
   // can be read again (settings are gone by then), so the open report is the proof that it was turned on.
   // (CI, 2026-11-30: checking the switch here failed when the report was quicker.)
   await expect(page.getByRole('dialog', { name: 'דוח יומי' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'יומן עבודות' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'עובדים' })).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -394,5 +394,67 @@ test('a lodging job asks where the crew sleeps and whether it is confirmed; othe
   await expect(page.getByRole('button', { name: 'עדיין לא אושרה' })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'אושרה', exact: true }).click()
   await expect(page.getByRole('button', { name: 'אושרה', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(errors).toEqual([])
+})
+
+// "תשלים חוסרים" (owner, 2026-12-25): free, never Claude. A job with no crew gets one automatic-assignment read-back;
+// with everything staffed Shali asks about a missing detail, and the answer is its own read-back.
+test('"תשלים חוסרים" assigns the empty jobs, then asks about a missing detail', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    sessionStorage.clear()
+    localStorage.setItem('dev.mockDrive', '1')
+  })
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await page.evaluate(() => {
+    const files = JSON.parse(sessionStorage.getItem('dev.mockDrive.files') ?? '[]')
+    const d = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)
+    const m = d.slice(0, 7)
+    const body = JSON.stringify([{ id: 'a1', date: d, shiftDefinitionId: 's1', location: 'ערד', jobDescription: '', staffing: [{ count: 1, certificationIds: [] }], crew: [] }])
+    files.push([`shifts-${m}.json`, { id: 'id-sh', name: `shifts-${m}.json`, version: 1, body }])
+    sessionStorage.setItem('dev.mockDrive.files', JSON.stringify(files))
+  })
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await page.getByRole('button', { name: 'השתקת המיקרופון שלי' }).click()
+  const line = page.getByPlaceholder('אפשר גם להקליד')
+  await line.fill('תשלים חוסרים')
+  await page.getByRole('button', { name: 'שלח' }).click()
+  // Free (the counter), and a read-back waits for the manager's yes.
+  await expect(page.getByText('1 פקודות בחינם, 0 דרך Claude')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'אשר' })).toBeVisible()
+})
+
+// "חוסרים ביומן" (owner, 2026-12-25): a job with no date opens with its date empty and red (not today),
+// and a date picked in the list puts it into the calendar at once.
+test('a waiting job: the date field opens empty and red, and a quick date schedules it', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  await page.evaluate(() => {
+    sessionStorage.clear()
+    localStorage.setItem('dev.mockDrive', '1')
+  })
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await page.evaluate(() => {
+    const files = JSON.parse(sessionStorage.getItem('dev.mockDrive.files') ?? '[]')
+    const job = (id: string, location: string) => ({ id, location, jobDescription: 'בדיקה', staffing: [{ certificationIds: [] }], reasonIds: [], createdAt: '2026-12-20T00:00:00Z' })
+    files.push(['pending_jobs.json', { id: 'id-pending', name: 'pending_jobs.json', version: 1, body: JSON.stringify([job('j1', 'אשקלון'), job('j2', 'חיפה')]) }])
+    sessionStorage.setItem('dev.mockDrive.files', JSON.stringify(files))
+  })
+  await page.reload()
+  await tab(page, 'יומן').click()
+  await page.getByRole('button', { name: 'חוסרים ביומן' }).click()
+  await page.getByRole('button', { name: 'שיבוץ ביומן' }).first().click()
+  const date = page.getByRole('textbox', { name: /^תאריך/ })
+  await expect(date).toHaveValue('')
+  await expect(date).toHaveAttribute('aria-invalid', 'true')
+  await page.keyboard.press('Escape')
+  const day = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)
+  await page.getByLabel('בחירת תאריך מהירה').first().fill(day)
+  // One job left waiting; the other is in the calendar now (so it is listed as not yet staffed).
+  await expect(page.getByRole('button', { name: 'שיבוץ ביומן' })).toHaveCount(1)
   expect(errors).toEqual([])
 })

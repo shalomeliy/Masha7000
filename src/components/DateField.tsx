@@ -14,6 +14,7 @@ export function DateField({
   max,
   required,
   disabled,
+  markEmpty,
 }: {
   label: string
   value: string
@@ -22,8 +23,9 @@ export function DateField({
   max?: string
   required?: boolean
   disabled?: boolean
+  markEmpty?: boolean // starts as an empty required field already marked red (a job with no date yet)
 }) {
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(() => (markEmpty && value === '' ? dateError('', { min, max, required }) : null))
 
   const check = (input: HTMLInputElement) => {
     // A half-typed date gives value "" with badInput, which is not the same as an empty field.

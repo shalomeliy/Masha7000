@@ -75,9 +75,7 @@ function shiftProblems(r: ShiftRecord, ctx: GapContext): string[] {
   const name = (id: string) => (byId.has(id) ? fullName(byId.get(id)!) : tx('עובד שנמחק'))
   const g = shiftGaps(r, ctx)
   const out: string[] = []
-  if (!r.crew.length && g.missing.length) out.push(tx('אין אף עובד משובץ'))
-  else if (g.missing.length === 1) out.push(tx('חסר עובד אחד'))
-  else if (g.missing.length > 1) out.push(tx('חסרים {n} עובדים', { n: g.missing.length }))
+  // Empty places are not here: the calendar's "חוסרים ביומן" button lists and assigns them (the owner, 2026-12-25).
   for (const b of blockedCrew(r, ctx.workers, ctx.defs)) out.push(`${fullName(b.worker)} ${constraintText(b.constraint)}`)
   for (const c of r.crew) {
     const w = byId.get(c.workerId)

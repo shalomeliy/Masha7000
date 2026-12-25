@@ -22,10 +22,10 @@ import { OUTCOMES } from './calendar/outcomes'
 import { ShareSheet } from './calendar/ShareSheet'
 import { ShiftSheet } from './calendar/ShiftEditor'
 import { WeekPlanSheet } from './calendar/WeekPlanSheet'
-import { DailyReport } from './calendar/DailyReport'
 import { EditMark, WorkerDial } from './workers/common'
 import { WaitingJobs } from './ToSchedule'
 import { OpenItems } from './calendar/OpenItems'
+import { JobSearch, SearchButton } from './calendar/JobSearch'
 import { jobVehicleText } from '../lib/vehicles'
 import { dayNames, tx } from '../i18n'
 import { CalendarSkeleton } from '../components/Skeleton'
@@ -65,6 +65,7 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
   // The editor or the move sheet may change that job, so the question goes away.
   if (dropAsk && (editing || moving)) setDropAsk(null)
   const [filter, setFilter] = useState<GapKind | null>(null)
+  const [searching, setSearching] = useState(false)
   const [planning, setPlanning] = useState<ShiftRecord[] | null>(null)
   const week = weekOf(weekStart)
   const records = sortShifts(shifts.items, defs.items)
@@ -118,11 +119,11 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
   return (
     <section className="space-y-3 px-4 pt-3">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="shrink-0 text-xl font-bold whitespace-nowrap">{tx('יומן עבודות')}</h1>
+        <h1 className="shrink-0 text-xl font-bold whitespace-nowrap max-[359px]:text-lg">{tx('יומן עבודות')}</h1>
         {!failed && !loading && (
           <div className="flex shrink-0 items-center gap-1.5">
             {/* Jobs still waiting for a day (until 2026-11-13 the "לשיבוץ" tab): a button with their number, the list opens in a sheet. */}
-            <WaitingJobs compact hideWaiting={!isOn('jobClosing')} extra={<OpenItems unfilled={unfilled} noDetails={noDetails} onOpen={openFromList} />} extraCount={unfilled.length + noDetails.length} />
+            <WaitingJobs compact hideWaiting={!isOn('jobClosing')} extra={<OpenItems unfilled={unfilled} noDetails={noDetails} onOpen={openFromList} onPlan={setPlanning} />} extraCount={unfilled.length + noDetails.length} />
             {onOpenJournal && (
               <button
                 type="button"
@@ -133,7 +134,6 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
                 <NotebookPen size={20} aria-hidden />
               </button>
             )}
-            <DailyReport compact ctx={gapCtx} today={today} onOpenShift={setEditing} />
             <button
               type="button"
               data-hint="newJob"
@@ -154,6 +154,7 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
       ) : (
         <>
           <div className="flex items-center gap-1.5">
+            <SearchButton onClick={() => setSearching(true)} />
             <div className="flex min-w-0 flex-1 items-center justify-between rounded-xl bg-slate-900 p-0.5">
               <button type="button" aria-label={tx('השבוע הקודם')} onClick={() => changeWeek(addDays(week.start, -7))} className="flex size-11 items-center justify-center text-slate-300">
                 <ChevronRight size={22} aria-hidden />
@@ -314,6 +315,7 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
       <ShiftSheet editing={editing} onClose={() => setEditing(null)} />
       <CloseSheet shift={closing} onClose={() => setClosing(null)} />
       <MoveSheet shift={moving} onClose={() => setMoving(null)} />
+      <JobSearch open={searching} onClose={() => setSearching(false)} onOpenShift={setEditing} />
       <WeekPlanSheet shifts={planning} onClose={() => setPlanning(null)} />
       <ShareSheet title={sharing?.title ?? ''} report={sharing?.report ?? null} warning={sharing?.warning} onClose={() => setSharing(null)} />
     </section>

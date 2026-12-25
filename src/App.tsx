@@ -155,7 +155,7 @@ function SignedIn() {
       <Pronunciations />
       <NewWords />
       <DailyCopy />
-      <ReportSchedule onDue={() => go('calendar')} />
+      <ReportSchedule onDue={() => go('workers')} />
       {/* Workers' answers to the weekly constraints form land in their constraints on any screen. */}
       {isOn('constraintForm') && <ConstraintAnswersSync />}
       {/* "לשיבוץ" is no longer a screen: its waiting jobs are at the top of the calendar. */}

@@ -10,7 +10,7 @@
 // docs/spikes/learn-actions.md. Hebrew only: in another language everything goes to Claude.
 
 export { NOT_DESCRIPTION, WORK_START, OTHER_JOB, FILLER, plus, words, bare, dayText } from './free/words'
-export { type Learned, type PendingJob, type Local, type PendingCar, type PendingWho } from './free/types'
+export { type Learned, type PendingJob, type Local, type PendingCar, type PendingWho, type PendingFill } from './free/types'
 export { QUESTIONS, missingOf } from './free/jobFields'
 export { type Found, find } from './free/find'
 export { exampleAction, learn, reader } from './free/learn'
@@ -23,3 +23,4 @@ export { continueWho, pickedOption, continueCar } from './free/followUps'
 export { type Split, splitFree, joinSummaries, mergeProposals, knownResult, claudePart } from './free/split'
 export { whyNotFree } from './free/whyNot'
 export { type Usage, usage, countTurn } from './free/usage'
+export { continueFill } from './free/fillGaps'

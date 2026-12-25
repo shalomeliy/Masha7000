@@ -80,6 +80,10 @@ describe('fixed commands', () => {
     expect(run('תפתח את הציוד')).toMatchObject({ kind: 'open', screen: 'equipment' })
     expect(run('תשתף את השבוע בווטסאפ')).toMatchObject({ kind: 'open', hint: 'shareWeek' })
     expect(run('תבקש אילוצים מהעובדים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('שלח טופס אילוצים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('תשלח את טופס האילוצים בווטסאפ')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('שלח אילוצים לקבוצה')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('תשלח את טופס האילוצים השבועי לעובדים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
   })
 
   it('says who works on a day, from the data', () => {
@@ -710,8 +714,11 @@ describe('the log, 2026-11-23: "כחולה" and "מי חולה"', () => {
     const empty = data({ workers: base.workers.map((x) => ({ ...x, mobilePhone: '0501234567', emergencyPhone1: '0507654321', certExpiry: { r1: '2027-01-01' } })) })
     for (const said of ['מה בדוח היומי', 'תקריא לי את הדוח היומי', 'דוח יומי', 'מה חסר למחר', 'יש בעיות מחר?'])
       expect(run(said, empty), said).toEqual({ kind: 'say', text: expect.stringContaining('נקי') })
-    const d = data({ shifts: [{ id: 'x', date: '2026-11-08', shiftDefinitionId: 's1', location: 'ערד 17', jobDescription: 'בדיקה', crew: [], staffing: [{}] }] })
-    expect(run('מה בדוח היומי', d)).toEqual({ kind: 'say', text: expect.stringContaining('מחר בערד 17: אין אף עובד משובץ.') })
+    const d = data({
+      workers: base.workers.map((x) => (x.id === 'w1' ? { ...x, status: 'sick' as const, sickUntil: '2026-11-09' } : x)),
+      shifts: [{ id: 'x', date: '2026-11-08', shiftDefinitionId: 's1', location: 'ערד 17', jobDescription: 'בדיקה', crew: [{ workerId: 'w1' }], staffing: [{}] }],
+    })
+    expect(run('מה בדוח היומי', d)).toEqual({ kind: 'say', text: expect.stringContaining('מחר בערד 17: דני לוי במחלה') })
     expect(run('מה חסר בעבודה בערד 17')).toBeNull()
   })
 })

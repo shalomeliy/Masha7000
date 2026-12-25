@@ -32,7 +32,7 @@ const markSeen = (today: string) => {
   }
 }
 
-export function DailyReport({ ctx, today, onOpenShift, compact }: { ctx: GapContext; today: string; onOpenShift: (r: ShiftRecord) => void; compact?: boolean }) {
+export function DailyReport({ ctx, today, onOpenShift, compact, small }: { ctx: GapContext; today: string; onOpenShift: (r: ShiftRecord) => void; compact?: boolean; small?: boolean }) {
   const settings = useSettings()
   const schedule = scheduleOf(settings.data)
   const [open, setOpen] = useState(false)
@@ -84,9 +84,9 @@ export function DailyReport({ ctx, today, onOpenShift, compact }: { ctx: GapCont
           type="button"
           onClick={show}
           aria-label={items.length ? tx('דוח יומי ({n} לטיפול)', { n: items.length }) : tx('דוח יומי: הכל מסודר')}
-          className={`relative flex size-11 items-center justify-center rounded-xl border ${alert ? 'border-amber-500 bg-amber-500/15 text-amber-200' : 'border-slate-700 text-slate-300'}`}
+          className={`relative flex items-center justify-center ${small ? `size-9 rounded-lg ${alert ? 'bg-amber-500/25 text-amber-200' : 'bg-slate-800 text-slate-100'}` : `size-11 rounded-xl border ${alert ? 'border-amber-500 bg-amber-500/15 text-amber-200' : 'border-slate-700 text-slate-300'}`}`}
         >
-          <ClipboardList size={20} aria-hidden />
+          <ClipboardList size={small ? 18 : 20} aria-hidden />
           {items.length > 0 && (
             <span aria-hidden className="absolute -end-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-slate-600 px-1 text-[11px] font-bold text-white">
               {items.length}
