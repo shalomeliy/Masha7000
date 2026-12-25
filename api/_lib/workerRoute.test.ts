@@ -7,7 +7,7 @@ const KEY = Buffer.alloc(32, 9).toString('base64')
 const ORIGIN = 'https://app.test'
 const mem = new Map<string, string>()
 const sets = new Map<string, Set<string>>()
-const state = { team: 'root', active: ['w1', 'w2'], jobText: 'משימה של דני' }
+const state = { team: 'root', active: ['w1', 'w2'], jobText: 'משימה של דני', cons: [] as object[] }
 
 vi.mock('./env.js', () => ({ readEnv: () => ({ sessionKey: KEY, appOrigin: ORIGIN, ownerEmail: 'o@x.com', clientId: '', clientSecret: '', kvUrl: '', kvToken: '' }) }))
 vi.mock('./rate.js', async (orig) => ({ ...(await orig<object>()), overLimit: async () => false }))
@@ -29,7 +29,7 @@ vi.mock('./drive.js', () => ({ Drive: class {}, teamToken: async () => ({ token:
 vi.mock('./v1/store.js', () => ({
   FILES: { shiftKinds: 'k' },
   workers: async () => [
-    { id: 'w1', firstName: 'דני', lastName: 'א', mobilePhone: '0501112222', status: state.active.includes('w1') ? 'active' : 'inactive', certificationIds: [], constraints: [] },
+    { id: 'w1', firstName: 'דני', lastName: 'א', mobilePhone: '0501112222', status: state.active.includes('w1') ? 'active' : 'inactive', certificationIds: [], constraints: state.cons },
     { id: 'w2', firstName: 'רינה', lastName: 'ב', mobilePhone: '0503334444', status: state.active.includes('w2') ? 'active' : 'inactive', certificationIds: [], constraints: [] },
   ],
   readList: async () => ({ list: [{ id: 'day', name: 'יום', startTime: '07:00', endTime: '16:00' }, { id: 'plus', name: 'לינה', startTime: '07:00', endTime: '16:00', endsNextDay: true, thenJob: true }] }),
@@ -44,6 +44,7 @@ const calendar = await import('./routes/calendar.js')
 const worker = await import('./routes/worker.js')
 const { readFeedToken } = await import('./calendarFeed.js')
 const { seal } = await import('./crypto.js')
+const { teamKeys, ROOT } = await import('./team.js')
 
 const calPost = (body: object) => calendar.POST(new Request(`${ORIGIN}/api/calendar`, { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'application/json' }, body: JSON.stringify(body) }))
 const wPost = (body: object, cookie?: string, origin: string | null = ORIGIN) =>
@@ -58,6 +59,7 @@ beforeEach(() => {
   state.team = 'root'
   state.active = ['w1', 'w2']
   state.jobText = 'משימה של דני'
+  state.cons = []
 })
 
 async function portalOn() {
@@ -193,5 +195,66 @@ describe('the old calendar link', () => {
     expect(ics).toContain('s1@smartshift')
     expect(ics).not.toContain('s2@smartshift')
     expect((await wPost({ action: 'subscribe' })).status).toBe(401)
+  })
+})
+
+describe('my constraints (stage 1ב)', () => {
+  const week = (...cells: [number, string][]) => {
+    const days = Array(7).fill('')
+    for (const [i, t] of cells) days[i] = t
+    return days
+  }
+  const queue = () => [...(sets.get(teamKeys(ROOT).consSubs) ?? [])]
+  async function signedIn(workerId = 'w1') {
+    const code = await portalOn()
+    return cookieOf(await claim(code, workerId))
+  }
+
+  it('lists my constraints without the manager\'s notes, and not the ones that are over', async () => {
+    state.cons = [
+      { id: 'c1', kind: 'vacation', when: 'dates', from: '2999-01-01', to: '2999-01-05', note: 'הודעה מודבקת פנימית' },
+      { id: 'c2', when: 'dates', from: '2000-01-01', to: '2000-01-02' },
+      { id: 'c3', when: 'weekdays', weekdays: [5], part: 'evening' },
+    ]
+    const cookie = await signedIn()
+    const out = (await (await wPost({ action: 'cons-list' }, cookie)).json()) as { constraints: { id: string }[]; nextWeek: string }
+    expect(out.constraints.map((c) => c.id)).toEqual(['c1', 'c3'])
+    expect(JSON.stringify(out)).not.toContain('פנימית')
+    expect(new Date(`${out.nextWeek}T00:00:00Z`).getUTCDay()).toBe(0)
+  })
+
+  it('an answer for next week waits for the manager, as a disputed answer, and a second one replaces it', async () => {
+    const cookie = await signedIn()
+    const first = await wPost({ action: 'cons-week', days: week([0, 'לא יכול כל היום']), notes: 'חתונה' }, cookie)
+    expect(first.status).toBe(200)
+    await wPost({ action: 'cons-week', days: week([2, 'בלי לילה']) }, cookie)
+    expect(queue()).toHaveLength(1)
+    const stored = (await (await import('./crypto.js')).open<{ disputed?: boolean; portal?: boolean; workerId: string; days: string[] }>(KEY, queue()[0]))!
+    expect(stored).toMatchObject({ disputed: true, portal: true, workerId: 'w1' })
+    expect(stored.days[2]).toBe('בלי לילה')
+    const listed = (await (await wPost({ action: 'cons-list' }, cookie)).json()) as { pending: { id: string }[] }
+    expect(listed.pending).toHaveLength(1)
+  })
+
+  it('refuses a wrong shape, a pending phone, and no cookie', async () => {
+    const cookie = await signedIn()
+    expect((await wPost({ action: 'cons-week', days: ['x'] }, cookie)).status).toBe(400)
+    expect((await wPost({ action: 'cons-week', days: week() })).status).toBe(401)
+    const code = await portalOn()
+    const waiting = cookieOf(await claim(code, 'w1'))
+    expect((await wPost({ action: 'cons-week', days: week() }, waiting)).status).toBe(403)
+  })
+
+  it('a worker cancels only an answer of their own', async () => {
+    const code = await portalOn()
+    const dani = cookieOf(await claim(code, 'w1'))
+    const rina = cookieOf(await claim(code, 'w2'))
+    await wPost({ action: 'cons-week', days: week([1, 'לא יכול כל היום']) }, dani)
+    const id = ((await (await wPost({ action: 'cons-list' }, dani)).json()) as { pending: { id: string }[] }).pending[0].id
+    expect(((await (await wPost({ action: 'cons-list' }, rina)).json()) as { pending: unknown[] }).pending).toEqual([])
+    await wPost({ action: 'cons-cancel', id }, rina)
+    expect(queue()).toHaveLength(1)
+    await wPost({ action: 'cons-cancel', id }, dani)
+    expect(queue()).toHaveLength(0)
   })
 })

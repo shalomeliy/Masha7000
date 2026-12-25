@@ -1842,5 +1842,19 @@
  "ראית את המשמרת": "Du hast die Schicht gesehen",
  "ראיתי": "Gesehen",
  "שלום {name}": "Hallo {name}",
- "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Hallo zusammen, hier könnt ihr eure Schichten sehen. Bitte den Link antippen, euren Namen antippen und die Schichten im Kalender auf dem Handy hinzufügen:\n{url}"
+ "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Hallo zusammen, hier könnt ihr eure Schichten sehen. Bitte den Link antippen, euren Namen antippen und die Schichten im Kalender auf dem Handy hinzufügen:\n{url}",
+ "תשלח לעובדים את היומן": "Schick den Mitarbeitern den Kalender",
+ "{name}: אילוצים מהפורטל": "{name}: Einschränkungen aus dem Portal",
+ "אושר": "Genehmigt",
+ "אילוצים לשבוע הבא": "Einschränkungen für nächste Woche",
+ "אין לך אילוצים רשומים.": "Du hast keine Einschränkungen eingetragen.",
+ "בוחרים את הימים שאין לך אפשרות לעבוד. המנהל מאשר לפני שזה נכנס.": "Wähle die Tage, an denen du nicht arbeiten kannst. Der Manager genehmigt, bevor es gilt.",
+ "ביטול הבקשה": "Anfrage zurückziehen",
+ "בלשונית \"האילוצים שלי\" העובד רואה את האילוצים שלו ושולח אילוצים לשבוע הבא. הם מופיעים אצלך בעובדים > אילוצים, ונכנסים לכרטיס שלו רק אחרי שתאשר.": "Im Tab \"Meine Einschränkungen\" sieht der Mitarbeiter seine Einschränkungen und schickt die für nächste Woche. Sie erscheinen bei dir unter Mitarbeiter > Einschränkungen und kommen erst nach deiner Freigabe in die Karte.",
+ "האילוצים שלי": "Meine Einschränkungen",
+ "העובד שלח מהפורטל אילוצים לשבוע {v}. הם נכנסים לכרטיס שלו רק אחרי שתאשר.": "Der Mitarbeiter hat aus dem Portal Einschränkungen für die Woche {v} geschickt. Sie kommen erst nach deiner Freigabe in die Karte.",
+ "יש לך כבר הרבה בקשות שממתינות למנהל. חכה שיטפל בהן.": "Du hast schon viele Anfragen, die auf den Manager warten. Warte, bis sie bearbeitet sind.",
+ "לשבוע {v} עד {v2}": "Für die Woche {v} bis {v2}",
+ "ממתין למנהל": "Wartet auf den Manager",
+ "נשלח למנהל. זה יופיע כאן כממתין עד שהוא יאשר.": "An den Manager geschickt. Es steht hier als wartend, bis er genehmigt."
 }

@@ -5,6 +5,7 @@ import { inputClass } from '../../components/Sheet'
 import { dayName, showDate } from '../../lib/shifts'
 import { lodgingText } from '../../lib/lodging'
 import { feedUrl, googleAddUrl, webcalUrl } from '../../lib/workerCalendar'
+import { MyConstraints } from './MyConstraints'
 import { claimName, leave, markSeen, PortalError, readMe, readNames, subscribeToken, type PortalMe, type PortalShift, type PortalWorker } from '../../lib/workerPortal'
 
 // The worker's own page (docs/plans/worker-screens-PLAN.md, stage 1): press your name once, see your shifts for the next
@@ -119,6 +120,7 @@ function Home({ me, onChange }: { me: Extract<PortalMe, { status: 'in' }>; onCha
   const [feed, setFeed] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [tab, setTab] = useState<'shifts' | 'cons'>('shifts')
 
   const addToCalendar = async () => {
     setError(null)
@@ -151,7 +153,16 @@ function Home({ me, onChange }: { me: Extract<PortalMe, { status: 'in' }>; onCha
         <p className="text-sm text-slate-400">{tx('המשמרות שלך ב-14 הימים הקרובים')}</p>
       </header>
 
-      {feed ? (
+      <div role="tablist" className="flex gap-2">
+        {([['shifts', tx('המשמרות שלי')], ['cons', tx('האילוצים שלי')]] as const).map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)} className={`min-h-11 flex-1 rounded-xl border text-sm font-medium ${tab === id ? 'border-sky-400 bg-sky-500/15 text-sky-200' : 'border-slate-700 text-slate-300'}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {tab === 'cons' && <MyConstraints />}
+
+      {tab === 'shifts' && (feed ? (
         <section className="space-y-2 rounded-2xl border border-slate-800 bg-slate-900 p-3">
           <p className="flex items-center gap-2 text-sm text-slate-300">
             <CheckCircle2 size={18} className="text-emerald-400" aria-hidden />
@@ -176,10 +187,10 @@ function Home({ me, onChange }: { me: Extract<PortalMe, { status: 'in' }>; onCha
           <CalendarPlus size={20} aria-hidden />
           {tx('הוספה ליומן')}
         </button>
-      )}
+      ))}
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
 
-      {me.shifts.length === 0 ? (
+      {tab === 'shifts' && (me.shifts.length === 0 ? (
         <p className="rounded-2xl border border-slate-800 p-4 text-center text-slate-400">{tx('אין לך משמרות ב-14 הימים הקרובים.')}</p>
       ) : (
         <ul className="space-y-3">
@@ -187,7 +198,7 @@ function Home({ me, onChange }: { me: Extract<PortalMe, { status: 'in' }>; onCha
             <ShiftCard key={`${s.id}:${s.stamp}`} shift={s} onChange={onChange} />
           ))}
         </ul>
-      )}
+      ))}
 
       <button type="button" onClick={leaveName} className="flex min-h-11 w-full items-center justify-center gap-2 text-sm text-slate-400">
         <LogOut size={16} aria-hidden />

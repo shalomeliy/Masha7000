@@ -1842,5 +1842,19 @@
  "ראית את המשמרת": "Você viu o turno",
  "ראיתי": "Visto",
  "שלום {name}": "Olá {name}",
- "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Olá a todos, aqui vocês veem seus turnos. Toquem no link, toquem no seu nome e adicionem ao calendário do celular:\n{url}"
+ "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Olá a todos, aqui vocês veem seus turnos. Toquem no link, toquem no seu nome e adicionem ao calendário do celular:\n{url}",
+ "תשלח לעובדים את היומן": "Envie aos trabalhadores o calendário",
+ "{name}: אילוצים מהפורטל": "{name}: restrições do portal",
+ "אושר": "Aprovado",
+ "אילוצים לשבוע הבא": "Restrições para a próxima semana",
+ "אין לך אילוצים רשומים.": "Você não tem restrições registradas.",
+ "בוחרים את הימים שאין לך אפשרות לעבוד. המנהל מאשר לפני שזה נכנס.": "Escolha os dias em que não pode trabalhar. O gerente aprova antes de entrar.",
+ "ביטול הבקשה": "Cancelar o pedido",
+ "בלשונית \"האילוצים שלי\" העובד רואה את האילוצים שלו ושולח אילוצים לשבוע הבא. הם מופיעים אצלך בעובדים > אילוצים, ונכנסים לכרטיס שלו רק אחרי שתאשר.": "Na aba \"Minhas restrições\" o trabalhador vê suas restrições e envia as da próxima semana. Elas aparecem para você em Trabalhadores > Restrições e só entram na ficha dele depois da sua aprovação.",
+ "האילוצים שלי": "Minhas restrições",
+ "העובד שלח מהפורטל אילוצים לשבוע {v}. הם נכנסים לכרטיס שלו רק אחרי שתאשר.": "O trabalhador enviou pelo portal restrições para a semana de {v}. Só entram na ficha depois da sua aprovação.",
+ "יש לך כבר הרבה בקשות שממתינות למנהל. חכה שיטפל בהן.": "Você já tem muitos pedidos aguardando o gerente. Espere até serem tratados.",
+ "לשבוע {v} עד {v2}": "Para a semana de {v} a {v2}",
+ "ממתין למנהל": "Aguardando o gerente",
+ "נשלח למנהל. זה יופיע כאן כממתין עד שהוא יאשר.": "Enviado ao gerente. Aparece aqui como pendente até ele aprovar."
 }

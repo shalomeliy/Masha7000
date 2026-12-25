@@ -84,6 +84,11 @@ describe('fixed commands', () => {
     expect(run('תשלח את טופס האילוצים בווטסאפ')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
     expect(run('שלח אילוצים לקבוצה')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
     expect(run('תשלח את טופס האילוצים השבועי לעובדים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    for (const said of ['תשלח לעובדים את הסידור', 'תשלח את הסידור השבועי לקבוצה בווטסאפ', 'שתף את סידור העבודה'])
+      expect(run(said)).toMatchObject({ kind: 'open', hint: 'shareWeek', screen: 'calendar' })
+    for (const said of ['תשלח לעובדים את היומן', 'תשלח את הקישור ליומן לעובדים', 'שלח לקבוצה את הפורטל בווטסאפ', 'תפיץ את הקישור לפורטל'])
+      expect(run(said)).toMatchObject({ kind: 'open', hint: 'workerCalendar', screen: 'workers' })
+    expect(run('תפתח את היומן')).not.toHaveProperty('hint')
   })
 
   it('says who works on a day, from the data', () => {

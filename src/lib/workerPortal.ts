@@ -16,6 +16,8 @@ const REASONS: Record<string, string> = {
   'too-many': tx('יותר מדי ניסיונות. נסה שוב בעוד שעה.'),
   unavailable: tx('משהו השתבש. נסה שוב בעוד רגע.'),
   busy: tx('כבר יש בקשת כניסה ממתינה לשם הזה. פנה למנהל.'),
+  'too-many-open': tx('יש לך כבר הרבה בקשות שממתינות למנהל. חכה שיטפל בהן.'),
+  'bad-days': tx('משהו השתבש. נסה שוב בעוד רגע.'),
   changed: tx('המשמרת השתנתה. הדף מתרענן.'),
   'no-session': tx('החיבור במכשיר הזה נגמר. צריך להתחבר שוב.'),
   'not-configured': tx('הטופס עובד רק באתר החי של האפליקציה.'),
@@ -71,6 +73,27 @@ export const claimName = (code: string, workerId: string) => post<{ ok: true; st
 export const markSeen = (shiftId: string, stamp: string) => post<{ ok: true }>({ action: 'seen', shiftId, stamp })
 export const subscribeToken = () => post<{ ok: true; token: string }>({ action: 'subscribe' })
 export const leave = () => post<{ ok: true }>({ action: 'leave' })
+
+/** My constraints (stage 1ב): what is on my card, and what I sent that waits for the manager. */
+export interface MyConstraint {
+  id: string
+  kind: 'vacation' | 'study' | 'reserve' | 'course' | 'sick' | null
+  when: 'dates' | 'weekdays' | 'always'
+  from: string | null
+  to: string | null
+  weekdays: number[] | null
+  nightsOnly: boolean
+  part: 'morning' | 'noon' | 'evening' | null
+}
+export interface PendingWeek {
+  id: string
+  weekStart: string
+  days: string[]
+  notes: string
+}
+export const listConstraints = () => post<{ nextWeek: string; constraints: MyConstraint[]; pending: PendingWeek[] }>({ action: 'cons-list' })
+export const sendWeek = (days: string[], notes: string) => post<{ ok: true; weekStart: string }>({ action: 'cons-week', days, notes })
+export const cancelPending = (id: string) => post<{ ok: true }>({ action: 'cons-cancel', id })
 
 /** The manager's side. */
 export interface DeviceRow {

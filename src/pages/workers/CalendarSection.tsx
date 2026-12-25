@@ -18,6 +18,7 @@ export function CalendarLinkButton() {
       <button
         type="button"
         onClick={() => setOpen(true)}
+        data-hint="workerCalendar"
         className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-sky-500/50 px-3 text-start text-sm text-sky-300"
       >
         <CalendarPlus size={16} aria-hidden className="shrink-0" />

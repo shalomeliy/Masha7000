@@ -1842,5 +1842,19 @@
  "ראית את המשמרת": "Vous avez vu le service",
  "ראיתי": "Vu",
  "שלום {name}": "Bonjour {name}",
- "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Bonjour à tous, voici votre espace pour voir vos services. Appuyez sur le lien, puis sur votre nom, et ajoutez-les à l'agenda du téléphone :\n{url}"
+ "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Bonjour à tous, voici votre espace pour voir vos services. Appuyez sur le lien, puis sur votre nom, et ajoutez-les à l'agenda du téléphone :\n{url}",
+ "תשלח לעובדים את היומן": "Envoie aux employés l'agenda",
+ "{name}: אילוצים מהפורטל": "{name} : contraintes depuis le portail",
+ "אושר": "Approuvé",
+ "אילוצים לשבוע הבא": "Contraintes pour la semaine prochaine",
+ "אין לך אילוצים רשומים.": "Vous n'avez aucune contrainte enregistrée.",
+ "בוחרים את הימים שאין לך אפשרות לעבוד. המנהל מאשר לפני שזה נכנס.": "Choisissez les jours où vous ne pouvez pas travailler. Le responsable approuve avant que ce soit pris en compte.",
+ "ביטול הבקשה": "Annuler la demande",
+ "בלשונית \"האילוצים שלי\" העובד רואה את האילוצים שלו ושולח אילוצים לשבוע הבא. הם מופיעים אצלך בעובדים > אילוצים, ונכנסים לכרטיס שלו רק אחרי שתאשר.": "Dans l'onglet \"Mes contraintes\", l'employé voit ses contraintes et envoie celles de la semaine prochaine. Elles apparaissent chez vous dans Employés > Contraintes et n'entrent dans sa fiche qu'après votre approbation.",
+ "האילוצים שלי": "Mes contraintes",
+ "העובד שלח מהפורטל אילוצים לשבוע {v}. הם נכנסים לכרטיס שלו רק אחרי שתאשר.": "L'employé a envoyé depuis le portail des contraintes pour la semaine du {v}. Elles n'entrent dans sa fiche qu'après votre approbation.",
+ "יש לך כבר הרבה בקשות שממתינות למנהל. חכה שיטפל בהן.": "Vous avez déjà beaucoup de demandes en attente du responsable. Attendez qu'elles soient traitées.",
+ "לשבוע {v} עד {v2}": "Pour la semaine du {v} au {v2}",
+ "ממתין למנהל": "En attente du responsable",
+ "נשלח למנהל. זה יופיע כאן כממתין עד שהוא יאשר.": "Envoyé au responsable. Ça s'affiche ici comme en attente jusqu'à son approbation."
 }

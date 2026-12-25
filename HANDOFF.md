@@ -601,3 +601,8 @@ Plan: `docs/plans/worker-screens-PLAN.md`. Manager sheet "יומן לעובדי�
 - Device lock: cookie `__Host-worker` (sealed, 365 days) plus `wDev/wPend` per worker. First phone to press a name holds it; a second phone waits ("ממתין לאישור") until the manager approves in the sheet; approval moves the name and logs the old phone out. Subscription addresses are issued only from a locked phone (`subscribe`).
 - "ראיתי" stores the shift `stamp` (hash of shown fields); a changed stamp shows "עודכן מאז שראית".
 - Not built yet: short code to move the device from Safari to the iPhone home-screen app, vehicle in the shift payload, stages 1ב/2ב/1ג/2 (Google connect needs its spike first).
+
+## Worker portal, stage 1ב: my constraints (2026-12-25)
+
+Tab "האילוצים שלי" in the portal (`src/pages/worker/MyConstraints.tsx`; server actions `cons-list`, `cons-week`, `cons-cancel` in `api/_lib/routes/worker.ts`). The worker sees his card's constraints (no manager notes), "ממתין למנהל" items he sent, and sends next week's 7-day answer. Every portal answer is queued like a disputed weekly-form answer (`disputed:true, portal:true` in `consSubs`), so the manager's existing accept/remove list in Workers > constraints shows it ("אילוצים מהפורטל") and it reaches the card only on accept. Max 10 open per worker; a newer answer for the same week replaces the older. If the team turns off the `constraintForm` feature, the manager's tab is hidden and portal answers have no screen yet. Not built: holiday/absence request, "אני חולה", cancelling an approved constraint, "pending blocks שבץ", history entries.
+Voice: "תשלח לעובדים את היומן / הפורטל" (hint `workerCalendar`) and broader "תשלח את הסידור לעובדים" forms are free (`src/lib/free/answers.ts`).
