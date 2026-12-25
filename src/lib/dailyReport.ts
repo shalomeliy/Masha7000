@@ -5,6 +5,7 @@ import { blockedCrew, constraintText } from './constraints'
 import { featureRules } from './featureRules'
 import { crewPlaces, shiftGaps, type GapContext } from './gaps'
 import { addDays, dayName, showDate, sortShifts } from './shifts'
+import { lodgingProblems } from './lodging'
 import type { ShiftRecord, Worker } from '../types/models'
 
 // The end-of-day report (the owner's request, 2026-11-28): what is wrong or missing, so nothing is
@@ -83,6 +84,8 @@ function shiftProblems(r: ShiftRecord, ctx: GapContext): string[] {
     if (w && !isActive(w)) out.push(tx('{name} לא פעיל', { name: fullName(w) }))
   }
   for (const id of g.doubleIds) out.push(tx('{name} משובץ גם בעבודה אחרת באותו זמן', { name: name(id) }))
+  // A "לינה" job: where the crew sleeps, and whether it is confirmed. Only warns; nothing is blocked.
+  if (!r.urgent && ctx.defs.find((d) => d.id === r.shiftDefinitionId)?.thenJob) out.push(...lodgingProblems(r))
   if (featureRules.certs && featureRules.certExpiry) {
     const staffing = staffingFor(r.staffing, ctx.certifications.map((c) => c.id))
     for (const [id, s] of crewPlaces(r, staffing, ctx.workers)) {

@@ -1791,5 +1791,16 @@
  "עבודות ללא שיבוץ מלא": "Pekerjaan tanpa tim lengkap",
  "עבודות עם פרטים חסרים": "Pekerjaan dengan data kurang",
  "חסר מיקום": "Lokasi kosong",
- "חסר תיאור עבודה": "Deskripsi pekerjaan kosong"
+ "חסר תיאור עבודה": "Deskripsi pekerjaan kosong",
+ "אין מקום לינה": "Belum ada tempat menginap",
+ "בעבודת לינה רושמים מקום לינה ומסמנים \"אושרה\" או \"עדיין לא אושרה\". לינה שעוד לא אושרה מופיעה בדוח היומי, בהודעת הוואטסאפ וביומן העובדים, ואינה חוסמת שיבוץ.": "Pada pekerjaan dengan menginap, tulis tempat tim menginap dan tandai \"Disetujui\" atau \"Belum disetujui\". Penginapan yang belum disetujui muncul di laporan harian, pesan WhatsApp, dan kalender pekerja, dan tidak menghalangi penugasan.",
+ "הלינה אושרה בעבודה של יום ראשון": "Penginapan untuk pekerjaan hari Minggu sudah disetujui",
+ "הלינה עוד לא אושרה": "Penginapan belum disetujui",
+ "לינה: {lodging}": "Menginap: {lodging}",
+ "לינה: {v}": "Menginap: {v}",
+ "מקום הלינה": "Tempat menginap",
+ "סטטוס הלינה": "Status penginapan",
+ "עדיין לא אושרה": "Belum disetujui",
+ "עדכנתי את הלינה בעבודה ב{where}: {v}": "Saya memperbarui penginapan pekerjaan di {where}: {v}",
+ "🛏️ לינה: {lodging}": "🛏️ Menginap: {lodging}"
 }

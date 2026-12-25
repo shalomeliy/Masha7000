@@ -25,10 +25,11 @@ function liveIo(env: Env, apiKey: string): Io {
       const drive = new Drive(t.token)
       const after = new Date(`${today}T00:00:00Z`)
       after.setUTCDate(after.getUTCDate() + 2)
-      const [settings, workers, certs, shifts] = await Promise.all([
+      const [settings, workers, certs, kinds, shifts] = await Promise.all([
         drive.read<unknown>('settings.json'),
         store.readList(drive, store.FILES.workers),
         store.readList(drive, store.FILES.certifications),
+        store.readList(drive, store.FILES.shiftKinds),
         store.shiftsBetween(drive, today, after.toISOString().slice(0, 10)),
       ])
       return {
@@ -36,6 +37,7 @@ function liveIo(env: Env, apiKey: string): Io {
         workers: workers.list.map(normalizeWorker),
         certifications: certs.list.filter((c) => typeof c.id === 'string' && typeof c.name === 'string' && c.id !== 'general').map((c) => ({ id: c.id as string, name: c.name as string, noExpiry: c.noExpiry === true })),
         shifts,
+        lodgingKindIds: kinds.list.filter((k) => k.thenJob === true && typeof k.id === 'string').map((k) => k.id as string),
         certExpiry: certExpiryOn(settings.data),
       }
     },

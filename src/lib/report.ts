@@ -7,6 +7,7 @@ import { UNKNOWN_WORKER_COLOR, workerColors } from './workerColor'
 import { vehicleOptionText } from './vehicles'
 import type { ShiftDefinition, ShiftRecord, Vehicle, Worker } from '../types/models'
 import { oneLine } from './taskList'
+import { lodgingText } from './lodging'
 
 // The shifts of one day or one Sunday-to-Saturday week, as WhatsApp text and as the data the
 // image card draws. Pure: the share sheet sends what these return.
@@ -28,6 +29,7 @@ export interface ReportShift {
   job: string
   vehicle?: string // "Ford · F-350 · 12-345-67"
   next?: string // "לינה": the job after the night, "place · work"
+  lodging?: string // "לינה": "Hotel Dan, אושרה" or "עדיין לא אושרה"
   crew: { name: string; color: string }[] // color: the worker's own, for the image
 }
 
@@ -63,6 +65,7 @@ function reportShift(r: ShiftRecord, ctx: ReportContext, colors: Map<string, str
     // A vehicle since deleted, or a job that only names a model, sends the model.
     vehicle: ctx.vehicles ? (car ? vehicleOptionText(car) : r.vehicleModel) : undefined,
     next: nextJobText(r),
+    lodging: !r.urgent && def?.thenJob ? lodgingText(r) : undefined,
     crew: r.crew.map((c) => {
       const w = ctx.workers.find((x) => x.id === c.workerId)
       return {
@@ -104,6 +107,7 @@ function shiftText(s: ReportShift): string[] {
   if (s.job) lines.push(`🔧 ${s.job}`)
   if (s.vehicle) lines.push(`🚗 ${s.vehicle}`)
   if (s.next) lines.push(tx('➡️ אחרי הלילה: {next}', { next: s.next }))
+  if (s.lodging) lines.push(tx('🛏️ לינה: {lodging}', { lodging: s.lodging }))
   if (s.crew.length === 0) lines.push(tx('⚠️ _עוד לא שובצו עובדים_'))
   else lines.push(tx('👷 *צוות ({length}):*', { length: s.crew.length }), ...s.crew.map((c) => `   • ${c.name}`))
   return lines

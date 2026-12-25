@@ -379,3 +379,20 @@ test('equipment: examples are added only after a confirmation, found by search, 
   await tab(page, 'ציוד').click()
   await expect(page.getByText('E2E מסור')).toBeVisible()
 })
+
+// Stage 0 of the worker screens (2026-12-25): a "לינה" job has a place to sleep and whether it is confirmed.
+// The two fields show only for that job type, and only the type "לינה" is asked for them.
+test('a lodging job asks where the crew sleeps and whether it is confirmed; other jobs do not', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await openWithFakeDrive(page)
+  await tab(page, 'יומן').click()
+  await page.getByRole('button', { name: 'עבודה חדשה' }).first().click()
+  await expect(page.getByText('מקום הלינה')).toHaveCount(0)
+  await page.getByRole('button', { name: /^לינה/ }).first().click()
+  await expect(page.getByText('מקום הלינה')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'עדיין לא אושרה' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'אושרה', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'אושרה', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(errors).toEqual([])
+})

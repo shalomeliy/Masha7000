@@ -12,6 +12,7 @@ import { featureRules } from '../lib/featureRules'
 import { hoursRange } from '../lib/hourlyShifts'
 import { gapCounts, placeText, shiftGaps, type GapKind, type ShiftGaps } from '../lib/gaps'
 import { dayData, nextJobText, weekData } from '../lib/report'
+import { lodgingText } from '../lib/lodging'
 import type { Report } from '../lib/report'
 import { addDays, blankShift, dayName, weekday, moveShift, showDate, sortShifts, weekOf } from '../lib/shifts'
 import type { ShiftRecord } from '../types/models'
@@ -347,6 +348,7 @@ function ShiftCard({
   const vehicles = useDriveList('vehicles')
   const { isOn } = useFeatures()
   const def = defs.items.find((d) => d.id === r.shiftDefinitionId)
+  const lodgingJob = !r.urgent && def?.thenJob === true
   const outcome = OUTCOMES.find((o) => o.id === r.closure?.outcome)
   const reasonText = r.closure ? tagNames(r.closure.reasonIds, reasons.items).join(', ') : ''
   // A constraint added after the crew was picked, or a shift moved onto a worker's day off:
@@ -393,6 +395,11 @@ function ShiftCard({
         {r.jobDescription && <span className="block whitespace-pre-line text-sm text-slate-300">{r.jobDescription}</span>}
         {isOn('vehicles') && (r.vehicleId || r.vehicleModel) && <span className="block text-sm text-slate-400">{tx('רכב: {v}', { v: jobVehicleText(r, vehicles.items) })}</span>}
         {nextJobText(r) && <span className="block text-sm text-violet-300">{tx('אחרי הלילה: {v}', { v: nextJobText(r) })}</span>}
+        {lodgingJob && (
+          <span data-lodging className={`block text-sm ${r.lodging?.approved ? 'text-violet-300' : 'text-amber-300'}`}>
+            {tx('לינה: {v}', { v: lodgingText(r) })}
+          </span>
+        )}
         {missing && (
           <span className="block space-y-0.5 text-xs text-red-300">
             {gaps.missing.map((m, i) => (

@@ -14,6 +14,7 @@ import type { AppData } from './assistant'
 import { tx } from '../i18n'
 import { asTaskList, oneLine } from './taskList'
 import { carText } from './vehicleRef'
+import { cleanLodging, lodgingOf, lodgingText } from './lodging'
 import { pickVehicle } from './vehicles'
 
 export interface StaffLine {
@@ -30,6 +31,8 @@ export interface EditJob {
   staffing: StaffLine[] // [] = unchanged
   autoAssign: boolean
   vehicleId?: string // '' = unchanged, 'none' = no vehicle
+  lodgingPlace?: string // "לינה" jobs in the calendar: '' = unchanged, 'none' = clear the place
+  lodgingApproved?: string // 'yes' = confirmed, 'no' = not confirmed yet, '' = unchanged
 }
 
 export interface Edits {
@@ -188,7 +191,11 @@ export function applyEdits(e: Edits, d: AppData, at: string, changed: Set<keyof 
     const car = carId ? d.vehicles.find((v) => v.id === carId) : undefined
     if (carId && !car) errors.push(`${n}: אין רכב עם id "${carId}"`)
     // Only the vehicle changes: the report says that alone ("הוספתי לעבודה בערד את רכב 678, ...").
-    const onlyCar = Boolean(j.vehicleId) && !j.date && !j.shiftKindId && !j.location.trim() && !j.jobDescription.trim() && !j.staffing.length && !j.autoAssign
+    const lodgingSet = Boolean(j.lodgingPlace?.trim()) || Boolean(j.lodgingApproved)
+    if (j.lodgingApproved && j.lodgingApproved !== 'yes' && j.lodgingApproved !== 'no') errors.push(`${n}: lodgingApproved חייב להיות yes או no`)
+    const plain = !j.date && !j.shiftKindId && !j.location.trim() && !j.jobDescription.trim() && !j.staffing.length && !j.autoAssign
+    const onlyCar = Boolean(j.vehicleId) && !lodgingSet && plain
+    const onlyLodging = lodgingSet && !j.vehicleId && plain
     const carReport = (r: { location: string; jobDescription: string }) => {
       if (car) report.push(tx('הוספתי לעבודה ב{where} את רכב {car}', { where: where(r), car: carText(car) }))
       else if (j.vehicleId === 'none') report.push(tx('הורדתי את הרכב מהעבודה ב{where}', { where: where(r) }))
@@ -206,15 +213,24 @@ export function applyEdits(e: Edits, d: AppData, at: string, changed: Set<keyof 
     if (shift) {
       let next = fields(shift)
       if (j.date && j.date !== shift.date) next = moveShift(next, j.date)
-      if (!d.shiftDefinitions.find((s) => s.id === next.shiftDefinitionId)?.thenJob) next = { ...next, nextJob: undefined }
+      if (!d.shiftDefinitions.find((s) => s.id === next.shiftDefinitionId)?.thenJob) {
+        next = { ...next, nextJob: undefined, lodging: undefined }
+        if (lodgingSet) errors.push(`${n}: לינה רק בעבודה מתבנית עם hasNextJob`)
+      } else if (lodgingSet) {
+        const now = lodgingOf(next)
+        const place = j.lodgingPlace?.trim() === 'none' ? '' : j.lodgingPlace?.trim() ? j.lodgingPlace.trim() : now.place
+        next = { ...next, lodging: cleanLodging({ place, approved: j.lodgingApproved ? j.lodgingApproved === 'yes' : now.approved }) }
+        report.push(tx('עדכנתי את הלינה בעבודה ב{where}: {v}', { where: where(next), v: lodgingText(next) }))
+      }
       d.shifts = upsert(d.shifts, next)
       d.pendingJobs = pendingAfterShiftSave(d.pendingJobs, next)
       changed.add('shifts').add('pendingJobs')
       touched.add(next.id)
       if (j.autoAssign) toAssign.push(next.id)
-      if (!onlyCar) report.push(j.date && j.date !== shift.date ? tx('הזזתי את העבודה ב{v}', { v: where(next) }) : tx('עדכנתי את העבודה ב{v}', { v: where(next) }))
+      if (!onlyCar && !onlyLodging) report.push(j.date && j.date !== shift.date ? tx('הזזתי את העבודה ב{v}', { v: where(next) }) : tx('עדכנתי את העבודה ב{v}', { v: where(next) }))
       carReport(next)
     } else if (job) {
+      if (lodgingSet) errors.push(`${n}: אפשר לשנות לינה רק בעבודה שכבר ביומן`)
       const edited: PendingJob = fields(job)
       if (j.date) {
         const created = fields(blankShift(j.date, edited))

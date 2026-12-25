@@ -1791,5 +1791,16 @@
  "עבודות ללא שיבוץ מלא": "Jobs not fully staffed",
  "עבודות עם פרטים חסרים": "Jobs with missing details",
  "חסר מיקום": "No place",
- "חסר תיאור עבודה": "No job description"
+ "חסר תיאור עבודה": "No job description",
+ "אין מקום לינה": "No place to stay",
+ "בעבודת לינה רושמים מקום לינה ומסמנים \"אושרה\" או \"עדיין לא אושרה\". לינה שעוד לא אושרה מופיעה בדוח היומי, בהודעת הוואטסאפ וביומן העובדים, ואינה חוסמת שיבוץ.": "In an overnight job, write where the crew stays and mark it \"Approved\" or \"Not approved yet\". A stay that is not approved yet shows in the daily report, the WhatsApp message and the workers' calendar, and does not block assigning.",
+ "הלינה אושרה בעבודה של יום ראשון": "The stay is approved for Sunday's job",
+ "הלינה עוד לא אושרה": "The stay is not approved yet",
+ "לינה: {lodging}": "Overnight stay: {lodging}",
+ "לינה: {v}": "Overnight stay: {v}",
+ "מקום הלינה": "Place to stay",
+ "סטטוס הלינה": "Stay status",
+ "עדיין לא אושרה": "Not approved yet",
+ "עדכנתי את הלינה בעבודה ב{where}: {v}": "I updated the overnight stay for the job in {where}: {v}",
+ "🛏️ לינה: {lodging}": "🛏️ Overnight stay: {lodging}"
 }

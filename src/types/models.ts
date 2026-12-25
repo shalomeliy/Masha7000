@@ -130,6 +130,7 @@ export interface ShiftRecord {
   fromJobId?: string // scheduled from a job waiting in "לשיבוץ"
   closure?: ShiftClosure
   nextJob?: { location: string; jobDescription: string } // "לינה" only: the job after the night
+  lodging?: { place: string; approved: boolean } // "לינה" only: where the crew sleeps, and whether it is confirmed (absent = no place yet, not confirmed)
   swaps?: CrewSwap[] // workers replaced after the shift was first saved, oldest first; for the archive
   pinnedIds?: string[] // crew members who must be in this job ("עובדים קבועים"): "שבץ" and swap advice never take them out
   vehicleId?: string // the vehicle the job goes out with ("רכבים")

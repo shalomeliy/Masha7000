@@ -32,6 +32,12 @@ describe('eventOf', () => {
   it('an urgent job uses its own hours, end next day 16:00 by default', () => {
     expect(eventOf(shift({ urgent: true, startTime: '10:00' }), kinds)).toMatchObject({ start: '20261224T080000Z', end: '20261225T140000Z' })
   })
+  it('a lodging job adds the sleeping place and its state to the description, other jobs do not', () => {
+    const k = [{ id: 'plus', startTime: '07:00', endTime: '16:00', endsNextDay: true, thenJob: true }, ...kinds]
+    expect(eventOf(shift({ shiftDefinitionId: 'plus', lodging: { place: 'מלון דן', approved: true } }), k)?.description).toBe('בדיקת מערכת\nלינה: מלון דן, אושרה')
+    expect(eventOf(shift({ shiftDefinitionId: 'plus' }), k)?.description).toBe('בדיקת מערכת\nלינה: עדיין לא אושרה')
+    expect(eventOf(shift({ shiftDefinitionId: 'night', lodging: { place: 'x', approved: true } }), k)?.description).toBe('בדיקת מערכת')
+  })
   it('a job with no hours is an all-day event', () => {
     expect(eventOf(shift({}), kinds)).toMatchObject({ allDay: true, start: '20261224', end: '20261225' })
   })

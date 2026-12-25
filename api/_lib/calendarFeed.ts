@@ -11,6 +11,7 @@ export interface ShiftHours {
   startTime?: string // "07:00"
   endTime?: string // "16:00"
   endsNextDay?: boolean
+  thenJob?: boolean // "לינה": the crew sleeps away; the event says where
 }
 
 const TZ = 'Asia/Jerusalem'
@@ -54,6 +55,13 @@ export interface Event {
   end: string
 }
 
+/** "לינה: <place>, אושרה" or "לינה: עדיין לא אושרה". */
+export function lodgingLine(l: { place?: string; approved?: boolean } | undefined): string {
+  const place = (l?.place ?? '').replace(/\s+/g, ' ').trim()
+  const state = l?.approved === true ? 'אושרה' : 'עדיין לא אושרה'
+  return `לינה: ${place ? `${place}, ${state}` : state}`
+}
+
 /** The shift as a calendar event, or null when it has no place in the worker's calendar. */
 export function eventOf(shift: StoredShift, kinds: ShiftHours[]): Event | null {
   const def = kinds.find((k) => k.id === shift.shiftDefinitionId)
@@ -70,7 +78,9 @@ export function eventOf(shift: StoredShift, kinds: ShiftHours[]): Event | null {
     if (def.endsNextDay || def.endTime <= startTime) endDate = addDays(shift.date, 1)
   }
   const place = shift.location.replace(/\s+/g, ' ').trim()
-  const base = { uid: `${shift.id}@smartshift`, summary: place ? `משמרת: ${place}` : 'משמרת', description: shift.jobDescription.trim(), location: place }
+  // Same words as src/lib/lodging.ts lodgingText (calendarFeed.test.ts checks the line).
+  const sleep = !shift.urgent && def?.thenJob ? lodgingLine(shift.lodging) : ''
+  const base = { uid: `${shift.id}@smartshift`, summary: place ? `משמרת: ${place}` : 'משמרת', description: [shift.jobDescription.trim(), sleep].filter(Boolean).join('\n'), location: place }
   if (!startTime || !endTime) return { ...base, allDay: true, start: compact(shift.date), end: compact(addDays(shift.date, 1)) }
   return { ...base, allDay: false, start: israelToUtc(shift.date, startTime), end: israelToUtc(endDate, endTime) }
 }

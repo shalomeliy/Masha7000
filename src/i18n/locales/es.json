@@ -1791,5 +1791,16 @@
  "עבודות ללא שיבוץ מלא": "Trabajos sin equipo completo",
  "עבודות עם פרטים חסרים": "Trabajos con datos incompletos",
  "חסר מיקום": "Falta el lugar",
- "חסר תיאור עבודה": "Falta la descripción del trabajo"
+ "חסר תיאור עבודה": "Falta la descripción del trabajo",
+ "אין מקום לינה": "Sin lugar de alojamiento",
+ "בעבודת לינה רושמים מקום לינה ומסמנים \"אושרה\" או \"עדיין לא אושרה\". לינה שעוד לא אושרה מופיעה בדוח היומי, בהודעת הוואטסאפ וביומן העובדים, ואינה חוסמת שיבוץ.": "En un trabajo con pernocta, escribe dónde duerme el equipo y marca \"Confirmado\" o \"Aún sin confirmar\". Un alojamiento sin confirmar aparece en el informe diario, en el mensaje de WhatsApp y en el calendario de los trabajadores, y no impide asignar.",
+ "הלינה אושרה בעבודה של יום ראשון": "El alojamiento del trabajo del domingo está confirmado",
+ "הלינה עוד לא אושרה": "El alojamiento aún no está confirmado",
+ "לינה: {lodging}": "Pernocta: {lodging}",
+ "לינה: {v}": "Pernocta: {v}",
+ "מקום הלינה": "Lugar de alojamiento",
+ "סטטוס הלינה": "Estado del alojamiento",
+ "עדיין לא אושרה": "Aún sin confirmar",
+ "עדכנתי את הלינה בעבודה ב{where}: {v}": "Actualicé la pernocta del trabajo en {where}: {v}",
+ "🛏️ לינה: {lodging}": "🛏️ Pernocta: {lodging}"
 }

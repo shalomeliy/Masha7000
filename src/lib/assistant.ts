@@ -36,6 +36,7 @@ import type {
 } from '../types/models'
 import { tx } from '../i18n'
 import { asTaskList, oneLine } from './taskList'
+import { lodgingOf } from './lodging'
 import { carText, last3, pickCar, readCar, saysCar } from './vehicleRef'
 import { cleanVehicle, makeOf, MAKE, MODEL, modelOf, PLATE, plateOf, vehicleError } from './vehicles'
 
@@ -250,6 +251,7 @@ export function snapshot(d: AppData, now = new Date(), said = '') {
         needs: staffingNames(s.staffing),
         crew: s.crew.map((c) => workerName(c.workerId)),
         ...(s.nextJob ? { then: [s.nextJob.location, s.nextJob.jobDescription].filter(Boolean).join(' - ') } : {}),
+        ...(!s.urgent && d.shiftDefinitions.find((x) => x.id === s.shiftDefinitionId)?.thenJob ? { lodging: lodgingOf(s) } : {}),
         ...(s.closure ? { closed: s.closure.outcome, ...(s.closure.note ? { closedNote: s.closure.note } : {}) } : {}),
         ...(s.pinnedIds?.length ? { pinned: s.pinnedIds.map(workerName) } : {}),
         ...(s.vehicleId ? { vehicle: carOf(s.vehicleId) } : {}),
@@ -818,6 +820,8 @@ export function normalizeProposal(raw: unknown): Proposal {
       staffing: lines(j.staffing),
       autoAssign: B(j.autoAssign),
       vehicleId: S(j.vehicleId),
+      lodgingPlace: S(j.lodgingPlace),
+      lodgingApproved: S(j.lodgingApproved),
     })),
     setCrews: A(p.setCrews, (c) => ({ shiftId: S(c.shiftId), crew: A(c.crew, (m) => ({ workerId: S(m.workerId) })) })),
     closeJobs: A(p.closeJobs, (c) => ({ shiftId: S(c.shiftId), outcome: (OUTCOMES as readonly string[]).includes(S(c.outcome)) ? (c.outcome as (typeof OUTCOMES)[number]) : 'done', note: S(c.note), reasonIds: SS(c.reasonIds) })),

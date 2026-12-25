@@ -61,6 +61,7 @@ export interface ApiShift {
   endTime: string | null
   fromPendingJobId: string | null
   nextJob: { location: string; jobDescription: string } | null
+  lodging: { place: string; approved: boolean } | null // "לינה" only; read-only here, like nextJob
   closure: { outcome: string; note: string | null; reasonIds: string[]; closedAt: string } | null
 }
 
@@ -145,6 +146,7 @@ export function toApiShift(s: StoredShift, personal: boolean): ApiShift {
     endTime: n(s.endTime),
     fromPendingJobId: n(s.fromJobId),
     nextJob: s.nextJob ?? null,
+    lodging: s.lodging ?? null,
     closure: s.closure ? { outcome: s.closure.outcome, note: personal ? n(s.closure.note) : null, reasonIds: s.closure.reasonIds ?? [], closedAt: s.closure.closedAt } : null,
   }
 }
@@ -242,6 +244,7 @@ export const SCHEMA = {
       endTime: strOrNull,
       fromPendingJobId: strOrNull,
       nextJob: { type: ['object', 'null'], additionalProperties: false, properties: { location: str, jobDescription: str }, required: ['location', 'jobDescription'] },
+      lodging: { type: ['object', 'null'], additionalProperties: false, properties: { place: str, approved: { type: 'boolean' } }, required: ['place', 'approved'] },
       closure: {
         type: ['object', 'null'],
         additionalProperties: false,

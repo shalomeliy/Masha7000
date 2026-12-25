@@ -64,7 +64,7 @@ async function feed(env: Env, req: Request, tokenText: string): Promise<Response
   const worker = workers.find((w) => w.id === t.workerId)
   const hours: ShiftHours[] = kinds.list
     .filter((k) => typeof k.id === 'string')
-    .map((k) => ({ id: String(k.id), startTime: k.startTime as string | undefined, endTime: k.endTime as string | undefined, endsNextDay: k.endsNextDay === true }))
+    .map((k) => ({ id: String(k.id), startTime: k.startTime as string | undefined, endTime: k.endTime as string | undefined, endsNextDay: k.endsNextDay === true, thenJob: k.thenJob === true }))
   const mine = worker && worker.status !== 'inactive' ? shifts.filter((s) => !s.closure && s.crew.some((c) => c.workerId === worker.id)) : []
   const events = mine.map((s) => eventOf(s, hours)).filter((e): e is NonNullable<typeof e> => e !== null)
   const body = buildIcs('SmartShift', events, now)

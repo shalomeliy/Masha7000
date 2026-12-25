@@ -59,6 +59,8 @@ export interface TeamData {
   certifications: CertInfo[]
   /** Shifts from today to the day after tomorrow. */
   shifts: StoredShift[]
+  /** Ids of the shift types that are "לינה" (`thenJob`): their jobs also need a place to sleep, confirmed. */
+  lodgingKindIds?: string[]
   /** False: the team turned "תוקף הסמכות" or certifications off, so expiry is not reported. */
   certExpiry: boolean
 }
@@ -103,7 +105,10 @@ export function buildReport(data: TeamData, today: string): Report {
       // shortcut: counts places against crew size, not by matching certifications (the app's augmenting-path check); upgrade if a mail ever hides a cert gap.
       const missing = s.staffing.length - s.crew.length
       const problem = !s.crew.length ? 'אין אף עובד משובץ' : missing === 1 ? 'חסר עובד אחד' : missing > 1 ? `חסרים ${missing} עובדים` : ''
-      return problem ? [`${s.date === tomorrow ? 'מחר' : dm(s.date)} ב${place(s)}: ${problem}`] : []
+      // Same rule as src/lib/dailyReport.ts: a "לינה" job with no place, or not confirmed yet.
+      const sleep = !s.urgent && s.shiftDefinitionId && data.lodgingKindIds?.includes(s.shiftDefinitionId) ? [...(s.lodging?.place?.trim() ? [] : ['אין מקום לינה']), ...(s.lodging?.approved === true ? [] : ['הלינה עוד לא אושרה'])] : []
+      const all = [...(problem ? [problem] : []), ...sleep]
+      return all.length ? [`${s.date === tomorrow ? 'מחר' : dm(s.date)} ב${place(s)}: ${all.join(', ')}`] : []
     })
 
   const jobs = open

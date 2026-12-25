@@ -34,6 +34,18 @@ describe('buildReport', () => {
     expect(buildReport(data(), TODAY).tomorrow).toEqual(['ערד 07:00: 1 מתוך 3 משובצים', 'עכו: 0 מתוך 1 משובצים'])
   })
 
+  it('names a lodging job tomorrow or the day after with no place or not confirmed, like the app report', () => {
+    const full = { crew: [{ workerId: 'a' }], staffing: [{}] }
+    const shifts = [
+      shift('l1', '2026-12-23', 1, 1, { shiftDefinitionId: 'plus', location: 'ערד', ...full }),
+      shift('l2', '2026-12-24', 1, 1, { shiftDefinitionId: 'plus', location: 'עכו', lodging: { place: 'מלון דן', approved: false }, ...full }),
+      shift('l3', '2026-12-24', 1, 1, { shiftDefinitionId: 'plus', location: 'חיפה', lodging: { place: 'מלון דן', approved: true }, ...full }),
+      shift('d1', '2026-12-23', 1, 1, { shiftDefinitionId: 'day', location: 'צפת', ...full }),
+    ]
+    expect(buildReport(data({ shifts, lodgingKindIds: ['plus'] }), TODAY).gaps).toEqual(['מחר בערד: אין מקום לינה, הלינה עוד לא אושרה', '24.12 בעכו: הלינה עוד לא אושרה'])
+    expect(buildReport(data({ shifts }), TODAY).gaps).toEqual([])
+  })
+
   it('leaves expiry out when the team turned it off', () => {
     expect(buildReport(data({ certExpiry: false }), TODAY).certs).toEqual([])
   })

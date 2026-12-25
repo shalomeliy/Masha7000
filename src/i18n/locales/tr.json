@@ -1791,5 +1791,16 @@
  "עבודות ללא שיבוץ מלא": "Ekibi tam olmayan işler",
  "עבודות עם פרטים חסרים": "Bilgileri eksik işler",
  "חסר מיקום": "Yer yok",
- "חסר תיאור עבודה": "İş açıklaması yok"
+ "חסר תיאור עבודה": "İş açıklaması yok",
+ "אין מקום לינה": "Konaklama yeri yok",
+ "בעבודת לינה רושמים מקום לינה ומסמנים \"אושרה\" או \"עדיין לא אושרה\". לינה שעוד לא אושרה מופיעה בדוח היומי, בהודעת הוואטסאפ וביומן העובדים, ואינה חוסמת שיבוץ.": "Geceleme gerektiren bir işte ekibin nerede kalacağını yazın ve \"Onaylandı\" veya \"Henüz onaylanmadı\" olarak işaretleyin. Henüz onaylanmamış konaklama günlük raporda, WhatsApp mesajında ve çalışanların takviminde görünür, görevlendirmeyi engellemez.",
+ "הלינה אושרה בעבודה של יום ראשון": "Pazar günkü işin konaklaması onaylandı",
+ "הלינה עוד לא אושרה": "Konaklama henüz onaylanmadı",
+ "לינה: {lodging}": "Geceleme: {lodging}",
+ "לינה: {v}": "Geceleme: {v}",
+ "מקום הלינה": "Konaklama yeri",
+ "סטטוס הלינה": "Konaklama durumu",
+ "עדיין לא אושרה": "Henüz onaylanmadı",
+ "עדכנתי את הלינה בעבודה ב{where}: {v}": "{where} konumundaki işin gecelemesini güncelledim: {v}",
+ "🛏️ לינה: {lodging}": "🛏️ Geceleme: {lodging}"
 }

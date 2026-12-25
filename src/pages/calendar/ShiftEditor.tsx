@@ -25,6 +25,7 @@ import { VehiclePick } from './VehiclePick'
 import { WorkKindField } from './WorkKindField'
 import { toggleKind } from '../../lib/workKinds'
 import { asTaskList } from '../../lib/taskList'
+import { cleanLodging, lodgingOf } from '../../lib/lodging'
 import { ChoiceList } from '../../components/ChoiceList'
 
 // Create or edit one shift. A new shift that came from "לשיבוץ" removes that job when saved.
@@ -94,6 +95,7 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
 
   const thenJob = !draft.urgent && !!defs.items.find((d) => d.id === draft.shiftDefinitionId)?.thenJob
   const nextJob = draft.nextJob ?? { location: '', jobDescription: '' }
+  const lodging = lodgingOf(draft)
 
   const set = <K extends keyof ShiftRecord>(key: K, value: ShiftRecord[K]) => setDraft((d) => ({ ...d, [key]: value }))
 
@@ -153,6 +155,7 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
       jobDescription: asTaskList(draft.jobDescription),
       // Only "לינה" carries the job after the night; switching type away drops it.
       nextJob: thenJob && (next.location || next.jobDescription) ? next : undefined,
+      lodging: thenJob ? cleanLodging(draft.lodging) : undefined,
       ...(swaps.length ? { swaps: [...(draft.swaps ?? []), ...swaps] } : {}),
       // Only workers still in the crew stay pinned.
       pinnedIds: pinnedOf(draft).length ? pinnedOf(draft) : undefined,
@@ -287,6 +290,24 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
           </Field>
           <Suggestions list="places" value={nextJob.location} onPick={(v) => set('nextJob', { ...nextJob, location: v })} />
           <DictationField label={tx('מהות העבודה הנוספת')} value={nextJob.jobDescription} tasks onChange={(v) => set('nextJob', { ...nextJob, jobDescription: v })} />
+          <Field label={tx('מקום הלינה')}>
+            <input value={lodging.place} onChange={(e) => set('lodging', { ...lodging, place: e.target.value })} className={inputClass} />
+          </Field>
+          <Suggestions list="places" value={lodging.place} onPick={(v) => set('lodging', { ...lodging, place: v })} />
+          <div role="group" aria-label={tx('סטטוס הלינה')} className="flex gap-2">
+            {[false, true].map((approved) => (
+              <button
+                key={String(approved)}
+                type="button"
+                data-lodging-approved={approved}
+                aria-pressed={lodging.approved === approved}
+                onClick={() => set('lodging', { ...lodging, approved })}
+                className={`min-h-11 flex-1 rounded-xl border px-3 text-sm font-medium ${lodging.approved === approved ? 'border-violet-400 bg-violet-500/30 text-white' : 'border-slate-600 text-slate-300'}`}
+              >
+                {approved ? tx('אושרה') : tx('עדיין לא אושרה')}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <WorkKindField value={draft.workKindIds} onToggle={(kind) => setDraft((d) => ({ ...d, ...toggleKind(d, kind) }))} />
