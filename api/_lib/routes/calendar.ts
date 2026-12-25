@@ -25,13 +25,15 @@ import * as store from '../v1/store.js'
 // so the team in it was put there by this server.
 // Each shift event holds the place, the job description and the hours; never other workers.
 
-interface Form {
+export interface Form {
   code: string
   /** Changes on "renew": every address given out before stops working. */
   epoch: string
+  /** The worker portal is on (worker screens, 2026-12-25): subscription addresses come only from a worker's own locked device. */
+  portal?: true
 }
 
-const readForm = async (env: Env, keys: ReturnType<typeof teamKeys>) => open<Form>(env.sessionKey, await kv.get(env, keys.calForm))
+export const readForm = async (env: Env, keys: ReturnType<typeof teamKeys>) => open<Form>(env.sessionKey, await kv.get(env, keys.calForm))
 
 const PAST_DAYS = 7
 const AHEAD_DAYS = 120
@@ -84,6 +86,8 @@ export const GET = guarded(async (req: Request) => {
   const teamId = await teamOfFormCode(env, 'cal', code)
   const form = await readForm(env, teamKeys(teamId))
   if (!form || !code || code !== form.code) return json({ reason: 'closed' }, 404)
+  // With the portal on, the names are listed only there (api/_lib/routes/worker.ts); this page sends the worker on.
+  if (form.portal) return json({ open: true, portal: true })
   // The names the worker picks from (the manager's choice, 2026-12-23): active workers, full name, nothing else.
   const drive = await teamToken(env, teamId)
   if (!('token' in drive)) return json({ reason: 'unavailable' }, 503)
@@ -104,6 +108,8 @@ export const POST = guarded(async (req: Request) => {
     const teamId = await teamOfFormCode(env, 'cal', body.code)
     const form = await readForm(env, teamKeys(teamId))
     if (!form || body.code !== form.code) return json({ reason: 'closed' }, 404)
+    // With the portal on, anyone holding the group link could take every worker's address here: not any more.
+    if (form.portal) return json({ reason: 'use-portal' }, 410)
     const drive = await teamToken(env, teamId)
     if (!('token' in drive)) return json({ reason: 'unavailable' }, 503)
     const all = (await store.workers(new Drive(drive.token))).filter((w) => w.status !== 'inactive')
@@ -124,7 +130,7 @@ export const POST = guarded(async (req: Request) => {
 
   switch (body.action) {
     case 'status':
-      return json({ code: current?.code ?? null })
+      return json({ code: current?.code ?? null, portal: current?.portal === true })
     case 'open': {
       // Opening again keeps the same link (already in the group) and every address already given out.
       const next: Form = current ?? { code: randomToken(12), epoch: randomToken(6) }
@@ -132,12 +138,19 @@ export const POST = guarded(async (req: Request) => {
         await kv.set(env, keys.calForm, await seal(env.sessionKey, next))
         await linkFormCode(env, 'cal', next.code, teamId)
       }
-      return json({ code: next.code })
+      return json({ code: next.code, portal: next.portal === true })
+    }
+    case 'portal': {
+      // Turning the portal on: a new epoch, so every address given out before stops (the owner's choice, 2026-12-25).
+      // Workers get theirs again from the portal, from their own phone.
+      if (!current) return json({ reason: 'no-link' }, 400)
+      await kv.set(env, keys.calForm, await seal(env.sessionKey, { code: current.code, epoch: randomToken(6), portal: true } satisfies Form))
+      return json({ code: current.code, portal: true })
     }
     case 'renew': {
       // A new link and new addresses: whoever got the old ones (a worker who left) is out.
       await unlinkFormCode(env, 'cal', current?.code)
-      const next: Form = { code: randomToken(12), epoch: randomToken(6) }
+      const next: Form = { code: randomToken(12), epoch: randomToken(6), ...(current?.portal ? { portal: true as const } : {}) }
       await kv.set(env, keys.calForm, await seal(env.sessionKey, next))
       await linkFormCode(env, 'cal', next.code, teamId)
       return json({ code: next.code })

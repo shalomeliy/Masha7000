@@ -11,7 +11,7 @@ type Message = { text: string; log: string; done: (id: string | null) => void }
 /** An address without its query and hash, and with a form code in its path hidden:
  * `/c?c=abc&t=xyz#x` -> `/c`, `/join/AbC123xyz` -> `/join/:code`. Anything else is left alone. */
 export const stripQuery = (v: unknown) =>
-  typeof v === 'string' ? v.replace(/[?#].*$/s, '').replace(/\/(join|constraints|calendar)\/[\w-]+/g, '/$1/:code') : v
+  typeof v === 'string' ? v.replace(/[?#].*$/s, '').replace(/\/(join|constraints|calendar|w)\/[\w-]+/g, '/$1/:code') : v
 
 // Errors React caught on a screen (CrashGuard): they never reach the window, so they are handed over here.
 let send: ((error: unknown) => void) | null = null

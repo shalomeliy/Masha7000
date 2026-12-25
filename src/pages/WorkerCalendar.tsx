@@ -19,7 +19,7 @@ export function WorkerCalendar({ code }: { code: string }) {
   useEffect(() => {
     document.title = tx('המשמרות שלי ביומן')
     readCalendarLink(code).then(
-      (r) => setWorkers(r.workers),
+      (r) => (r.portal ? window.location.replace(`/w/${code}`) : setWorkers(r.workers)),
       (e: Error) => setLoadError(e.message),
     )
   }, [code])
