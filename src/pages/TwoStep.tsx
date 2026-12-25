@@ -111,7 +111,7 @@ export function TwoStep() {
             <li>
               {tx('מתקינים בטלפון אפליקציית אימות חינמית:')}{' '}<b>Google Authenticator</b> {tx('או')}{' '}<b>Microsoft Authenticator</b>.
             </li>
-            <li>{tx('לוחצים כאן "הכנת קוד" ומוסיפים את Shali לאפליקציה.')}</li>
+            <li>{tx('לוחצים כאן "הכנת קוד" ומוסיפים את SmartShift לאפליקציה.')}</li>
             <li>{tx('מקלידים כאן את 6 הספרות שהאפליקציה מראה.')}</li>
           </ol>
           <button type="button" onClick={begin} disabled={busy} className="min-h-12 w-full rounded-xl bg-sky-500 font-semibold text-slate-950 disabled:opacity-50">
