@@ -1746,5 +1746,22 @@
  "להוסיף כאדמין (רואה את כל ההגדרות)": "Ajouter comme administrateur (voit tous les réglages)",
  "מנהל רגיל": "Gestionnaire ordinaire",
  "מנהל רגיל: לחץ כדי להפוך לאדמין": "Gestionnaire ordinaire : touchez pour en faire un administrateur",
- "תפקיד מנהל שונה": "Rôle du gestionnaire modifié"
+ "תפקיד מנהל שונה": "Rôle du gestionnaire modifié",
+ "אושרה": "Approuvée",
+ "בקשת הגדרות": "Demande de réglage",
+ "הבקשות שלך": "Vos demandes",
+ "הפעולה לא הצליחה. נסה שוב.": "Ça n'a pas marché. Réessayez.",
+ "התקבלה": "Reçue",
+ "חסרה או מפריעה לך הגדרה? כותבים, והבקשה נבדקת": "Il vous manque un réglage, ou l'un vous gêne ? Écrivez-le, la demande sera examinée",
+ "כל הבקשות": "Toutes les demandes",
+ "כתוב או הכתב איזו הגדרה חסרה או מפריעה לך במסך ההגדרות. הבקשה נשלחת במייל לבדיקה, ופה רואים מה קרה איתה.": "Écrivez ou dictez quel réglage manque ou vous gêne dans les réglages. La demande est envoyée par e-mail pour examen, et vous voyez ici ce qu'elle devient.",
+ "לא אושרה": "Non approuvée",
+ "למשל: להוסיף הגדרה לשעת סיום ברירת מחדל": "Par exemple : ajouter un réglage pour l'heure de fin par défaut",
+ "ממתינה להחלטה": "En attente de décision",
+ "עברה לעבודה": "Passée en travail",
+ "עוד אין בקשות.": "Aucune demande pour l'instant.",
+ "עוד לא בעבודה": "Pas encore en travail",
+ "עוד לא נקראה": "Pas encore lue",
+ "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Dans les réglages, touchez \"Rechercher\" en haut, tapez un mot (par exemple \"rapport\" ou \"sauvegarde\") et seuls les écrans correspondants s'affichent. Touchez un résultat pour ouvrir l'écran.",
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Il vous manque un réglage ? Dans les réglages, touchez \"Demande de réglage\", écrivez ou dictez, et elle est envoyée par e-mail pour examen. Chaque demande a trois icônes : reçue, approuvée (vert) ou non approuvée (rouge), et passée en travail."
 }

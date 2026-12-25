@@ -1746,5 +1746,22 @@
  "להוסיף כאדמין (רואה את כל ההגדרות)": "Add as admin (sees all settings)",
  "מנהל רגיל": "Regular manager",
  "מנהל רגיל: לחץ כדי להפוך לאדמין": "Regular manager: tap to make an admin",
- "תפקיד מנהל שונה": "Manager role changed"
+ "תפקיד מנהל שונה": "Manager role changed",
+ "אושרה": "Approved",
+ "בקשת הגדרות": "Settings request",
+ "הבקשות שלך": "Your requests",
+ "הפעולה לא הצליחה. נסה שוב.": "That didn't work. Try again.",
+ "התקבלה": "Received",
+ "חסרה או מפריעה לך הגדרה? כותבים, והבקשה נבדקת": "Missing a setting, or one that bothers you? Write it, and the request gets reviewed",
+ "כל הבקשות": "All requests",
+ "כתוב או הכתב איזו הגדרה חסרה או מפריעה לך במסך ההגדרות. הבקשה נשלחת במייל לבדיקה, ופה רואים מה קרה איתה.": "Write or dictate which setting is missing or bothers you in Settings. The request is emailed for review, and here you see what happened to it.",
+ "לא אושרה": "Not approved",
+ "למשל: להוסיף הגדרה לשעת סיום ברירת מחדל": "For example: add a setting for the default end time",
+ "ממתינה להחלטה": "Waiting for a decision",
+ "עברה לעבודה": "Moved to work",
+ "עוד אין בקשות.": "No requests yet.",
+ "עוד לא בעבודה": "Not in work yet",
+ "עוד לא נקראה": "Not read yet",
+ "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "In Settings, tap \"Search\" at the top, type a word (for example \"report\" or \"backup\") and only the matching screens show. Tap a result to open that screen.",
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Missing a setting? In Settings tap \"Settings request\", write or dictate it, and it is emailed for review. Each request has three icons: received, approved (green) or not approved (red), and moved to work."
 }

@@ -1746,5 +1746,22 @@
  "להוסיף כאדמין (רואה את כל ההגדרות)": "Tambahkan sebagai admin (melihat semua pengaturan)",
  "מנהל רגיל": "Manajer biasa",
  "מנהל רגיל: לחץ כדי להפוך לאדמין": "Manajer biasa: ketuk untuk menjadikan admin",
- "תפקיד מנהל שונה": "Peran manajer diubah"
+ "תפקיד מנהל שונה": "Peran manajer diubah",
+ "אושרה": "Disetujui",
+ "בקשת הגדרות": "Permintaan pengaturan",
+ "הבקשות שלך": "Permintaan Anda",
+ "הפעולה לא הצליחה. נסה שוב.": "Gagal. Coba lagi.",
+ "התקבלה": "Diterima",
+ "חסרה או מפריעה לך הגדרה? כותבים, והבקשה נבדקת": "Ada pengaturan yang kurang atau mengganggu? Tulis, permintaan akan ditinjau",
+ "כל הבקשות": "Semua permintaan",
+ "כתוב או הכתב איזו הגדרה חסרה או מפריעה לך במסך ההגדרות. הבקשה נשלחת במייל לבדיקה, ופה רואים מה קרה איתה.": "Tulis atau dikte pengaturan apa yang kurang atau mengganggu di layar pengaturan. Permintaan dikirim lewat email untuk ditinjau, dan di sini terlihat apa yang terjadi padanya.",
+ "לא אושרה": "Tidak disetujui",
+ "למשל: להוסיף הגדרה לשעת סיום ברירת מחדל": "Contoh: tambahkan pengaturan untuk jam selesai default",
+ "ממתינה להחלטה": "Menunggu keputusan",
+ "עברה לעבודה": "Masuk ke pengerjaan",
+ "עוד אין בקשות.": "Belum ada permintaan.",
+ "עוד לא בעבודה": "Belum dikerjakan",
+ "עוד לא נקראה": "Belum dibaca",
+ "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Di pengaturan, ketuk \"Cari\" di atas, ketik satu kata (misalnya \"laporan\" atau \"cadangan\") dan hanya layar yang cocok yang tampil. Ketuk hasil untuk membuka layarnya.",
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Ada pengaturan yang kurang? Di pengaturan ketuk \"Permintaan pengaturan\", tulis atau dikte, lalu dikirim lewat email untuk ditinjau. Setiap permintaan punya tiga ikon: diterima, disetujui (hijau) atau tidak disetujui (merah), dan masuk ke pengerjaan."
 }

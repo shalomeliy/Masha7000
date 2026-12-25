@@ -41,6 +41,8 @@ export const KEYS = {
   rate: (bucket: string, id: string) => `rl:${bucket}:${id}`,
   /** The sealed "what went to Claude" log (claudeLog.ts). */
   claudeLog: 'claude-log',
+  /** The sealed list of Settings requests (settingsRequests.ts). */
+  settingsReqs: 'settings-requests',
   /** Outside API keys (api/_lib/apiKeys.ts): apikey:<sha256 of the key> = the sealed key record; apikeys = those hashes. */
   apiKey: (hash: string) => `apikey:${hash}`,
   apiKeys: 'apikeys',

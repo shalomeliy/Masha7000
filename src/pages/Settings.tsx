@@ -1,7 +1,7 @@
 import { tx } from '../i18n'
 import { LanguagePicker } from './settings/LanguagePicker'
 import { useEffect, useState } from 'react'
-import { Archive as ArchiveIcon, Car, ChevronLeft, ChevronRight, CheckCircle2, ClipboardList, ExternalLink, HardDrive, LifeBuoy, ToggleRight, Lightbulb, Mic, Loader2, Scale, Search, ShieldCheck, UserCircle, Users, X, XCircle } from 'lucide-react'
+import { Archive as ArchiveIcon, Car, ChevronLeft, ChevronRight, CheckCircle2, ClipboardList, ExternalLink, HardDrive, LifeBuoy, ToggleRight, Lightbulb, Mic, Loader2, MessageSquarePlus, Scale, Search, ShieldCheck, UserCircle, Users, X, XCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { holdBack } from '../components/backStack'
 import { DriveError } from '../components/DriveError'
@@ -26,6 +26,7 @@ import { AccountSection } from './settings/AccountSection'
 import { ApiSection } from './settings/ApiSection'
 import { BackupSection } from './settings/BackupSection'
 import { DailyReportSection } from './settings/DailyReportSection'
+import { SettingsRequestSection } from './settings/SettingsRequestSection'
 import { SecuritySection } from './settings/SecuritySection'
 import { FeatureRequestSection } from './settings/FeatureRequestSection'
 import { FaultReportSection } from './settings/FaultReportSection'
@@ -154,7 +155,7 @@ const LISTS: { id: ListId; title: string; explain: string }[] = [
 ]
 
 // Everything else the screen can open besides a list editor.
-type PanelId = 'features' | 'guide' | 'archive' | 'vehicles' | 'access' | 'security' | 'backup' | 'connection' | 'account' | 'feedback' | 'fault' | 'claudeLog' | 'api' | 'micTest' | 'voice' | 'nickname' | 'dailyReport'
+type PanelId = 'features' | 'guide' | 'archive' | 'vehicles' | 'access' | 'security' | 'backup' | 'connection' | 'account' | 'feedback' | 'fault' | 'claudeLog' | 'api' | 'micTest' | 'voice' | 'nickname' | 'dailyReport' | 'settingsRequest'
 type ItemId = ListId | PanelId
 
 // A row inside a topic: a screen of this app, or a plain page outside it (public/*.html, a mail).
@@ -187,6 +188,7 @@ const PANELS: Record<PanelId, { title: string; explain: string }> = {
   nickname: { title: tx('כינוי אישי לעוזר'), explain: tx('שם משלך לעוזר, רק אצלך') },
   voice: { title: tx('קול של Shali'), explain: tx('באיזה קול Shali מדבר בטלפון הזה') },
   micTest: { title: tx('בדיקת הקלטה'), explain: tx('בודקת שהמיקרופון מקליט בטלפון הזה: 5 שניות, ואז השמעה') },
+  settingsRequest: { title: tx('בקשת הגדרות'), explain: tx('חסרה או מפריעה לך הגדרה? כותבים, והבקשה נבדקת') },
   dailyReport: { title: tx('דוח יומי'), explain: tx('שליחה אוטומטית של חוסרים ובעיות למחר: הפעלה, שעה ותדירות') },
   claudeLog: { title: tx('מה הלך ל-Claude'), explain: tx('בקשות שלא בוצעו בחינם, למה, ומה Claude עשה. עם כפתור העתקה') },
 }
@@ -373,6 +375,8 @@ function useBackTo(open: boolean, close: () => void) {
 export function Settings({ openArchive = false, openItem }: { openArchive?: boolean; openItem?: string }) {
   const who = useAuth((s) => s.who)
   const [groupId, setGroupId] = useState<string | null>(null)
+  // The title's search button shows the search field, as in the workers screen; closing it clears the text.
+  const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   // Shali may open one of its screens straight away (App.tsx); an id this screen does not have opens nothing.
   const [open, setOpen] = useState<ItemId | null>(openArchive ? 'archive' : openItem && isItem(openItem) && canOpenSetting(openItem, isAdmin(who)) ? openItem : null)
@@ -414,7 +418,7 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
   const topics = groups(who?.isOwner === true, authMode() === 'server', isOn, isRootTeam(who), admin, who !== null)
   const group = topics.find((g) => g.id === groupId)
   // A screen is found by its name, its explanation, its topic's name or the words in ITEM_WORDS.
-  const found = query.trim()
+  const found = searchOpen && query.trim()
     ? topics.flatMap((g) =>
         g.items
           .filter((e) => matchesSearch(query, [g.title, g.explain, e.title, e.explain, 'id' in e ? ITEM_WORDS[e.id] : ''].join(' ')))
@@ -518,6 +522,7 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
         {open === 'api' && <ApiSection />}
         {open === 'account' && <AccountSection />}
         {open === 'dailyReport' && <DailyReportSection />}
+        {open === 'settingsRequest' && <SettingsRequestSection />}
       </section>
     )
 
@@ -555,26 +560,54 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
 
   return (
     <section className="space-y-4 px-4 pt-6">
-      <h1 className="text-2xl font-bold">{tx('הגדרות')}</h1>
-      <label className="relative block">
-        <span className="sr-only">{tx('חיפוש בהגדרות')}</span>
-        <Search size={18} aria-hidden className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={tx('חיפוש בהגדרות')}
-          enterKeyHint="search"
-          autoComplete="off"
-          className={`${inputClass} ps-10 pe-11 [&::-webkit-search-cancel-button]:appearance-none`}
-        />
-        {query && (
-          <button type="button" onClick={() => setQuery('')} aria-label={tx('ניקוי החיפוש')} className="absolute end-0 top-0 flex h-full w-11 items-center justify-center text-slate-400">
-            <X size={18} aria-hidden />
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{tx('הגדרות')}</h1>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={searchOpen}
+            onClick={() => {
+              setSearchOpen((o) => !o)
+              setQuery('')
+            }}
+            aria-label={tx('חיפוש')}
+            className={`flex min-h-9 items-center gap-1 rounded-lg px-2.5 text-sm font-semibold active:bg-slate-700 ${searchOpen ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-100'}`}
+          >
+            {tx('חיפוש')}
+            <Search size={16} aria-hidden />
           </button>
-        )}
-      </label>
-      {query.trim() ? (
+          <button
+            type="button"
+            onClick={() => setOpen('settingsRequest')}
+            className="flex min-h-9 items-center gap-1 rounded-lg bg-sky-600 px-2.5 text-sm font-semibold text-white active:bg-sky-700"
+          >
+            {tx('בקשת הגדרות')}
+            <MessageSquarePlus size={16} aria-hidden />
+          </button>
+        </div>
+      </div>
+      {searchOpen && (
+        <label className="relative block">
+          <span className="sr-only">{tx('חיפוש בהגדרות')}</span>
+          <Search size={18} aria-hidden className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={tx('חיפוש בהגדרות')}
+            enterKeyHint="search"
+            autoComplete="off"
+            className={`${inputClass} ps-10 pe-11 [&::-webkit-search-cancel-button]:appearance-none`}
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery('')} aria-label={tx('ניקוי החיפוש')} className="absolute end-0 top-0 flex h-full w-11 items-center justify-center text-slate-400">
+              <X size={18} aria-hidden />
+            </button>
+          )}
+        </label>
+      )}
+      {searchOpen && query.trim() ? (
         found.length === 0 ? (
           <p className="rounded-2xl border border-slate-800 bg-slate-900 px-4 py-4 text-slate-300">{tx('לא נמצא בהגדרות. נסו מילה אחרת.')}</p>
         ) : (

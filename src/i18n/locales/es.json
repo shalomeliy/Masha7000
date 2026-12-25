@@ -1746,5 +1746,22 @@
  "להוסיף כאדמין (רואה את כל ההגדרות)": "Añadir como administrador (ve todos los ajustes)",
  "מנהל רגיל": "Gestor normal",
  "מנהל רגיל: לחץ כדי להפוך לאדמין": "Gestor normal: toca para hacerlo administrador",
- "תפקיד מנהל שונה": "Rol del gestor cambiado"
+ "תפקיד מנהל שונה": "Rol del gestor cambiado",
+ "אושרה": "Aprobada",
+ "בקשת הגדרות": "Solicitud de ajuste",
+ "הבקשות שלך": "Tus solicitudes",
+ "הפעולה לא הצליחה. נסה שוב.": "No funcionó. Inténtalo de nuevo.",
+ "התקבלה": "Recibida",
+ "חסרה או מפריעה לך הגדרה? כותבים, והבקשה נבדקת": "¿Te falta un ajuste o te molesta uno? Escríbelo y la solicitud se revisa",
+ "כל הבקשות": "Todas las solicitudes",
+ "כתוב או הכתב איזו הגדרה חסרה או מפריעה לך במסך ההגדרות. הבקשה נשלחת במייל לבדיקה, ופה רואים מה קרה איתה.": "Escribe o dicta qué ajuste falta o te molesta en la pantalla de ajustes. La solicitud se envía por correo para revisarla, y aquí ves qué pasó con ella.",
+ "לא אושרה": "No aprobada",
+ "למשל: להוסיף הגדרה לשעת סיום ברירת מחדל": "Por ejemplo: añadir un ajuste para la hora de fin predeterminada",
+ "ממתינה להחלטה": "Esperando decisión",
+ "עברה לעבודה": "Pasó a trabajo",
+ "עוד אין בקשות.": "Aún no hay solicitudes.",
+ "עוד לא בעבודה": "Aún no está en trabajo",
+ "עוד לא נקראה": "Aún no leída",
+ "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "En ajustes toca \"Buscar\" arriba, escribe una palabra (por ejemplo \"informe\" o \"copia\") y solo se ven las pantallas que coinciden. Toca un resultado para abrir esa pantalla.",
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "¿Te falta un ajuste? En ajustes toca \"Solicitud de ajuste\", escríbela o dictala y se envía por correo para revisarla. Cada solicitud tiene tres iconos: recibida, aprobada (verde) o no aprobada (rojo), y pasó a trabajo."
 }

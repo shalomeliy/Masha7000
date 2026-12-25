@@ -1746,5 +1746,22 @@
  "להוסיף כאדמין (רואה את כל ההגדרות)": "Adicionar como administrador (vê todas as configurações)",
  "מנהל רגיל": "Gestor comum",
  "מנהל רגיל: לחץ כדי להפוך לאדמין": "Gestor comum: toque para torná-lo administrador",
- "תפקיד מנהל שונה": "Papel do gestor alterado"
+ "תפקיד מנהל שונה": "Papel do gestor alterado",
+ "אושרה": "Aprovada",
+ "בקשת הגדרות": "Pedido de configuração",
+ "הבקשות שלך": "Seus pedidos",
+ "הפעולה לא הצליחה. נסה שוב.": "Não funcionou. Tente de novo.",
+ "התקבלה": "Recebido",
+ "חסרה או מפריעה לך הגדרה? כותבים, והבקשה נבדקת": "Falta uma configuração ou alguma incomoda? Escreva, e o pedido será analisado",
+ "כל הבקשות": "Todos os pedidos",
+ "כתוב או הכתב איזו הגדרה חסרה או מפריעה לך במסך ההגדרות. הבקשה נשלחת במייל לבדיקה, ופה רואים מה קרה איתה.": "Escreva ou dite qual configuração falta ou incomoda na tela de configurações. O pedido é enviado por e-mail para análise, e aqui você vê o que aconteceu com ele.",
+ "לא אושרה": "Não aprovada",
+ "למשל: להוסיף הגדרה לשעת סיום ברירת מחדל": "Por exemplo: adicionar uma configuração para o horário de término padrão",
+ "ממתינה להחלטה": "Aguardando decisão",
+ "עברה לעבודה": "Passou para trabalho",
+ "עוד אין בקשות.": "Ainda não há pedidos.",
+ "עוד לא בעבודה": "Ainda não está em trabalho",
+ "עוד לא נקראה": "Ainda não lido",
+ "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Nas configurações, toque em \"Pesquisar\" no topo, digite uma palavra (por exemplo \"relatório\" ou \"cópia\") e só as telas correspondentes aparecem. Toque num resultado para abrir a tela.",
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Falta uma configuração? Nas configurações toque em \"Pedido de configuração\", escreva ou dite, e ele é enviado por e-mail para análise. Cada pedido tem três ícones: recebido, aprovado (verde) ou não aprovado (vermelho), e passou para trabalho."
 }

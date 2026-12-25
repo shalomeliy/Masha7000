@@ -15,6 +15,7 @@
     { "source": "/api/owner", "destination": "/api/manage?fn=owner" },
     { "source": "/api/feedback", "destination": "/api/manage?fn=feedback" },
     { "source": "/api/claude-log", "destination": "/api/manage?fn=claude-log" },
+    { "source": "/api/settings-requests", "destination": "/api/manage?fn=settings-requests" },
     { "source": "/api/morning-report", "destination": "/api/manage?fn=morning-report" },
     { "source": "/api/join", "destination": "/api/forms?fn=join" },
     { "source": "/api/constraints", "destination": "/api/forms?fn=constraints" },

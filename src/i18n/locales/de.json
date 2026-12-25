@@ -1746,5 +1746,22 @@
  "להוסיף כאדמין (רואה את כל ההגדרות)": "Als Admin hinzufügen (sieht alle Einstellungen)",
  "מנהל רגיל": "Normaler Manager",
  "מנהל רגיל: לחץ כדי להפוך לאדמין": "Normaler Manager: tippen, um ihn zum Admin zu machen",
- "תפקיד מנהל שונה": "Rolle des Managers geändert"
+ "תפקיד מנהל שונה": "Rolle des Managers geändert",
+ "אושרה": "Genehmigt",
+ "בקשת הגדרות": "Einstellungswunsch",
+ "הבקשות שלך": "Deine Wünsche",
+ "הפעולה לא הצליחה. נסה שוב.": "Das hat nicht geklappt. Versuche es nochmal.",
+ "התקבלה": "Eingegangen",
+ "חסרה או מפריעה לך הגדרה? כותבים, והבקשה נבדקת": "Fehlt eine Einstellung oder stört dich eine? Schreib es auf, der Wunsch wird geprüft",
+ "כל הבקשות": "Alle Wünsche",
+ "כתוב או הכתב איזו הגדרה חסרה או מפריעה לך במסך ההגדרות. הבקשה נשלחת במייל לבדיקה, ופה רואים מה קרה איתה.": "Schreibe oder diktiere, welche Einstellung in den Einstellungen fehlt oder stört. Der Wunsch wird per E-Mail zur Prüfung geschickt, und hier siehst du, was daraus wurde.",
+ "לא אושרה": "Nicht genehmigt",
+ "למשל: להוסיף הגדרה לשעת סיום ברירת מחדל": "Zum Beispiel: eine Einstellung für die Standard-Endzeit hinzufügen",
+ "ממתינה להחלטה": "Wartet auf Entscheidung",
+ "עברה לעבודה": "In Arbeit genommen",
+ "עוד אין בקשות.": "Noch keine Wünsche.",
+ "עוד לא בעבודה": "Noch nicht in Arbeit",
+ "עוד לא נקראה": "Noch nicht gelesen",
+ "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Tippe in den Einstellungen oben auf \"Suche\", gib ein Wort ein (zum Beispiel \"Bericht\" oder \"Sicherung\"), dann siehst du nur die passenden Bildschirme. Tippe auf ein Ergebnis, um ihn zu öffnen.",
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Fehlt eine Einstellung? Tippe in den Einstellungen auf \"Einstellungswunsch\", schreibe oder diktiere ihn, und er wird per E-Mail zur Prüfung geschickt. Jeder Wunsch hat drei Symbole: eingegangen, genehmigt (grün) oder nicht genehmigt (rot), und in Arbeit genommen."
 }

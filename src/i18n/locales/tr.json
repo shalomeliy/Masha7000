@@ -1746,5 +1746,22 @@
  "להוסיף כאדמין (רואה את כל ההגדרות)": "Yönetici olarak ekle (tüm ayarları görür)",
  "מנהל רגיל": "Normal müdür",
  "מנהל רגיל: לחץ כדי להפוך לאדמין": "Normal müdür: yönetici yapmak için dokunun",
- "תפקיד מנהל שונה": "Müdürün rolü değişti"
+ "תפקיד מנהל שונה": "Müdürün rolü değişti",
+ "אושרה": "Onaylandı",
+ "בקשת הגדרות": "Ayar isteği",
+ "הבקשות שלך": "İsteklerin",
+ "הפעולה לא הצליחה. נסה שוב.": "İşlem başarısız oldu. Tekrar dene.",
+ "התקבלה": "Alındı",
+ "חסרה או מפריעה לך הגדרה? כותבים, והבקשה נבדקת": "Eksik bir ayar mı var ya da biri mi rahatsız ediyor? Yaz, istek incelenir",
+ "כל הבקשות": "Tüm istekler",
+ "כתוב או הכתב איזו הגדרה חסרה או מפריעה לך במסך ההגדרות. הבקשה נשלחת במייל לבדיקה, ופה רואים מה קרה איתה.": "Ayarlar ekranında hangi ayarın eksik olduğunu ya da rahatsız ettiğini yaz veya söyle. İstek incelenmek üzere e-postayla gider, burada ona ne olduğunu görürsün.",
+ "לא אושרה": "Onaylanmadı",
+ "למשל: להוסיף הגדרה לשעת סיום ברירת מחדל": "Örneğin: varsayılan bitiş saati için bir ayar ekle",
+ "ממתינה להחלטה": "Karar bekliyor",
+ "עברה לעבודה": "Çalışmaya alındı",
+ "עוד אין בקשות.": "Henüz istek yok.",
+ "עוד לא בעבודה": "Henüz çalışmada değil",
+ "עוד לא נקראה": "Henüz okunmadı",
+ "בהגדרות לוחצים על \"חיפוש\" למעלה, כותבים מילה (למשל \"דוח\" או \"גיבוי\") ורואים רק את המסכים המתאימים. לחיצה על תוצאה פותחת את המסך.": "Ayarlarda üstteki \"Ara\" düğmesine dokun, bir kelime yaz (örneğin \"rapor\" ya da \"yedek\") ve yalnızca eşleşen ekranlar görünür. Ekranı açmak için bir sonuca dokun.",
+ "חסרה לך הגדרה? בהגדרות לוחצים על \"בקשת הגדרות\", כותבים או מכתיבים, והבקשה נשלחת במייל לבדיקה. ליד כל בקשה יש שלושה אייקונים: התקבלה, אושרה (ירוק) או לא אושרה (אדום), ועברה לעבודה.": "Eksik bir ayar mı var? Ayarlarda \"Ayar isteği\"ne dokun, yaz veya söyle, incelenmek üzere e-postayla gider. Her isteğin üç simgesi var: alındı, onaylandı (yeşil) ya da onaylanmadı (kırmızı), ve çalışmaya alındı."
 }
