@@ -9,6 +9,7 @@ import { ensureDailyCopy } from './lib/backup'
 import { scheduleOf, sendDue } from './lib/dailyReport'
 import { askReportOpen, markSent, sentOn } from './lib/dailyReportOpen'
 import { todayIso } from './lib/dates'
+import { recalledTab, rememberTab } from './lib/lastTab'
 import { applyWordSettings } from './lib/constraintWords'
 import { assistantName } from './lib/nickname'
 import { useNickname } from './lib/data/useNickname'
@@ -93,8 +94,15 @@ function SignedIn() {
   // opened it to in Settings); locally it is always on. Hidden when the team turned Shali off.
   // In an iPhone home-screen app it listens through the server (src/lib/serverListen.ts, back 2026-11-23).
   const voice = (who?.assistant === true || who?.isOwner === true || import.meta.env.DEV) && isOn('shali')
-  const [tab, setTab] = useState<Tab | null>(null)
-  const shown: Tab = tab ?? (voice ? 'voice' : 'calendar')
+  // After a refresh the manager returns to the screen he was on (owner, 2026-12-25). A kept
+  // screen that is turned off now (or an assistant he may not use) falls back to the first screen.
+  const [tab, setTabState] = useState<Tab | null>(null)
+  const setTab = (next: Tab | null) => {
+    setTabState(next)
+    if (next) rememberTab(next)
+  }
+  const recalled = tab === null ? recalledTab((t) => (t === 'voice' ? voice : t === 'journal' ? isOn('journal') : t === 'equipment' ? isOn('equipment') : t === 'archive' ? isOn('reports') : true)) : null
+  const shown: Tab = tab ?? recalled ?? (voice ? 'voice' : 'calendar')
   // "הגדרות" tapped again from inside one of its screens (vehicles, archive...) goes back to its first screen.
   const [settingsRound, setSettingsRound] = useState(0)
   // A screen inside Settings that Shali opened ("תפתח לי את הגיבוי"); a tap on "הגדרות" goes back to the topics.
