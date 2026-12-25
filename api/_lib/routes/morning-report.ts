@@ -59,6 +59,6 @@ export const GET = guarded(async (req: Request) => {
   }
   const apiKey = (process.env.RESEND_API_KEY ?? '').trim()
   if (!apiKey) return json({ reason: 'no-key' }, 503)
-  const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'Shali <onboarding@resend.dev>'
+  const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'SmartShift <onboarding@resend.dev>'
   return json(await runMorningReport(from, new Date(), liveIo(env, apiKey)))
 })

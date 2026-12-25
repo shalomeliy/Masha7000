@@ -46,7 +46,7 @@ export const POST = guarded(async (req: Request) => {
   const item = newRequest(gate.session.email, text)
   await addRequest(env, item)
   const apiKey = (process.env.RESEND_API_KEY ?? '').trim()
-  const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'Shali <onboarding@resend.dev>'
+  const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'SmartShift <onboarding@resend.dev>'
   const mailed = apiKey ? await sendFeedback(apiKey, settingsRequestMail(item, settingsMailTo(), from)) : false
   const { email: _email, ...mine } = item
   return json({ ok: true, mailed, item: mine })

@@ -49,7 +49,7 @@ describe('fault report mail', () => {
     const m = faultMail('השיבוץ לא נשמר\nפרטים', faultDetails({ urgent: true, where: 'יומן' }), 'boss@x.com', 'faults@x.com', 'from@x.com', new Date('2026-11-23T00:00:00Z'))
     expect(m.to).toEqual(['faults@x.com'])
     expect(m.reply_to).toBe('boss@x.com')
-    expect(m.subject).toBe('Shali - תקלה דחופה: השיבוץ לא נשמר')
+    expect(m.subject).toBe('SmartShift - תקלה דחופה: השיבוץ לא נשמר')
     expect(m.text).toContain('איפה באפליקציה: יומן')
     const full = faultMail('x', faultDetails({ model: 'Galaxy S23', os: 'Android', osVersion: '14', occurredAt: '24.11.2026 03:40' }), 'a@b.c', 't@x.com', 'f@x.com')
     expect(full.text).toContain('מכשיר: Galaxy S23')

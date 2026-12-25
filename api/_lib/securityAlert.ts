@@ -40,7 +40,7 @@ export function alertMail(entry: AuditEntry, to: string, from: string): Feedback
     '',
     'פרטים נוספים: הגדרות > אבטחה באפליקציה.',
   ].filter((l, i, all) => l || i === all.length - 2)
-  return { from, to: [to], reply_to: to, subject: `Shali - התראת אבטחה: ${what}`, text: lines.join('\n') }
+  return { from, to: [to], reply_to: to, subject: `SmartShift - התראת אבטחה: ${what}`, text: lines.join('\n') }
 }
 
 const SEND_TIMEOUT_MS = 4000
@@ -55,7 +55,7 @@ export async function alertOwner(env: Env, entry: AuditEntry, fetcher: typeof fe
     if (await overLimit(env, 'alertType', entry.event)) return false
     if (await overLimit(env, 'alertDay', 'all')) return false
     const to = (process.env.FEEDBACK_TO ?? '').trim() || FEEDBACK_TO_DEFAULT
-    const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'Shali <onboarding@resend.dev>'
+    const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'SmartShift <onboarding@resend.dev>'
     const timed: typeof fetch = (input, init) => fetcher(input, { ...init, signal: AbortSignal.timeout(SEND_TIMEOUT_MS) })
     return await sendFeedback(apiKey, alertMail(entry, to, from), timed)
   } catch {

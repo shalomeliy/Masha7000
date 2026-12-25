@@ -84,7 +84,7 @@ export function requestMail(r: AccessRequest, to: string, from: string): Feedbac
     from,
     to: [to],
     reply_to: r.email,
-    subject: `Shali - בקשת גישה: ${r.businessName.slice(0, 60)}`,
+    subject: `SmartShift - בקשת גישה: ${r.businessName.slice(0, 60)}`,
     text: `לקוח חדש מבקש גישה.\n\nעסק: ${r.businessName}\nמייל (אומת בגוגל): ${r.email}\nוואטסאפ: ${r.whatsapp}\n${r.at}\n\nלאישור: הגדרות > גישה ואבטחה > מי יכול להיכנס > בקשות גישה.`,
   }
 }

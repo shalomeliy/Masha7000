@@ -27,7 +27,7 @@ export function feedbackMail(text: string, sender: string, to: string, from: str
     from,
     to: [to],
     reply_to: sender,
-    subject: `Shali - בקשת תכונה: ${first}`,
+    subject: `SmartShift - בקשת תכונה: ${first}`,
     text: `${text}\n\n---\nנשלח מהאפליקציה על ידי ${sender}\n${when.toISOString()}`,
   }
 }
@@ -103,7 +103,7 @@ export function faultMail(text: string, d: FaultDetails, sender: string, to: str
     from,
     to: [to],
     reply_to: sender,
-    subject: `Shali - ${d.urgent ? 'תקלה דחופה' : 'דיווח תקלה'}: ${first}`,
+    subject: `SmartShift - ${d.urgent ? 'תקלה דחופה' : 'דיווח תקלה'}: ${first}`,
     text: `${text}\n\n---\n${lines.join('\n')}`,
   }
 }

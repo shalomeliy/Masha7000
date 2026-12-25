@@ -63,7 +63,7 @@ export function settingsRequestMail(r: SettingsRequest, to: string, from: string
     from,
     to: [to],
     reply_to: r.email,
-    subject: `Shali - בקשת הגדרות: ${r.text.split('\n')[0].slice(0, 60)}`,
+    subject: `SmartShift - בקשת הגדרות: ${r.text.split('\n')[0].slice(0, 60)}`,
     text: `${r.text}\n\n---\nנשלח מהאפליקציה על ידי ${r.email}\n${r.at}`,
   }
 }
