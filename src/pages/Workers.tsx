@@ -6,6 +6,10 @@ import { Loader2, Plus, Search } from 'lucide-react'
 import { DriveError } from '../components/DriveError'
 import { useDriveList } from '../lib/data/useDriveList'
 import { onHint, recentHint, type Hint } from '../lib/hint'
+import { todayIso } from '../lib/dates'
+import type { ShiftRecord } from '../types/models'
+import { DailyReport } from './calendar/DailyReport'
+import { ShiftSheet } from './calendar/ShiftEditor'
 import { WorkersSection, type WorkersTab } from './workers/WorkersSection'
 
 // Certifications and shift templates are edited in Settings; this screen is about people:
@@ -42,7 +46,13 @@ export function Workers() {
   // The title's search button shows a search field on the team list itself (no separate screen).
   const [searchOpen, setSearchOpen] = useState(false)
   // The workers' cards and forms read the other lists (names, shifts), so they load together.
-  const lists = [useDriveList('workers'), useDriveList('certifications'), useDriveList('shiftDefinitions')]
+  const workerList = useDriveList('workers')
+  const certList = useDriveList('certifications')
+  const defList = useDriveList('shiftDefinitions')
+  const shiftList = useDriveList('shifts')
+  const lists = [workerList, certList, defList, shiftList]
+  // The daily report (moved here from the calendar, 2026-12-25): a tapped job line opens the job.
+  const [openJob, setOpenJob] = useState<ShiftRecord | null>(null)
   const loading = lists.some((l) => l.query.isPending)
   const failed = lists.find((l) => l.query.isError)
   // Each press of the title's "add" opens a new worker's form, on the team tab.
@@ -59,6 +69,7 @@ export function Workers() {
         <h1 className="text-2xl font-bold">{tx('עובדים')}</h1>
         {!loading && !failed && (
           <div className="flex shrink-0 items-center gap-2">
+            <DailyReport compact small ctx={{ workers: workerList.items, records: shiftList.items, defs: defList.items, certifications: certList.items }} today={todayIso()} onOpenShift={setOpenJob} />
             <button
               type="button"
               aria-pressed={searchOpen}
@@ -112,6 +123,7 @@ export function Workers() {
           <WorkersSection tab={tab} addRequest={addRequest} searchOpen={searchOpen} />
         </div>
       )}
+      <ShiftSheet editing={openJob} onClose={() => setOpenJob(null)} />
     </section>
   )
 }

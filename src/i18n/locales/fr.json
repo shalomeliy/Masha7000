@@ -1799,5 +1799,8 @@
  "לא נמצאו עבודות": "Aucune mission trouvée",
  "מחכה ליום": "En attente d'un jour",
  "שבץ הכל": "Tout affecter",
- "{n} תוצאות": "{n} résultats"
+ "{n} תוצאות": "{n} résultats",
+ "\"דוח יומי\" במסך עובדים (הכפתור עם הלוח למעלה) מראה מה עוד לא מסודר בעבודות של מחר ומחרתיים: עובד חולה או בחופש שמשובץ, עובד בשתי עבודות, הסמכה שפגה. עבודות עם מקומות ריקים נמצאות בכפתור \"חוסרים ביומן\" ביומן.": "Le « Rapport quotidien » de l'écran Employés (le bouton presse-papiers en haut) montre ce qui n'est pas encore en ordre dans les missions de demain et d'après-demain : un employé malade ou absent affecté, un employé dans deux missions, une certification expirée. Les missions avec des places vides sont dans le bouton « Points ouverts du calendrier » du calendrier.",
+ "הדוח נפתח לבד במסך העובדים בשעה שנבחרה": "Le rapport s'ouvre tout seul dans l'écran Employés à l'heure choisie",
+ "כבוי: הדוח נפתח רק בלחיצה על \"דוח יומי\" במסך העובדים": "Désactivé : le rapport s'ouvre seulement quand vous touchez « Rapport quotidien » dans l'écran Employés"
 }

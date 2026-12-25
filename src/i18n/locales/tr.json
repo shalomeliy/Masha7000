@@ -1799,5 +1799,8 @@
  "לא נמצאו עבודות": "İş bulunamadı",
  "מחכה ליום": "Bir güne bekliyor",
  "שבץ הכל": "Hepsini ata",
- "{n} תוצאות": "{n} sonuç"
+ "{n} תוצאות": "{n} sonuç",
+ "\"דוח יומי\" במסך עובדים (הכפתור עם הלוח למעלה) מראה מה עוד לא מסודר בעבודות של מחר ומחרתיים: עובד חולה או בחופש שמשובץ, עובד בשתי עבודות, הסמכה שפגה. עבודות עם מקומות ריקים נמצאות בכפתור \"חוסרים ביומן\" ביומן.": "Çalışanlar ekranındaki (üstte pano düğmesi) \"Günlük rapor\", yarının ve öbür günün işlerinde henüz düzgün olmayanları gösterir: atanmış hasta veya izinli çalışan, iki işte olan çalışan, süresi dolmuş sertifika. Boş yerleri olan işler takvimdeki \"Takvimdeki eksikler\" düğmesindedir.",
+ "הדוח נפתח לבד במסך העובדים בשעה שנבחרה": "Rapor seçilen saatte Çalışanlar ekranında kendiliğinden açılır",
+ "כבוי: הדוח נפתח רק בלחיצה על \"דוח יומי\" במסך העובדים": "Kapalı: rapor yalnızca Çalışanlar ekranında \"Günlük rapor\"a dokunulunca açılır"
 }
