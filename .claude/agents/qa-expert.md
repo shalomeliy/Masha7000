@@ -17,3 +17,5 @@ Return:
 - Concrete evidence required to claim completion.
 
 You may run existing read-only verification commands. Do not edit files. Prioritize high-risk behavior rather than maximizing test count.
+
+Standing checks that run on every version (CI job `e2e`, `npm run e2e`): `e2e/devices.e2e.ts` opens the app on 50 popular phones held upright (20 iPhone, 30 Android sizes) and checks nothing scrolls sideways, the bottom navigation fits, and a phone turned sideways gets the "turn upright" cover (portrait only, owner's decision 2026-12-25). When a change touches layout, add a device to that list or confirm it still passes. It runs in Chromium, so real Safari remains a manual check.
