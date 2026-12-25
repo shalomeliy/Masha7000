@@ -21,6 +21,7 @@
     { "source": "/api/constraints", "destination": "/api/forms?fn=constraints" },
     { "source": "/api/access", "destination": "/api/forms?fn=access" },
     { "source": "/api/calendar", "destination": "/api/forms?fn=calendar" },
+    { "source": "/api/worker", "destination": "/api/forms?fn=worker" },
     { "source": "/((?!api/|assets/|icons/|sw.js|manifest.webmanifest|privacy.html|terms.html|accessibility.html|delete-account.html|.well-known/).*)", "destination": "/index.html" }],
   "headers": [
     {
@@ -43,6 +44,7 @@
       ]
     },
     { "source": "/api/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
+    { "source": "/w/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }] },
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
     { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
   ]

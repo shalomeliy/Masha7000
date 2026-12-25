@@ -27,6 +27,11 @@ export const LIMITS = {
   calSubmit: { max: 20, windowSeconds: 3600 }, // a phone number tried against the workers
   calFeed: { max: 120, windowSeconds: 600 }, // calendar apps polling (a whole crew on one Wi-Fi)
   calManage: { max: 200, windowSeconds: 600 },
+  wRead: { max: 120, windowSeconds: 600 }, // the portal's names list, per link and address
+  wClaim: { max: 20, windowSeconds: 3600 }, // picking a name, per address
+  wClaimName: { max: 3, windowSeconds: 3600 }, // new-device requests for one name
+  wMe: { max: 600, windowSeconds: 600 }, // a worker's own pages
+  wManage: { max: 300, windowSeconds: 600 },
   assistant: { max: 60, windowSeconds: 600 },
   tts: { max: 300, windowSeconds: 600 }, // one sentence per request
   stt: { max: 60, windowSeconds: 600 }, // one recording per request

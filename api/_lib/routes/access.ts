@@ -42,7 +42,7 @@ export const POST = guarded(async (req: Request) => {
     await audit(env, req, 'access-request', { email })
     const apiKey = (process.env.RESEND_API_KEY ?? '').trim()
     if (apiKey) {
-      const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'Shali <onboarding@resend.dev>'
+      const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'SmartShift <onboarding@resend.dev>'
       const to = (process.env.FEEDBACK_TO ?? '').trim() || FEEDBACK_TO_DEFAULT
       await sendFeedback(apiKey, requestMail({ email, ...cleaned, at: new Date().toISOString() }, to, from)).catch(() => false)
     }

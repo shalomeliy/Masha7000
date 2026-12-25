@@ -132,7 +132,7 @@ export function morningMail(report: Report, to: string, from: string, today: str
     '---',
     'נשלח אוטומטית כל בוקר כי "שליחת הדוח" דלוקה: הגדרות > עבודות ושיבוץ > דוח יומי. לכיבוי, מכבים שם.',
   ].join('\n')
-  return { from, to: [to], reply_to: to, subject: count ? `Shali - דוח בוקר: ${count} דברים לטפל` : 'Shali - דוח בוקר: הכל מסודר, העבודות של מחר', text }
+  return { from, to: [to], reply_to: to, subject: count ? `SmartShift - דוח בוקר: ${count} דברים לטפל` : 'SmartShift - דוח בוקר: הכל מסודר, העבודות של מחר', text }
 }
 
 /** The cron call's secret: Vercel sends `Authorization: Bearer <CRON_SECRET>`. Hashed first so the compare takes the same time. */

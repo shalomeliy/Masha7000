@@ -62,8 +62,8 @@ export function lodgingLine(l: { place?: string; approved?: boolean } | undefine
   return `לינה: ${place ? `${place}, ${state}` : state}`
 }
 
-/** The shift as a calendar event, or null when it has no place in the worker's calendar. */
-export function eventOf(shift: StoredShift, kinds: ShiftHours[]): Event | null {
+/** The hours of a shift in Israel time: the job's own (urgent), else the type's, with the manager's start time first. None = all day. */
+export function hoursOf(shift: StoredShift, kinds: ShiftHours[]): { startTime?: string; endDate: string; endTime?: string } {
   const def = kinds.find((k) => k.id === shift.shiftDefinitionId)
   let startTime: string | undefined
   let endDate = shift.date
@@ -77,6 +77,13 @@ export function eventOf(shift: StoredShift, kinds: ShiftHours[]): Event | null {
     endTime = def.endTime
     if (def.endsNextDay || def.endTime <= startTime) endDate = addDays(shift.date, 1)
   }
+  return { startTime, endDate, endTime }
+}
+
+/** The shift as a calendar event, or null when it has no place in the worker's calendar. */
+export function eventOf(shift: StoredShift, kinds: ShiftHours[]): Event | null {
+  const def = kinds.find((k) => k.id === shift.shiftDefinitionId)
+  const { startTime, endDate, endTime } = hoursOf(shift, kinds)
   const place = shift.location.replace(/\s+/g, ' ').trim()
   // Same words as src/lib/lodging.ts lodgingText (calendarFeed.test.ts checks the line).
   const sleep = !shift.urgent && def?.thenJob ? lodgingLine(shift.lodging) : ''

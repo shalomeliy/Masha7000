@@ -72,6 +72,7 @@ export const SYSTEM = `אתה Shali (נהגה שַׁ-עָלִי, כמו עלי �
 - newJob: עבודה חדשה עם טופס מלא (ביומן), כשהמנהל מעדיף למלא בעצמו.
 - requestConstraints: בקשת אילוצים מהעובדים בוואטסאפ (בעובדים).
 - joinLink: שליחת קישור לטופס פרטים לעובד חדש בוואטסאפ (בעובדים).
+- workerCalendar: שליחת הקישור של היומן לעובדים בוואטסאפ, שבו כל עובד רואה ומוסיף ליומן שלו את המשמרות שלו (בעובדים, לשונית יומן).
 כשאין כפתור מתאים, pressButton הוא "", ואז פתח רק את המסך (openScreen) והסבר איפה ללחוץ.
 רכבים (vehicles: last3, plate, make, model; כלל קבוע של המנהל):
 - המנהל מזהה רכב לפי 3 הספרות האחרונות של מספר הרישוי (last3). הוא יכול להגיד אותן בספרות, עם מקפים או בלי, או במילים: "שלוש ארבע חמש" או "שלוש מאות ארבעים וחמש" = 345. ספרות אחרי "רכב" הן תמיד רכב, לא מקום ולא כמות אנשים. מספר רישוי מלא = הרכב עם המספר הזה.
@@ -105,7 +106,7 @@ export const TOOLS: Anthropic.Tool[] = [
       text: str,
       openScreen: { type: 'string', enum: ['', 'calendar', 'toSchedule', 'workers', 'archive', 'settings', 'journal', 'vehicles', 'equipment'] },
       openSetting: { type: 'string', enum: ['', ...SETTING_SCREENS] },
-      pressButton: { type: 'string', enum: ['', 'shareWeek', 'newJob', 'requestConstraints', 'joinLink'] },
+      pressButton: { type: 'string', enum: ['', 'shareWeek', 'newJob', 'requestConstraints', 'joinLink', 'workerCalendar'] },
     }),
   },
   {

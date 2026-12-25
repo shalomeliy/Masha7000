@@ -8,6 +8,7 @@ export const HINTS = {
   newJob: 'calendar',
   requestConstraints: 'workers',
   joinLink: 'workers',
+  workerCalendar: 'workers',
 } as const
 export type Hint = keyof typeof HINTS
 

@@ -34,6 +34,13 @@ export const KEYS = {
   consDevice: (week: string, workerId: string) => `cons:device:${week}:${workerId}`,
   /** A worker's last answer, sealed, behind the token their phone keeps: the form opens with it. */
   consEdit: (token: string) => `cons:edit:${token}`,
+  /** The worker portal (api/_lib/routes/worker.ts): the one device that holds a worker's name (sealed), the pending second device (sealed),
+   *  the workers with a device or a waiting request, when they last came, and which shifts they pressed "ראיתי" on (with what they looked like). */
+  wDev: (workerId: string) => `w:dev:${workerId}`,
+  wPend: (workerId: string) => `w:pend:${workerId}`,
+  wConn: 'w:conn',
+  wLast: (workerId: string) => `w:last:${workerId}`,
+  wSeen: (workerId: string) => `w:seen:${workerId}`,
   /** sess:<sid> = one signed-in device; sessions:<email> = that person's sids. */
   session: (sid: string) => `sess:${sid}`,
   sessionsOf: (email: string) => `sessions:${email}`,

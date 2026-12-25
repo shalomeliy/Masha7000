@@ -62,6 +62,11 @@ export function teamKeys(id: string) {
       consFirst: KEYS.consFirst,
       consDevice: KEYS.consDevice,
       consEdit: KEYS.consEdit,
+      wDev: KEYS.wDev,
+      wPend: KEYS.wPend,
+      wConn: KEYS.wConn,
+      wLast: KEYS.wLast,
+      wSeen: KEYS.wSeen,
       apiKeys: KEYS.apiKeys,
       apiLog: KEYS.apiLog,
     }
@@ -80,6 +85,11 @@ export function teamKeys(id: string) {
     consFirst: (week: string, workerId: string) => t(`cons:first:${week}:${workerId}`),
     consDevice: (week: string, workerId: string) => t(`cons:device:${week}:${workerId}`),
     consEdit: (token: string) => t(`cons:edit:${token}`),
+    wDev: (workerId: string) => t(`w:dev:${workerId}`),
+    wPend: (workerId: string) => t(`w:pend:${workerId}`),
+    wConn: t('w:conn'),
+    wLast: (workerId: string) => t(`w:last:${workerId}`),
+    wSeen: (workerId: string) => t(`w:seen:${workerId}`),
     apiKeys: t('apikeys'),
     apiLog: t('api-log'),
   }

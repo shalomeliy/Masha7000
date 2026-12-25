@@ -35,7 +35,7 @@ export const POST = guarded(async (req: Request) => {
   const body = await readJson(req, 20_000)
   const text = feedbackText(body?.text)
   if (!text) return json({ reason: 'bad-body' }, 400)
-  const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'Shali <onboarding@resend.dev>'
+  const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'SmartShift <onboarding@resend.dev>'
   const mail =
     body?.kind === 'fault'
       ? faultMail(text, faultDetails(body.details), gate.session.email, faultRecipient(), from)

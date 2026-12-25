@@ -22,7 +22,7 @@ const TABS: { id: WorkersTab; label: string }[] = [
 ]
 
 // The voice assistant's "press here" points at a button that lives in one of the tabs.
-const HINT_TAB: Partial<Record<Hint, WorkersTab>> = { requestConstraints: 'request', joinLink: 'join' }
+const HINT_TAB: Partial<Record<Hint, WorkersTab>> = { requestConstraints: 'request', joinLink: 'join', workerCalendar: 'calendar' }
 
 // The tabs of features the team can turn off (Settings > מסכים ותכונות).
 const TAB_FEATURE: Partial<Record<WorkersTab, FeatureId>> = { request: 'constraintForm', join: 'joinForm', calendar: 'workerCalendar' }

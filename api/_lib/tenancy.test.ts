@@ -158,7 +158,7 @@ const rootTokenStillThere = async () => expect(await open(KEY, store.get('owner:
 describe('static: every team key goes through teamKeys', () => {
   // Keys that only exist per team: outside team.ts nothing may name the root copy directly, except the
   // reviewed places listed (root-only code paths).
-  const TEAM_SCOPED = ['refresh', 'access', 'joinForm', 'joinSubs', 'joinSent', 'consForm', 'consSubs', 'consAnswered', 'consFirst', 'consDevice', 'consEdit', 'apiKeys', 'apiLog']
+  const TEAM_SCOPED = ['refresh', 'access', 'joinForm', 'joinSubs', 'joinSent', 'consForm', 'consSubs', 'consAnswered', 'consFirst', 'consDevice', 'consEdit', 'wDev', 'wPend', 'wConn', 'wLast', 'wSeen', 'apiKeys', 'apiLog']
   const ROOT_ONLY: Record<string, string[]> = {
     refresh: ['_lib/routes/owner.ts', '_lib/routes/auth-callback.ts', '_lib/drive.ts', '_lib/deleteAccount.ts'],
     access: ['_lib/routes/owner.ts', '_lib/routes/auth-callback.ts', '_lib/drive.ts', '_lib/deleteAccount.ts'],

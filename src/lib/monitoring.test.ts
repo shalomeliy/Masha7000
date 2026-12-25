@@ -10,5 +10,6 @@ describe('monitoring privacy', () => {
     expect(stripQuery('https://masha7000.vercel.app/join/AbC123xyz_-9')).toBe('https://masha7000.vercel.app/join/:code')
     expect(stripQuery('/constraints/AbC123xyz?x=1')).toBe('/constraints/:code')
     expect(stripQuery('/calendar/AbC123xyz_-9')).toBe('/calendar/:code')
+    expect(stripQuery('/w/AbC123xyz_-9')).toBe('/w/:code')
   })
 })

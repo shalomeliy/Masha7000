@@ -46,9 +46,12 @@ export interface CalendarWorker {
   id: string
   name: string
 }
-export const readCalendarLink = (code: string) => call<{ open: true; workers: CalendarWorker[] }>({ method: 'GET' }, `?c=${encodeURIComponent(code)}`)
+export const readCalendarLink = (code: string) => call<{ open: true; portal?: true; workers: CalendarWorker[] }>({ method: 'GET' }, `?c=${encodeURIComponent(code)}`)
 export const joinCalendar = (code: string, workerId: string) => post<{ ok: true; firstName: string; token: string }>({ action: 'submit', code, workerId })
 /** The manager's side: open (keeps the link and the addresses given out), new link, close. */
-export const openCalendarLink = () => post<{ code: string }>({ action: 'open' })
-export const renewCalendarLink = () => post<{ code: string }>({ action: 'renew' })
+export const openCalendarLink = () => post<{ code: string; portal: boolean }>({ action: 'open' })
+export const renewCalendarLink = () => post<{ code: string; portal?: boolean }>({ action: 'renew' })
 export const closeCalendarLink = () => post<{ code: null }>({ action: 'close' })
+/** Turns the worker portal on: the link becomes /w/<code> and every address given out before stops. */
+export const openPortal = () => post<{ code: string; portal: true }>({ action: 'portal' })
+export const calendarStatus = () => post<{ code: string | null; portal: boolean }>({ action: 'status' })
