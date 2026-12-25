@@ -114,6 +114,8 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
         <h1 className="shrink-0 text-xl font-bold whitespace-nowrap">{tx('יומן עבודות')}</h1>
         {!failed && !loading && (
           <div className="flex shrink-0 items-center gap-1.5">
+            {/* Jobs still waiting for a day (until 2026-11-13 the "לשיבוץ" tab): a button with their number, the list opens in a sheet. */}
+            {isOn('jobClosing') && <WaitingJobs compact />}
             {onOpenJournal && (
               <button
                 type="button"
@@ -144,9 +146,6 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
         <CalendarSkeleton />
       ) : (
         <>
-          {/* Jobs still waiting for a day (until 2026-11-13 the "לשיבוץ" tab). */}
-          {isOn('jobClosing') && <WaitingJobs />}
-
           <div className="flex items-center gap-1.5">
             <div className="flex min-w-0 flex-1 items-center justify-between rounded-xl bg-slate-900 p-0.5">
               <button type="button" aria-label={tx('השבוע הקודם')} onClick={() => changeWeek(addDays(week.start, -7))} className="flex size-11 items-center justify-center text-slate-300">

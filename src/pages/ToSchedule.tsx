@@ -29,7 +29,7 @@ import { jobVehicleText } from '../lib/vehicles'
 // calendar, and the manager's list of postpone reasons (Settings). Until 2026-11-13 they had their own
 // bottom tab, "לשיבוץ"; the user removed it, and the jobs kept in the file show in the calendar.
 
-export function WaitingJobs() {
+export function WaitingJobs({ compact }: { compact?: boolean } = {}) {
   const jobs = useDriveList('pendingJobs')
   const workers = useDriveList('workers')
   const reasons = useDriveList('postponeReasons')
@@ -42,16 +42,12 @@ export function WaitingJobs() {
   const waiting = jobs.items.filter((j) => isWaiting(j, shifts.items)).sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''))
   const [editing, setEditing] = useState<PendingJob | null>(null)
   const [scheduling, setScheduling] = useState<ShiftRecord | null>(null)
+  const [listOpen, setListOpen] = useState(false)
 
   if (!waiting.length) return null
-  return (
-    <>
-      <details className="rounded-2xl border border-amber-500/50 bg-amber-500/10">
-        <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-semibold text-amber-200">
-          <CalendarPlus size={18} aria-hidden />
-          {waiting.length === 1 ? tx('עבודה אחת מחכה ליום') : tx('{n} עבודות מחכות ליום', { n: waiting.length })}
-        </summary>
-        <ul className="space-y-2 px-3 pb-3">
+  const title = waiting.length === 1 ? tx('עבודה אחת מחכה ליום') : tx('{n} עבודות מחכות ליום', { n: waiting.length })
+  const list = (
+        <ul className={compact ? 'space-y-2' : 'space-y-2 px-3 pb-3'}>
             {waiting.map((j) => {
               const outcome = OUTCOMES.find((o) => o.id === j.outcome)
               const why = [tagNames(j.reasonIds, reasons.items).join(', '), j.note].filter(Boolean).join(' · ')
@@ -88,7 +84,34 @@ export function WaitingJobs() {
               )
             })}
         </ul>
-      </details>
+  )
+  return (
+    <>
+      {compact ? (
+        <button
+          type="button"
+          aria-label={title}
+          onClick={() => setListOpen(true)}
+          className="relative flex size-11 items-center justify-center rounded-xl border border-amber-500 bg-amber-500/15 text-amber-200"
+        >
+          <CalendarPlus size={20} aria-hidden />
+          <span aria-hidden className="absolute -end-1 -top-1 flex min-w-5 items-center justify-center rounded-full bg-amber-500 px-1 text-[11px] font-bold text-slate-950">
+            {waiting.length}
+          </span>
+        </button>
+      ) : null}
+      {compact && (
+        <Sheet open={listOpen} title={title} onClose={() => setListOpen(false)}>
+          {list}
+        </Sheet>
+      )}
+      {!compact && <details className="rounded-2xl border border-amber-500/50 bg-amber-500/10">
+        <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-semibold text-amber-200">
+          <CalendarPlus size={18} aria-hidden />
+          {waiting.length === 1 ? tx('עבודה אחת מחכה ליום') : tx('{n} עבודות מחכות ליום', { n: waiting.length })}
+        </summary>
+        {list}
+      </details>}
 
       <Sheet open={editing !== null} title={editing && jobs.items.some((j) => j.id === editing.id) ? tx('עריכת עבודה') : tx('עבודה חדשה')} onClose={() => setEditing(null)} locked={jobs.saving}>
         {editing && <JobForm job={editing} onDone={() => setEditing(null)} onSchedule={setScheduling} />}
