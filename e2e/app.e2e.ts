@@ -282,11 +282,11 @@ test('muting my microphone after talking still gets an answer', async ({ page })
   await expect(page.getByRole('status').filter({ hasText: 'לאשר, או לתקן?' })).toBeVisible()
 })
 
-test('the daily report opens from the calendar and opens a worker from a line', async ({ page }) => {
+test('the daily report opens from the workers screen and opens a worker from a line', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await openWithFakeDrive(page)
-  await tab(page, 'יומן').click()
+  await tab(page, 'עובדים').click()
   const button = page.getByRole('button', { name: /^דוח יומי/ })
   await expect(button).toBeVisible()
   await button.click()
@@ -345,7 +345,7 @@ test('the daily report schedule: off by default, and once on it opens the report
   // can be read again (settings are gone by then), so the open report is the proof that it was turned on.
   // (CI, 2026-11-30: checking the switch here failed when the report was quicker.)
   await expect(page.getByRole('dialog', { name: 'דוח יומי' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'יומן עבודות' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'עובדים' })).toBeVisible()
   expect(errors).toEqual([])
 })
 

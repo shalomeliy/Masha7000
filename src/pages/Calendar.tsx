@@ -21,7 +21,6 @@ import { OUTCOMES } from './calendar/outcomes'
 import { ShareSheet } from './calendar/ShareSheet'
 import { ShiftSheet } from './calendar/ShiftEditor'
 import { WeekPlanSheet } from './calendar/WeekPlanSheet'
-import { DailyReport } from './calendar/DailyReport'
 import { EditMark, WorkerDial } from './workers/common'
 import { WaitingJobs } from './ToSchedule'
 import { OpenItems } from './calendar/OpenItems'
@@ -134,7 +133,6 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
                 <NotebookPen size={20} aria-hidden />
               </button>
             )}
-            <DailyReport compact ctx={gapCtx} today={today} onOpenShift={setEditing} />
             <button
               type="button"
               data-hint="newJob"

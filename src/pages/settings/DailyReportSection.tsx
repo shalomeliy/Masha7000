@@ -26,7 +26,7 @@ export function DailyReportSection() {
       <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
         <div className="min-w-0 flex-1">
           <p className="font-medium">{tx('שליחת הדוח')}</p>
-          <p className="text-sm text-slate-400">{s.on ? tx('הדוח נפתח לבד ביומן בשעה שנבחרה') : tx('כבוי: הדוח נפתח רק בלחיצה על "דוח יומי" ביומן')}</p>
+          <p className="text-sm text-slate-400">{s.on ? tx('הדוח נפתח לבד במסך העובדים בשעה שנבחרה') : tx('כבוי: הדוח נפתח רק בלחיצה על "דוח יומי" במסך העובדים')}</p>
         </div>
         <button
           type="button"

@@ -1799,5 +1799,8 @@
  "לא נמצאו עבודות": "Nenhum trabalho encontrado",
  "מחכה ליום": "Aguardando um dia",
  "שבץ הכל": "Escalar tudo",
- "{n} תוצאות": "{n} resultados"
+ "{n} תוצאות": "{n} resultados",
+ "\"דוח יומי\" במסך עובדים (הכפתור עם הלוח למעלה) מראה מה עוד לא מסודר בעבודות של מחר ומחרתיים: עובד חולה או בחופש שמשובץ, עובד בשתי עבודות, הסמכה שפגה. עבודות עם מקומות ריקים נמצאות בכפתור \"חוסרים ביומן\" ביומן.": "O \"Relatório diário\" na tela Trabalhadores (o botão de prancheta no topo) mostra o que ainda não está em ordem nos trabalhos de amanhã e depois de amanhã: trabalhador doente ou ausente escalado, trabalhador em dois trabalhos, certificação vencida. Os trabalhos com vagas vazias ficam no botão \"Pendências do calendário\" do calendário.",
+ "הדוח נפתח לבד במסך העובדים בשעה שנבחרה": "O relatório abre sozinho na tela Trabalhadores na hora escolhida",
+ "כבוי: הדוח נפתח רק בלחיצה על \"דוח יומי\" במסך העובדים": "Desligado: o relatório só abre quando você toca em \"Relatório diário\" na tela Trabalhadores"
 }
