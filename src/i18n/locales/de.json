@@ -1842,5 +1842,6 @@
  "ראית את המשמרת": "Du hast die Schicht gesehen",
  "ראיתי": "Gesehen",
  "שלום {name}": "Hallo {name}",
- "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Hallo zusammen, hier könnt ihr eure Schichten sehen. Bitte den Link antippen, euren Namen antippen und die Schichten im Kalender auf dem Handy hinzufügen:\n{url}"
+ "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Hallo zusammen, hier könnt ihr eure Schichten sehen. Bitte den Link antippen, euren Namen antippen und die Schichten im Kalender auf dem Handy hinzufügen:\n{url}",
+ "תשלח לעובדים את היומן": "Schick den Mitarbeitern den Kalender"
 }

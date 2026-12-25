@@ -1842,5 +1842,6 @@
  "ראית את המשמרת": "Vardiyayı gördün",
  "ראיתי": "Gördüm",
  "שלום {name}": "Merhaba {name}",
- "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Herkese merhaba, vardiyalarınızı buradan görebilirsiniz. Bağlantıya basın, adınıza basın ve telefondaki takvime ekleyin:\n{url}"
+ "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Herkese merhaba, vardiyalarınızı buradan görebilirsiniz. Bağlantıya basın, adınıza basın ve telefondaki takvime ekleyin:\n{url}",
+ "תשלח לעובדים את היומן": "Çalışanlara takvimi gönder"
 }

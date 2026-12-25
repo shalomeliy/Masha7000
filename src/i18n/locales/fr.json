@@ -1842,5 +1842,6 @@
  "ראית את המשמרת": "Vous avez vu le service",
  "ראיתי": "Vu",
  "שלום {name}": "Bonjour {name}",
- "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Bonjour à tous, voici votre espace pour voir vos services. Appuyez sur le lien, puis sur votre nom, et ajoutez-les à l'agenda du téléphone :\n{url}"
+ "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Bonjour à tous, voici votre espace pour voir vos services. Appuyez sur le lien, puis sur votre nom, et ajoutez-les à l'agenda du téléphone :\n{url}",
+ "תשלח לעובדים את היומן": "Envoie aux employés l'agenda"
 }

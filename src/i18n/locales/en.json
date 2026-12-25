@@ -1842,5 +1842,6 @@
  "ראית את המשמרת": "You saw the shift",
  "ראיתי": "Seen",
  "שלום {name}": "Hello {name}",
- "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Hello everyone, here is your place to see your shifts. Please press the link, press your name, and add them to the calendar on your phone:\n{url}"
+ "שלום לכולם, הנה המקום שלכם לראות את המשמרות. נא ללחוץ על הקישור, ללחוץ על השם שלכם, ולהוסיף ליומן בטלפון:\n{url}": "Hello everyone, here is your place to see your shifts. Please press the link, press your name, and add them to the calendar on your phone:\n{url}",
+ "תשלח לעובדים את היומן": "Send the workers the calendar"
 }
