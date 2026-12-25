@@ -109,8 +109,34 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
   }
 
   return (
-    <section className="space-y-4 px-4 pt-6">
-      <h1 className="text-2xl font-bold">{tx('יומן עבודות')}</h1>
+    <section className="space-y-3 px-4 pt-3">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="shrink-0 text-xl font-bold whitespace-nowrap">{tx('יומן עבודות')}</h1>
+        {!failed && !loading && (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {onOpenJournal && (
+              <button
+                type="button"
+                aria-label={tx('יומן אישי')}
+                onClick={onOpenJournal}
+                className="flex size-11 items-center justify-center rounded-xl border border-slate-700 text-slate-300"
+              >
+                <NotebookPen size={20} aria-hidden />
+              </button>
+            )}
+            <DailyReport compact ctx={gapCtx} today={today} onOpenShift={setEditing} />
+            <button
+              type="button"
+              data-hint="newJob"
+              onClick={() => setEditing(blankShift(week.days.includes(today) ? today : week.start))}
+              className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-sky-500 px-3 text-sm font-semibold text-slate-950 max-[419px]:size-11 max-[419px]:px-0"
+            >
+              <Plus size={20} aria-hidden className="shrink-0" />
+              <span className="max-[419px]:sr-only">{tx('עבודה חדשה')}</span>
+            </button>
+          </div>
+        )}
+      </div>
 
       {failed ? (
         <DriveError error={failed.query.error} action="load" onRetry={() => lists.forEach((l) => l.query.isError && l.query.refetch())} />
@@ -118,74 +144,75 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
         <CalendarSkeleton />
       ) : (
         <>
-          <div className={`grid gap-2 ${onOpenJournal ? 'grid-cols-2' : 'grid-cols-1'}`}>
-            <button
-              type="button"
-              data-hint="newJob"
-              onClick={() => setEditing(blankShift(week.days.includes(today) ? today : week.start))}
-              className="flex min-h-14 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-700 px-2 text-center leading-tight font-semibold text-slate-200 max-[379px]:text-[15px]"
-            >
-              <Plus size={20} aria-hidden className="shrink-0" />
-              {tx('עבודה חדשה')}
-            </button>
-            {onOpenJournal && (
-              <button
-                type="button"
-                onClick={onOpenJournal}
-                className="flex min-h-14 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-700 px-2 text-center leading-tight font-semibold text-slate-200 max-[379px]:text-[15px]"
-              >
-                <NotebookPen size={20} aria-hidden className="shrink-0" />
-                {tx('יומן אישי')}
-              </button>
-            )}
-          </div>
-
-          <DailyReport ctx={gapCtx} today={today} onOpenShift={setEditing} />
-
           {/* Jobs still waiting for a day (until 2026-11-13 the "לשיבוץ" tab). */}
           {isOn('jobClosing') && <WaitingJobs />}
 
-          <div className="flex items-center justify-between rounded-xl bg-slate-900 p-1">
-            <button type="button" aria-label={tx('השבוע הקודם')} onClick={() => changeWeek(addDays(week.start, -7))} className="flex size-11 items-center justify-center text-slate-300">
-              <ChevronRight size={22} aria-hidden />
-            </button>
-            <button type="button" onClick={() => changeWeek(weekOf(today).start)} className="min-h-11 px-3 text-sm">
-              {week.days.includes(today) ? tx('השבוע') : tx('שבוע')} {showDate(week.start)} - {showDate(week.end)}
-            </button>
-            <button type="button" aria-label={tx('השבוע הבא')} onClick={() => changeWeek(addDays(week.start, 7))} className="flex size-11 items-center justify-center text-slate-300">
-              <ChevronLeft size={22} aria-hidden />
+          <div className="flex items-center gap-1.5">
+            <div className="flex min-w-0 flex-1 items-center justify-between rounded-xl bg-slate-900 p-0.5">
+              <button type="button" aria-label={tx('השבוע הקודם')} onClick={() => changeWeek(addDays(week.start, -7))} className="flex size-11 items-center justify-center text-slate-300">
+                <ChevronRight size={22} aria-hidden />
+              </button>
+              <button type="button" onClick={() => changeWeek(weekOf(today).start)} className="min-h-11 px-1 text-sm whitespace-nowrap max-[359px]:text-xs">
+                {week.days.includes(today) ? tx('השבוע') : tx('שבוע')} {showDate(week.start)} - {showDate(week.end)}
+              </button>
+              <button type="button" aria-label={tx('השבוע הבא')} onClick={() => changeWeek(addDays(week.start, 7))} className="flex size-11 items-center justify-center text-slate-300">
+                <ChevronLeft size={22} aria-hidden />
+              </button>
+            </div>
+            <button
+              type="button"
+              data-hint="shareWeek"
+              aria-label={tx('שליחת סידור השבוע בוואטסאפ')}
+              onClick={() =>
+                setSharing({
+                  title: tx('סידור השבוע לוואטסאפ'),
+                  report: weekData(week.start, ctx),
+                  warning: counts.missing ? tx('שים לב: {v} עובדים.', { v: counts.missing === 1 ? tx('עבודה אחת עוד חסרה') : tx('{missing} עבודות עוד חסרות', { missing: counts.missing }) }) : undefined,
+                })
+              }
+              className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-slate-700 text-slate-300"
+            >
+              <MessageCircle size={20} aria-hidden />
             </button>
           </div>
 
-          <button
-            type="button"
-            data-hint="shareWeek"
-            onClick={() =>
-              setSharing({
-                title: tx('סידור השבוע לוואטסאפ'),
-                report: weekData(week.start, ctx),
-                warning: counts.missing ? tx('שים לב: {v} עובדים.', { v: counts.missing === 1 ? tx('עבודה אחת עוד חסרה') : tx('{missing} עבודות עוד חסרות', { missing: counts.missing }) }) : undefined,
-              })
-            }
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/50 text-sm font-semibold text-emerald-300"
-          >
-            <MessageCircle size={18} aria-hidden />
-            {tx('שליחת סידור השבוע בוואטסאפ')}
-          </button>
+          {/* One tap jumps to a day's first shift; it stays on top while scrolling, so the next jump is one tap too. */}
+          <nav aria-label={tx('קפיצה ליום')} className="sticky top-0 z-10 -mx-4 grid grid-cols-7 gap-1 bg-slate-950 px-4 py-1.5">
+            {week.days.map((day) => {
+              const hidden = filter && !records.some((r) => r.date === day && shown(r))
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  disabled={!!hidden}
+                  onClick={() => document.getElementById(`day-${day}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  aria-label={tx('יום {weekday} {v2}', { weekday: dayName(day), v2: showDate(day) })}
+                  className={`flex min-h-11 flex-col items-center justify-center rounded-lg text-xs disabled:opacity-30 ${
+                    day === today ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-900 text-slate-300'
+                  }`}
+                >
+                  <span className="font-semibold">{SHORT_DAYS[weekday(day)]}</span>
+                  <span>{Number(day.slice(8))}</span>
+                </button>
+              )
+            })}
+          </nav>
 
           {weekShifts.length > 0 && (
-            <button
-              type="button"
-              disabled={toPlan.length === 0}
-              onClick={() => setPlanning(toPlan)}
-              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-500 text-sm font-semibold text-slate-950 disabled:bg-slate-800 disabled:text-slate-400"
-            >
-              <Wand2 size={18} aria-hidden />
-              {toPlan.length ? tx('שבץ את השבוע ({v})', { v: toPlan.length === 1 ? tx('עבודה אחת') : tx('{length} עבודות', { length: toPlan.length }) }) : tx('אין עבודות פתוחות לשבץ')}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {toPlan.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setPlanning(toPlan)}
+                  className="flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-sky-500 px-3 text-xs font-semibold text-slate-950"
+                >
+                  <Wand2 size={16} aria-hidden />
+                  {tx('שבץ את השבוע ({v})', { v: toPlan.length === 1 ? tx('עבודה אחת') : tx('{length} עבודות', { length: toPlan.length }) })}
+                </button>
+              )}
+              <WeekStatus counts={counts} filter={filter} onFilter={setFilter} />
+            </div>
           )}
-
-          {weekShifts.length > 0 && <WeekStatus counts={counts} filter={filter} onFilter={setFilter} />}
 
           {dropError != null && <DriveError error={dropError} action="save" />}
           {dropRefused && (
@@ -208,28 +235,6 @@ export function Calendar({ onOpenJournal }: { onOpenJournal?: () => void } = {})
               </div>
             </div>
           )}
-
-          {/* One tap jumps to a day's first shift; it stays on top while scrolling, so the next jump is one tap too. */}
-          <nav aria-label={tx('קפיצה ליום')} className="sticky top-0 z-10 -mx-4 grid grid-cols-7 gap-1 bg-slate-950 px-4 py-2">
-            {week.days.map((day) => {
-              const hidden = filter && !records.some((r) => r.date === day && shown(r))
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  disabled={!!hidden}
-                  onClick={() => document.getElementById(`day-${day}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                  aria-label={tx('יום {weekday} {v2}', { weekday: dayName(day), v2: showDate(day) })}
-                  className={`flex min-h-11 flex-col items-center justify-center rounded-lg text-xs disabled:opacity-30 ${
-                    day === today ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-900 text-slate-300'
-                  }`}
-                >
-                  <span className="font-semibold">{SHORT_DAYS[weekday(day)]}</span>
-                  <span>{Number(day.slice(8))}</span>
-                </button>
-              )
-            })}
-          </nav>
 
           <ol className="space-y-4">
             {week.days.map((day) => {
@@ -475,27 +480,27 @@ function WeekStatus({ counts, filter, onFilter }: { counts: Record<GapKind, numb
   const chips = STATUS.filter((s) => counts[s.kind] > 0)
   if (chips.length === 0)
     return (
-      <p role="status" className="flex min-h-11 items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 text-sm font-semibold text-emerald-300">
-        <Check size={18} aria-hidden />
+      <p role="status" className="flex min-h-9 items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 text-xs font-semibold text-emerald-300">
+        <Check size={16} aria-hidden />
         {tx('כל העבודות השבוע מאוישות')}
       </p>
     )
   return (
-    <div role="group" aria-label={tx('מצב השבוע')} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={tx('מצב השבוע')} className="flex flex-wrap gap-1.5">
       {chips.map((s) => (
         <button
           key={s.kind}
           type="button"
           aria-pressed={filter === s.kind}
           onClick={() => onFilter(filter === s.kind ? null : s.kind)}
-          className={`flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm ${s.tone} ${filter === s.kind ? 'ring-2 ring-white/70' : ''}`}
+          className={`flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-xs ${s.tone} ${filter === s.kind ? 'ring-2 ring-white/70' : ''}`}
         >
           <span className="font-bold">{counts[s.kind]}</span>
           {s.label}
         </button>
       ))}
       {filter && (
-        <button type="button" onClick={() => onFilter(null)} className="min-h-11 rounded-full border border-slate-700 px-3 text-sm text-slate-300">
+        <button type="button" onClick={() => onFilter(null)} className="min-h-9 rounded-full border border-slate-700 px-3 text-xs text-slate-300">
           {tx('הצג הכול')}
         </button>
       )}

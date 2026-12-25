@@ -47,7 +47,7 @@ export function WaitingJobs() {
   return (
     <>
       <details className="rounded-2xl border border-amber-500/50 bg-amber-500/10">
-        <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 font-semibold text-amber-200">
+        <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-semibold text-amber-200">
           <CalendarPlus size={18} aria-hidden />
           {waiting.length === 1 ? tx('עבודה אחת מחכה ליום') : tx('{n} עבודות מחכות ליום', { n: waiting.length })}
         </summary>
