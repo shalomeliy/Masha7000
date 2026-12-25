@@ -80,6 +80,10 @@ describe('fixed commands', () => {
     expect(run('תפתח את הציוד')).toMatchObject({ kind: 'open', screen: 'equipment' })
     expect(run('תשתף את השבוע בווטסאפ')).toMatchObject({ kind: 'open', hint: 'shareWeek' })
     expect(run('תבקש אילוצים מהעובדים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('שלח טופס אילוצים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('תשלח את טופס האילוצים בווטסאפ')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('שלח אילוצים לקבוצה')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('תשלח את טופס האילוצים השבועי לעובדים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
   })
 
   it('says who works on a day, from the data', () => {
