@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import './index.css'
 import { CrashGuard } from './components/CrashGuard'
+import { RotateNotice } from './components/RotateNotice'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
@@ -14,6 +15,7 @@ export function render(page: ReactNode, { installable }: { installable: boolean 
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <CrashGuard>{page}</CrashGuard>
+        <RotateNotice />
       </QueryClientProvider>
     </StrictMode>,
   )
