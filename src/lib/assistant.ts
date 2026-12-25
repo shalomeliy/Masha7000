@@ -189,7 +189,7 @@ export function snapshot(d: AppData, now = new Date(), said = '') {
     workers: d.workers.filter(isActive).map((w) => ({
       id: w.id,
       name: fullName(w),
-      mobile: w.mobilePhone ?? '',
+      // The mobile number is NOT sent to Claude (security scan 2026-12-25, owner's decision).
       // The manager's stars (1-5) in each certification; "טיפוס (3/5)" only when below the full 5.
       certifications: w.certificationIds
         .filter((id) => name(id, d.certifications))
