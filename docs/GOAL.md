@@ -33,9 +33,9 @@ Shali keeps learning actions until almost every request is done by local code, f
 
 ## Measurable targets
 
-Proposed targets; the owner may change them.
+Proposed targets; the owner may change them. Deadlines extended by one year on 2026-12-25 (owner): 80% by 2027-12-31, 95% by 2028-03-31.
 
-| Measure | Read from | Now | By 2026-12-31 | By 2027-03-31 |
+| Measure | Read from | Now | By 2027-12-31 | By 2028-03-31 |
 |---|---|---|---|---|
 | Free share of turns in a month | assistant screen counter (`assistant.usage`) | not measured yet | 80% | 95% |
 | Money spent in a month | budget meter | under $5 | under $1 | under $0.30 |
