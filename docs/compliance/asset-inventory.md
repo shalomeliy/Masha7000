@@ -16,7 +16,7 @@
 | נכס | איפה | סיווג | הגנה | כמה זמן נשמר |
 |---|---|---|---|---|
 | עובדים, משמרות, עבודות, רכבים, הגדרות | Google Drive של הלקוח (appDataFolder) | אישי / פנימי | OAuth של הלקוח, הרשאה `drive.appdata` בלבד | כל עוד הלקוח שומר |
-| אירועי משמרות | Google Calendar של הלקוח (יומן "Smart Shifts") | פנימי | `calendar.app.created` בלבד | כמו לעיל |
+| אירועי משמרות | Google Calendar של הלקוח (יומן "SmartShift") | פנימי | `calendar.app.created` בלבד | כמו לעיל |
 | גיבוי שבועי | Drive של הלקוח | אישי / פנימי | כמו לעיל | |
 | טוקן הרענון של הבעלים | Upstash `owner:refresh` | סודי | AES-256-GCM | עד ניתוק |
 | כניסות | Upstash `sess:*` | סודי | AES-256-GCM, עוגיית `__Host-` | 180 יום |

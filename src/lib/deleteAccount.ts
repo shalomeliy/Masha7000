@@ -6,7 +6,7 @@ import { deleteAllAppFiles } from './google/drive'
 // "מחק את החשבון שלי" (App Store 5.1.1(v), Google Play account deletion). Whose data goes:
 // - A manager the owner let in: only their access (they work on the owner's Drive, which stays).
 // - The owner (or anyone on their own Drive, without the server): the app's files in Drive and the
-//   "Smart Shifts" calendar first, with their own token, then everything the server keeps
+//   "SmartShift" calendar first, with their own token, then everything the server keeps
 //   (api/_lib/deleteAccount.ts). Drive first: if it fails, nothing was cut off yet and they can retry.
 // Then this device forgets the app (everything it saved but the language) and opens the sign-in screen.
 

@@ -124,7 +124,7 @@ const section = (title: string, lines: string[]) =>
 export function morningMail(report: Report, to: string, from: string, today: string): FeedbackMail {
   const count = report.certs.length + report.gaps.length
   const text = [
-    `בוקר טוב. הדוח של Shali ל-${dm(today)}.${today.slice(0, 4)}:`,
+    `בוקר טוב. הדוח של SmartShift ל-${dm(today)}.${today.slice(0, 4)}:`,
     '',
     ...section('הסמכות שפג תוקפן או שעומדות לפוג (עד 30 יום):', report.certs),
     ...section('עבודות בלי צוות מלא (מחר ומחרתיים):', report.gaps),

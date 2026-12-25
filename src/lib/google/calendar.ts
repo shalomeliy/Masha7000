@@ -14,7 +14,7 @@ export interface CalendarEvent {
 }
 
 /**
- * Returns the id of the "Smart Shifts" calendar, creating it on first use.
+ * Returns the id of the "SmartShift" calendar, creating it on first use.
  * The id is remembered in Drive settings.json, because the calendar.app.created
  * scope cannot list the user's other calendars to find it by name.
  */
@@ -22,7 +22,15 @@ export async function ensureShiftsCalendar(): Promise<string> {
   const settings = (await readJson<AppSettings>(DRIVE_FILES.settings)) ?? {}
   if (settings.calendarId) {
     try {
-      await googleFetch(`${CAL_API}/calendars/${encodeURIComponent(settings.calendarId)}`)
+      const cal: { summary?: string } = await (await googleFetch(`${CAL_API}/calendars/${encodeURIComponent(settings.calendarId)}`)).json()
+      if (cal.summary !== SHIFTS_CALENDAR_NAME) {
+        // The app was renamed: bring the existing calendar's title along. A failure here must not block the app.
+        await googleFetch(`${CAL_API}/calendars/${encodeURIComponent(settings.calendarId)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ summary: SHIFTS_CALENDAR_NAME }),
+        }).catch(() => undefined)
+      }
       return settings.calendarId
     } catch {
       // The calendar was deleted by the user; create a new one below.
@@ -75,7 +83,7 @@ export async function deleteEvent(calendarId: string, eventId: string): Promise<
   )
 }
 
-/** Deletes the "Smart Shifts" calendar the app made, if there is one (account deletion). */
+/** Deletes the "SmartShift" calendar the app made, if there is one (account deletion). */
 export async function deleteShiftsCalendar(): Promise<void> {
   const settings = (await readJson<AppSettings>(DRIVE_FILES.settings)) ?? {}
   if (!settings.calendarId) return
