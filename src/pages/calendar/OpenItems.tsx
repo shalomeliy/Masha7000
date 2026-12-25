@@ -12,18 +12,30 @@ const whenText = (date: string) => {
   return date === today ? tx('היום') : date === addDays(today, 1) ? tx('מחר') : `${dayName(date)} ${showDate(date)}`
 }
 
-function Group({ title, jobs, note, onOpen }: { title: string; jobs: ShiftRecord[]; note: (r: ShiftRecord) => string; onOpen: (r: ShiftRecord) => void }) {
+function Group({ title, jobs, note, onOpen, onPlan }: { title: string; jobs: ShiftRecord[]; note: (r: ShiftRecord) => string; onOpen: (r: ShiftRecord) => void; onPlan?: (jobs: ShiftRecord[]) => void }) {
   if (!jobs.length) return null
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-amber-300">{title}</h3>
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold text-amber-300">{title}</h3>
+        {onPlan && (
+          <button type="button" onClick={() => onPlan(jobs)} className="min-h-9 shrink-0 rounded-full bg-sky-500 px-3 text-xs font-semibold text-slate-950">
+            {tx('שבץ הכל')}
+          </button>
+        )}
+      </div>
       <ul className="space-y-2">
         {jobs.map((r) => (
-          <li key={r.id}>
-            <button type="button" onClick={() => onOpen(r)} className="w-full rounded-xl border border-slate-700 bg-slate-900 p-3 text-start text-sm leading-snug text-slate-100 active:bg-slate-800">
+          <li key={r.id} className="flex items-stretch gap-2">
+            <button type="button" onClick={() => onOpen(r)} className="min-w-0 flex-1 rounded-xl border border-slate-700 bg-slate-900 p-3 text-start text-sm leading-snug text-slate-100 active:bg-slate-800">
               <span className="font-semibold">{whenText(r.date)}</span> · {r.location.trim() || tx('ללא מיקום')}
               <span className="block text-slate-400">{note(r)}</span>
             </button>
+            {onPlan && (
+              <button type="button" onClick={() => onPlan([r])} className="min-h-11 shrink-0 rounded-xl border border-sky-500 px-3 text-sm font-semibold text-sky-300">
+                {tx('שבץ')}
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -31,7 +43,7 @@ function Group({ title, jobs, note, onOpen }: { title: string; jobs: ShiftRecord
   )
 }
 
-export function OpenItems({ unfilled, noDetails, onOpen }: { unfilled: ShiftRecord[]; noDetails: ShiftRecord[]; onOpen: (r: ShiftRecord) => void }) {
+export function OpenItems({ unfilled, noDetails, onOpen, onPlan }: { unfilled: ShiftRecord[]; noDetails: ShiftRecord[]; onOpen: (r: ShiftRecord) => void; onPlan: (jobs: ShiftRecord[]) => void }) {
   return (
     <>
       <Group
@@ -39,6 +51,7 @@ export function OpenItems({ unfilled, noDetails, onOpen }: { unfilled: ShiftReco
         jobs={unfilled}
         note={(r) => (r.crew.length ? tx('חסרים עובדים') : tx('אין אף עובד משובץ'))}
         onOpen={onOpen}
+        onPlan={onPlan}
       />
       <Group
         title={tx('עבודות עם פרטים חסרים')}

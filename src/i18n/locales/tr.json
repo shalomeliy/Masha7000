@@ -1793,5 +1793,11 @@
  "חסר מיקום": "Yer yok",
  "חסר תיאור עבודה": "İş açıklaması yok",
  "הכפתור הכתום בכותרת מראה כמה עבודות דורשות טיפול: עבודות שמחכות ליום, עבודות בלי שיבוץ מלא ועבודות בלי מיקום או תיאור. לוחצים על עבודה ברשימה כדי לפתוח אותה.": "Üstteki turuncu düğme kaç işin ilgi beklediğini gösterir: güne bekleyen işler, ekibi tam olmayan işler, yeri veya açıklaması olmayan işler. Açmak için listedeki bir işe dokunun.",
- "תשלים חוסרים": "Eksikleri tamamla"
+ "תשלים חוסרים": "Eksikleri tamamla",
+ "חיפוש בעבודות": "İşlerde ara",
+ "חיפוש לפי כל ערך: מקום, תיאור, עובד, תאריך, רכב": "Herhangi bir değerle ara: yer, açıklama, çalışan, tarih, araç",
+ "לא נמצאו עבודות": "İş bulunamadı",
+ "מחכה ליום": "Bir güne bekliyor",
+ "שבץ הכל": "Hepsini ata",
+ "{n} תוצאות": "{n} sonuç"
 }

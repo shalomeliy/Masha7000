@@ -1793,5 +1793,11 @@
  "חסר מיקום": "Ort fehlt",
  "חסר תיאור עבודה": "Beschreibung fehlt",
  "הכפתור הכתום בכותרת מראה כמה עבודות דורשות טיפול: עבודות שמחכות ליום, עבודות בלי שיבוץ מלא ועבודות בלי מיקום או תיאור. לוחצים על עבודה ברשימה כדי לפתוח אותה.": "Der orange Knopf oben zeigt, wie viele Aufträge Aufmerksamkeit brauchen: Aufträge ohne Tag, ohne volle Besetzung und ohne Ort oder Beschreibung. Tippe in der Liste auf einen Auftrag, um ihn zu öffnen.",
- "תשלים חוסרים": "Vervollständige die Lücken"
+ "תשלים חוסרים": "Vervollständige die Lücken",
+ "חיפוש בעבודות": "Aufträge durchsuchen",
+ "חיפוש לפי כל ערך: מקום, תיאור, עובד, תאריך, רכב": "Nach beliebigem Wert suchen: Ort, Beschreibung, Mitarbeiter, Datum, Fahrzeug",
+ "לא נמצאו עבודות": "Keine Aufträge gefunden",
+ "מחכה ליום": "Wartet auf einen Tag",
+ "שבץ הכל": "Alle besetzen",
+ "{n} תוצאות": "{n} Ergebnisse"
 }
