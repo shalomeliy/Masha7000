@@ -13,7 +13,8 @@ import { todayIso } from '../lib/dates'
 import { fullNames } from '../lib/pinnedDates'
 import type { GapContext } from '../lib/gaps'
 import { PinnedField } from './calendar/PinnedField'
-import { blankShift, dayName, isWaiting, showDate, STARTER_POSTPONE_REASONS, taskHistory } from '../lib/shifts'
+import { blankShift, dayName, isWaiting, pendingAfterShiftSave, shiftRecordError, showDate, STARTER_POSTPONE_REASONS, taskHistory } from '../lib/shifts'
+import { busyCrew } from '../lib/planner'
 import type { PendingJob, PostponeReason, ShiftRecord } from '../types/models'
 import { OUTCOMES } from './calendar/outcomes'
 import { ShiftSheet } from './calendar/ShiftEditor'
@@ -45,6 +46,20 @@ export function WaitingJobs({ compact, extra, extraCount = 0, hideWaiting }: { c
   const [editing, setEditing] = useState<PendingJob | null>(null)
   const [scheduling, setScheduling] = useState<ShiftRecord | null>(null)
   const [listOpen, setListOpen] = useState(false)
+  const workersList = useDriveList('workers')
+  // A date picked right in the list (the owner, 2026-12-25): the job goes into the calendar at once.
+  // Anything the editor would complain about (a place with a problem, a worker busy then) opens the editor instead.
+  const quickSchedule = async (j: PendingJob, date: string) => {
+    const created = { ...blankShift(date, j), shiftDefinitionId: j.shiftDefinitionId ?? defaultShiftDef(defs.items)?.id }
+    if (!date || date < todayIso() || shiftRecordError(created, workersList.items) || busyCrew(created, workersList.items, shifts.items, defs.items).length) return setScheduling(created)
+    try {
+      await shifts.save(upsert(shifts.items, created))
+      const next = pendingAfterShiftSave(jobs.items, created)
+      if (next !== jobs.items) await jobs.save(next)
+    } catch {
+      setScheduling(created)
+    }
+  }
 
   if (!waiting.length && !(compact && extraCount)) return null
   const title = waiting.length === 1 ? tx('עבודה אחת מחכה ליום') : tx('{n} עבודות מחכות ליום', { n: waiting.length })
@@ -81,7 +96,7 @@ export function WaitingJobs({ compact, extra, extraCount = 0, hideWaiting }: { c
                       {tx('צריך {v}', { v: staffingText(staffingFor(j.staffing, certs.items.map((c) => c.id)), certs.items) })}</span>
                   </button>
                   <TaskHistory job={j} />
-                  <JobCardActions job={j} onSchedule={() => setScheduling(blankShift(todayIso(), j))} />
+                  <JobCardActions job={j} onSchedule={() => setScheduling(blankShift('', j))} onPickDate={(date) => void quickSchedule(j, date)} />
                 </li>
               )
             })}
@@ -92,7 +107,7 @@ export function WaitingJobs({ compact, extra, extraCount = 0, hideWaiting }: { c
       {compact ? (
         <button
           type="button"
-          aria-label={extraCount ? tx('חוסרים ביומן') : title}
+          aria-label={tx('חוסרים ביומן')}
           onClick={() => setListOpen(true)}
           className="relative flex size-11 items-center justify-center rounded-xl border border-amber-500 bg-amber-500/15 text-amber-200"
         >
@@ -103,12 +118,12 @@ export function WaitingJobs({ compact, extra, extraCount = 0, hideWaiting }: { c
         </button>
       ) : null}
       {compact && (
-        <Sheet open={listOpen} title={extraCount ? tx('חוסרים ביומן') : title} onClose={() => setListOpen(false)}>
+        <Sheet open={listOpen} title={tx('חוסרים ביומן')} onClose={() => setListOpen(false)}>
           <div className="space-y-4">
             {extra}
             {waiting.length > 0 && (
               <div className="space-y-2">
-                {extraCount > 0 && <h3 className="text-sm font-semibold text-amber-300">{title}</h3>}
+                <h3 className="text-sm font-semibold text-amber-300">{title}</h3>
                 {list}
               </div>
             )}
@@ -132,7 +147,7 @@ export function WaitingJobs({ compact, extra, extraCount = 0, hideWaiting }: { c
 }
 
 // The card's bottom row: schedule it, or delete it after a second tap that asks first.
-function JobCardActions({ job, onSchedule }: { job: PendingJob; onSchedule: () => void }) {
+function JobCardActions({ job, onSchedule, onPickDate }: { job: PendingJob; onSchedule: () => void; onPickDate: (date: string) => void }) {
   const jobs = useDriveList('pendingJobs')
   const [confirming, setConfirming] = useState(false)
   const [saveError, setSaveError] = useState<unknown>(null)
@@ -163,6 +178,24 @@ function JobCardActions({ job, onSchedule }: { job: PendingJob; onSchedule: () =
     )
 
   return (
+    <>
+      <label className="flex items-center gap-2 border-t border-slate-800 px-4 py-2 text-sm text-slate-300">
+        <span className="shrink-0">{tx('בחירת תאריך מהירה')}</span>
+        <input
+          type="date"
+          min={todayIso()}
+          defaultValue=""
+          onClick={(e) => {
+            try {
+              e.currentTarget.showPicker()
+            } catch {
+              // the native control opens its own picker
+            }
+          }}
+          onChange={(e) => e.currentTarget.value && onPickDate(e.currentTarget.value)}
+          className="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-2 text-slate-100"
+        />
+      </label>
     <div className="flex border-t border-slate-800">
       <button type="button" onClick={onSchedule} className="flex min-h-12 flex-1 items-center gap-2 px-4 text-sm font-semibold text-sky-400">
         <CalendarPlus size={18} aria-hidden />
@@ -177,6 +210,7 @@ function JobCardActions({ job, onSchedule }: { job: PendingJob; onSchedule: () =
         {tx('מחיקה')}
       </button>
     </div>
+    </>
   )
 }
 

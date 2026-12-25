@@ -408,3 +408,36 @@ test('"תשלים חוסרים" assigns the empty jobs, then asks about a missin
   await expect(page.getByText('1 פקודות בחינם, 0 דרך Claude')).toBeVisible()
   await expect(page.getByRole('button', { name: 'אשר' })).toBeVisible()
 })
+
+// "חוסרים ביומן" (owner, 2026-12-25): a job with no date opens with its date empty and red (not today),
+// and a date picked in the list puts it into the calendar at once.
+test('a waiting job: the date field opens empty and red, and a quick date schedules it', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  await page.evaluate(() => {
+    sessionStorage.clear()
+    localStorage.setItem('dev.mockDrive', '1')
+  })
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await page.evaluate(() => {
+    const files = JSON.parse(sessionStorage.getItem('dev.mockDrive.files') ?? '[]')
+    const job = (id: string, location: string) => ({ id, location, jobDescription: 'בדיקה', staffing: [{ certificationIds: [] }], reasonIds: [], createdAt: '2026-12-20T00:00:00Z' })
+    files.push(['pending_jobs.json', { id: 'id-pending', name: 'pending_jobs.json', version: 1, body: JSON.stringify([job('j1', 'אשקלון'), job('j2', 'חיפה')]) }])
+    sessionStorage.setItem('dev.mockDrive.files', JSON.stringify(files))
+  })
+  await page.reload()
+  await tab(page, 'יומן').click()
+  await page.getByRole('button', { name: 'חוסרים ביומן' }).click()
+  await page.getByRole('button', { name: 'שיבוץ ביומן' }).first().click()
+  const date = page.getByRole('textbox', { name: /^תאריך/ })
+  await expect(date).toHaveValue('')
+  await expect(date).toHaveAttribute('aria-invalid', 'true')
+  await page.keyboard.press('Escape')
+  const day = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)
+  await page.getByLabel('בחירת תאריך מהירה').first().fill(day)
+  // One job left waiting; the other is in the calendar now (so it is listed as not yet staffed).
+  await expect(page.getByRole('button', { name: 'שיבוץ ביומן' })).toHaveCount(1)
+  expect(errors).toEqual([])
+})

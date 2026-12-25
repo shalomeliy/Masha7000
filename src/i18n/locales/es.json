@@ -1802,5 +1802,6 @@
  "{n} תוצאות": "{n} resultados",
  "\"דוח יומי\" במסך עובדים (הכפתור עם הלוח למעלה) מראה מה עוד לא מסודר בעבודות של מחר ומחרתיים: עובד חולה או בחופש שמשובץ, עובד בשתי עבודות, הסמכה שפגה. עבודות עם מקומות ריקים נמצאות בכפתור \"חוסרים ביומן\" ביומן.": "El \"Informe diario\" en la pantalla Trabajadores (el botón del portapapeles arriba) muestra lo que aún no está en orden en los trabajos de mañana y pasado mañana: un trabajador enfermo o ausente asignado, un trabajador en dos trabajos, una certificación vencida. Los trabajos con lugares vacíos están en el botón \"Pendientes del calendario\" del calendario.",
  "הדוח נפתח לבד במסך העובדים בשעה שנבחרה": "El informe se abre solo en la pantalla Trabajadores a la hora elegida",
- "כבוי: הדוח נפתח רק בלחיצה על \"דוח יומי\" במסך העובדים": "Apagado: el informe se abre solo al tocar \"Informe diario\" en la pantalla Trabajadores"
+ "כבוי: הדוח נפתח רק בלחיצה על \"דוח יומי\" במסך העובדים": "Apagado: el informe se abre solo al tocar \"Informe diario\" en la pantalla Trabajadores",
+ "בחירת תאריך מהירה": "Elegir fecha rápido"
 }
