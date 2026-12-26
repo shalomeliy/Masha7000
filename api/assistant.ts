@@ -28,6 +28,7 @@ async function ownerGate(req: Request): Promise<{ env: Env } | { refuse: Respons
   if ('refuse' in gate) return gate
   const email = gate.session.email
   if (!(await canUseClaude(env, email, gate.team))) return { refuse: json({ reason: (await canUseAssistant(env, email, gate.team)) ? 'free-only' : 'not-owner' }, 403) }
+  if (req.method === 'POST' && (await overLimit(env, 'assistantUser', email))) return { refuse: json({ reason: 'too-many' }, 429) }
   return { env }
 }
 
@@ -50,6 +51,7 @@ async function speakSentence(req: Request): Promise<Response> {
   if (!(await canUseCloudVoice(env, gate.session.email, gate.team))) return json({ reason: 'not-owner' }, 403)
   const apiKey = (process.env.GOOGLE_TTS_API_KEY ?? '').trim()
   if (!apiKey) return json({ reason: 'no-key' }, 503)
+  if (await overLimit(env, 'ttsUser', gate.session.email)) return json({ reason: 'too-many' }, 429)
   const tts = readTtsRequest(await readJson(req, 4_000))
   if (!tts) return json({ reason: 'bad-body' }, 400)
   // An answer whose first piece came from Chirp asks the rest from Chirp too (tts.ts TtsMode).
@@ -101,6 +103,7 @@ async function hearRecording(req: Request): Promise<Response> {
   const provider = sttProvider()
   const apiKey = sttKey(provider)
   if (!apiKey) return json({ reason: 'no-key', provider }, 503)
+  if (await overLimit(env, 'sttUser', gate.session.email)) return json({ reason: 'too-many' }, 429)
   const stt = readSttRequest(await readJson(req, 1_400_000))
   if (!stt) return json({ reason: 'bad-body' }, 400)
   if (!(await takeSeconds(env, stt.seconds))) return json({ reason: 'over-budget' }, 402)
