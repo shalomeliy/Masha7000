@@ -176,3 +176,51 @@ describe('through the real API client', () => {
     for (const t of r.tools.slice(5)) expect(t.description).toContain('Never set confirm: true until the manager explicitly approved the latest read-back')
   })
 })
+
+describe('an expired certification is read back before the approval', () => {
+  const held = () => {
+    const api = fakeApi()
+    const get = api.get
+    const lapsed = (w: (typeof WORKERS)[number]) => (w.id === 'w2' ? { ...w, certifications: [{ id: 'c-climb', stars: 5, validUntil: '2026-11-20' }] } : w)
+    const extra: Obj = { certExpiry: true, kindCerts: {} }
+    api.get = async (path: string) => (path === 'cert-rules' ? (extra as never) : path.startsWith('workers') ? (WORKERS.map(lapsed) as never) : get(path))
+    return { api, rules: extra }
+  }
+  const line = 'ליותם כהן הסמכת טיפוס פגה ב-20.11'
+  const add = { date: '2026-11-25', location: 'רמלה', crew: ['יותם'], needs: [['טיפוס']] }
+
+  it('for a new job, from its places or from its shift kind', async () => {
+    const { api, rules } = held()
+    expect((await run(api, 'add_shift', add)).out.warnings).toContain(line)
+    expect((await run(api, 'add_shift', { ...add, needs: undefined })).out.warnings ?? []).not.toContain(line)
+    rules.kindCerts = { 'k-day': ['c-climb'] }
+    expect((await run(api, 'add_shift', { ...add, needs: undefined, kind: 'יום' })).out.warnings).toContain(line)
+    expect((await run(api, 'add_shift', { ...add, date: '2026-11-20' })).out.warnings ?? []).not.toContain(line)
+    rules.certExpiry = false
+    expect((await run(api, 'add_shift', add)).out.warnings ?? []).not.toContain(line)
+    expect(api.writes).toEqual([])
+  })
+  it('says when the rules could not be read, but not for a server without them', async () => {
+    const { api } = held()
+    const get = api.get
+    const failing = (status: number) => async (path: string) => {
+      if (path === 'cert-rules') throw Object.assign(new Error(`API ${status}`), { status })
+      return get(path)
+    }
+    const unchecked = 'לא הצלחתי לבדוק תוקף הסמכות'
+    api.get = failing(500)
+    expect((await run(api, 'add_shift', add)).out.warnings).toEqual(expect.arrayContaining([unchecked, line]))
+    api.get = failing(404)
+    const old = (await run(api, 'add_shift', add)).out.warnings
+    expect(old).toContain(line)
+    expect(old).not.toContain(unchecked)
+  })
+  it('for a change to a job', async () => {
+    const { api, rules } = held()
+    rules.kindCerts = { 'k-night': ['c-climb'] }
+    expect((await run(api, 'update_shift', { shiftId: 's1', addWorkers: ['יותם'] })).out.warnings).toContain(line)
+  })
+  it('puts the warning the server sends after writing in Hebrew', () => {
+    expect(hebrewWarning('worker w2 certification c-climb expired on 2026-11-20', WORKERS.map((w) => ({ ...w })), LISTS.certs)).toBe(line)
+  })
+})

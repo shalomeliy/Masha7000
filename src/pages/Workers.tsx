@@ -2,10 +2,14 @@ import { tx } from '../i18n'
 import { useFeatures } from '../lib/data/useFeatures'
 import type { FeatureId } from '../lib/features'
 import { useEffect, useState } from 'react'
-import { Loader2, Plus } from 'lucide-react'
+import { Loader2, Plus, Search } from 'lucide-react'
 import { DriveError } from '../components/DriveError'
 import { useDriveList } from '../lib/data/useDriveList'
 import { onHint, recentHint, type Hint } from '../lib/hint'
+import { todayIso } from '../lib/dates'
+import type { ShiftRecord } from '../types/models'
+import { DailyReport } from './calendar/DailyReport'
+import { ShiftSheet } from './calendar/ShiftEditor'
 import { WorkersSection, type WorkersTab } from './workers/WorkersSection'
 
 // Certifications and shift templates are edited in Settings; this screen is about people:
@@ -14,14 +18,14 @@ const TABS: { id: WorkersTab; label: string }[] = [
   { id: 'team', label: tx('הצוות') },
   { id: 'request', label: tx('אילוצים') },
   { id: 'join', label: tx('הצטרפות') },
-  { id: 'search', label: tx('חיפוש') },
+  { id: 'calendar', label: tx('יומן') },
 ]
 
 // The voice assistant's "press here" points at a button that lives in one of the tabs.
-const HINT_TAB: Partial<Record<Hint, WorkersTab>> = { requestConstraints: 'request', joinLink: 'join' }
+const HINT_TAB: Partial<Record<Hint, WorkersTab>> = { requestConstraints: 'request', joinLink: 'join', workerCalendar: 'calendar' }
 
 // The tabs of features the team can turn off (Settings > מסכים ותכונות).
-const TAB_FEATURE: Partial<Record<WorkersTab, FeatureId>> = { request: 'constraintForm', join: 'joinForm' }
+const TAB_FEATURE: Partial<Record<WorkersTab, FeatureId>> = { request: 'constraintForm', join: 'joinForm', calendar: 'workerCalendar' }
 
 export function Workers() {
   const { isOn } = useFeatures()
@@ -39,8 +43,16 @@ export function Workers() {
     [],
   )
   const tab = tabs.some((t) => t.id === chosen) ? chosen : 'team'
+  // The title's search button shows a search field on the team list itself (no separate screen).
+  const [searchOpen, setSearchOpen] = useState(false)
   // The workers' cards and forms read the other lists (names, shifts), so they load together.
-  const lists = [useDriveList('workers'), useDriveList('certifications'), useDriveList('shiftDefinitions')]
+  const workerList = useDriveList('workers')
+  const certList = useDriveList('certifications')
+  const defList = useDriveList('shiftDefinitions')
+  const shiftList = useDriveList('shifts')
+  const lists = [workerList, certList, defList, shiftList]
+  // The daily report (moved here from the calendar, 2026-12-25): a tapped job line opens the job.
+  const [openJob, setOpenJob] = useState<ShiftRecord | null>(null)
   const loading = lists.some((l) => l.query.isPending)
   const failed = lists.find((l) => l.query.isError)
   // Each press of the title's "add" opens a new worker's form, on the team tab.
@@ -56,15 +68,31 @@ export function Workers() {
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{tx('עובדים')}</h1>
         {!loading && !failed && (
-          <button
-            type="button"
-            onClick={add}
-            aria-label={tx('הוספת עובד')}
-            className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg bg-sky-600 px-2.5 text-sm font-semibold text-white active:bg-sky-700"
-          >
-            {tx('הוסף')}
-            <Plus size={16} aria-hidden />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <DailyReport compact small ctx={{ workers: workerList.items, records: shiftList.items, defs: defList.items, certifications: certList.items }} today={todayIso()} onOpenShift={setOpenJob} />
+            <button
+              type="button"
+              aria-pressed={searchOpen}
+              onClick={() => {
+                setTab('team')
+                setSearchOpen((o) => !o)
+              }}
+              aria-label={tx('חיפוש')}
+              className="flex min-h-9 items-center gap-1 rounded-lg bg-slate-800 px-2.5 text-sm font-semibold text-slate-100 active:bg-slate-700"
+            >
+              {tx('חיפוש')}
+              <Search size={16} aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={add}
+              aria-label={tx('הוספת עובד')}
+              className="flex min-h-9 items-center gap-1 rounded-lg bg-sky-600 px-2.5 text-sm font-semibold text-white active:bg-sky-700"
+            >
+              {tx('הוסף')}
+              <Plus size={16} aria-hidden />
+            </button>
+          </div>
         )}
       </div>
 
@@ -92,9 +120,10 @@ export function Workers() {
         </p>
       ) : (
         <div role="tabpanel">
-          <WorkersSection tab={tab} addRequest={addRequest} />
+          <WorkersSection tab={tab} addRequest={addRequest} searchOpen={searchOpen} />
         </div>
       )}
+      <ShiftSheet editing={openJob} onClose={() => setOpenJob(null)} />
     </section>
   )
 }

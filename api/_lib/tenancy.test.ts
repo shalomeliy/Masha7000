@@ -158,7 +158,7 @@ const rootTokenStillThere = async () => expect(await open(KEY, store.get('owner:
 describe('static: every team key goes through teamKeys', () => {
   // Keys that only exist per team: outside team.ts nothing may name the root copy directly, except the
   // reviewed places listed (root-only code paths).
-  const TEAM_SCOPED = ['refresh', 'access', 'joinForm', 'joinSubs', 'joinSent', 'consForm', 'consSubs', 'consAnswered', 'consFirst', 'consDevice', 'consEdit', 'apiKeys', 'apiLog']
+  const TEAM_SCOPED = ['refresh', 'access', 'joinForm', 'joinSubs', 'joinSent', 'consForm', 'consSubs', 'consAnswered', 'consFirst', 'consDevice', 'consEdit', 'wDev', 'wPend', 'wConn', 'wLast', 'wSeen', 'apiKeys', 'apiLog']
   const ROOT_ONLY: Record<string, string[]> = {
     refresh: ['_lib/routes/owner.ts', '_lib/routes/auth-callback.ts', '_lib/drive.ts', '_lib/deleteAccount.ts'],
     access: ['_lib/routes/owner.ts', '_lib/routes/auth-callback.ts', '_lib/drive.ts', '_lib/deleteAccount.ts'],
@@ -465,5 +465,71 @@ describe('access request list', () => {
     await post(access, null, { businessName: 'עסק חדש', whatsapp: '0501234567' }, apply)
     const boss = await managerSession(OWNER)
     expect((await (await post(owner, boss, { action: 'requests' })).json()).requests.map((r: { email: string }) => r.email)).toEqual([CUSTOMER])
+  })
+})
+
+describe('roles: admin and regular manager', () => {
+  const REGULAR = 'regular@example.com'
+  const ADMIN2 = 'admin2@example.com'
+  const list = async (session: string) => (await post(owner, session, { action: 'list' })).json()
+
+  it('a manager from before roles stays an admin; a new one is regular unless the owner says admin', async () => {
+    const boss = await managerSession(OWNER)
+    expect((await list(boss)).admins).toEqual([DEPUTY])
+    expect((await (await post(token, await managerSession(DEPUTY))).json()).admin).toBe(true)
+    await post(owner, boss, { action: 'add', email: REGULAR })
+    await post(owner, boss, { action: 'add', email: ADMIN2, admin: true })
+    expect((await list(boss)).admins).toEqual([ADMIN2, DEPUTY])
+    expect((await (await post(token, await managerSession(REGULAR))).json()).admin).toBe(false)
+    expect((await (await post(token, await managerSession(OWNER))).json()).admin).toBe(true)
+  })
+
+  it('a regular manager reaches no owner route, no API keys, and cannot reset a code', async () => {
+    const boss = await managerSession(OWNER)
+    await post(owner, boss, { action: 'add', email: REGULAR })
+    const regular = await managerSession(REGULAR)
+    for (const action of ['list', 'add', 'remove', 'role', 'assistant', 'disconnect', 'audit', 'requests'])
+      expect((await post(owner, regular, { action, email: DEPUTY, admin: true })).status, action).toBe(403)
+    const keys = new Request(`${ORIGIN}/api/owner?scope=api-keys`, { method: 'POST', headers: { origin: ORIGIN, cookie: `__Host-session=${regular}` }, body: JSON.stringify({ action: 'list' }) })
+    expect((await owner(keys)).status).toBe(403)
+    expect((await post(mfa, regular, { action: 'reset', email: DEPUTY })).status).toBe(403)
+    expect([...(store.get('allowed') as Set<string>)].sort()).toEqual([DEPUTY, REGULAR])
+  })
+
+  it('an admin manager adds and removes regular managers only; roles, admins and the rest stay the owner\'s', async () => {
+    const boss = await managerSession(OWNER)
+    await post(owner, boss, { action: 'add', email: ADMIN2, admin: true })
+    const deputy = await managerSession(DEPUTY)
+    expect((await list(deputy)).emails).toEqual([ADMIN2, DEPUTY])
+    // Added by an admin: regular, even when he asks for admin.
+    expect((await (await post(owner, deputy, { action: 'add', email: REGULAR, admin: true })).json()).admins).toEqual([ADMIN2, DEPUTY])
+    for (const action of ['role', 'assistant', 'assistant-claude', 'disconnect', 'audit', 'approve'])
+      expect((await post(owner, deputy, { action, email: REGULAR, admin: true, on: true, maxManagers: 1 })).status, action).toBe(403)
+    expect((await post(owner, deputy, { action: 'remove', email: ADMIN2 })).status).toBe(403)
+    expect((await post(mfa, deputy, { action: 'reset', email: ADMIN2 })).status).toBe(403)
+    expect([...(store.get('allowed') as Set<string>)]).toContain(ADMIN2)
+    // A regular manager he can reset and remove; the role record goes with him.
+    expect((await post(mfa, deputy, { action: 'reset', email: REGULAR })).status).toBe(200)
+    expect((await post(owner, deputy, { action: 'remove', email: REGULAR })).status).toBe(200)
+    expect([...((store.get('regular') as Set<string>) ?? [])]).toEqual([])
+  })
+
+  it('the owner changes a role at once, on the next request; the owner and customers are not touched', async () => {
+    const boss = await managerSession(OWNER)
+    const deputy = await managerSession(DEPUTY)
+    expect((await post(owner, deputy, { action: 'list' })).status).toBe(200)
+    expect((await (await post(owner, boss, { action: 'role', email: DEPUTY, admin: false })).json()).admins).toEqual([])
+    expect((await post(owner, deputy, { action: 'list' })).status).toBe(403)
+    expect((await post(owner, boss, { action: 'role', email: 'stranger@example.com', admin: true })).status).toBe(400)
+    expect((await post(owner, boss, { action: 'role', email: DEPUTY, admin: 'yes' })).status).toBe(400)
+    expect((await (await post(owner, boss, { action: 'role', email: DEPUTY, admin: true })).json()).admins).toEqual([DEPUTY])
+    expect((await post(owner, deputy, { action: 'list' })).status).toBe(200)
+    // A customer's owner is admin of his own team and manages it as before; his managers are regular.
+    await approvedCustomer()
+    const cust = await managerSession(CUSTOMER)
+    expect((await (await post(token, cust)).json()).admin).toBe(true)
+    await post(owner, cust, { action: 'add', email: HELPER })
+    expect((await (await post(token, await managerSession(HELPER))).json()).admin).toBe(false)
+    expect((await post(owner, await managerSession(HELPER), { action: 'list' })).status).toBe(403)
   })
 })

@@ -13,7 +13,7 @@ import type { Edits } from '../lib/assistantEdits'
 import { optionsText, preferenceLesson, solve, type OptionKind, type Problem, type SolverOption } from '../lib/solvers'
 import { AssistantTimeoutError, askAssistant, fetchBudget, userTurn, type AssistantAnswer, type Budget, type Turn } from '../lib/assistantApi'
 import { realAssistantOn, setRealAssistant } from '../dev/realAssistant'
-import { carFix, claudePart, continueCar, continueJob, continueWho, countTurn, exampleAction, handleFree, knownResult, learn, mergeProposals, pickedOption, sickPlan, splitFree, usage, whyNotFree, type Local, type PendingCar, type PendingJob, type PendingWho } from '../lib/freeCommands'
+import { carFix, claudePart, continueCar, continueFill, continueJob, continueWho, countTurn, exampleAction, handleFree, knownResult, learn, mergeProposals, pickedOption, sickPlan, splitFree, usage, whyNotFree, type Local, type PendingCar, type PendingFill, type PendingJob, type PendingWho } from '../lib/freeCommands'
 import { saveEntry, type ClaudeLogEntry, type LogOutcome } from '../lib/claudeLog'
 import { useDriveList } from '../lib/data/useDriveList'
 import { HINTS, showHint, type Hint } from '../lib/hint'
@@ -25,7 +25,8 @@ import { AiConsentCard } from '../components/AiConsentCard'
 import { bargeInOn, canBargeIn, watchBargeIn } from '../lib/bargeIn'
 import { micOffOn, micTap, setMicOff } from '../lib/micOff'
 import { warmServer } from '../lib/serverListen'
-import { canListen, currentVoice, iosHomeApp, isIOS, listen, viaServer, unlockSpeech, onSpeaking, onVoicesChanged, prepare, speak, speakAtOnce, stopSpeaking, voiceName, type Listening } from '../lib/speech'
+import { withoutToolName } from '../lib/speakable'
+import { canListen, currentVoice, iosHomeApp, isIOS, listen, viaServer, unlockSpeech, onSpeaking, onVoicesChanged, prepare, speak, speakAtOnce, stopSpeaking, voiceGender, voiceName, type Listening } from '../lib/speech'
 
 // The main screen: one big button. The manager says anything about the app; the assistant asks for
 // what is missing, answers questions, or repeats the requested change and asks "לאשר, או שיש עוד
@@ -74,6 +75,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     assistantExamples: useDriveList('assistantExamples'),
     vehicles: useDriveList('vehicles'), // the assistant names them by the last 3 digits of the plate
     journal: useDriveList('journal'), // the manager's personal log
+    equipment: useDriveList('equipment'), // the department's gear
   }
   const loading = Object.values(lists).some((l) => l.query.isPending)
   const data = Object.fromEntries(Object.entries(lists).map(([k, l]) => [k, l.items])) as unknown as AppData
@@ -99,7 +101,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   const [voice, setVoice] = useState(currentVoice)
   useEffect(() => onVoicesChanged(() => setVoice(currentVoice())), [])
   // Said the moment a request goes to Claude, while the answer is on its way (owner, 2026-11-14), ready ahead.
-  const MOMENT = tx('רגע, בודק.')
+  const MOMENT = voiceGender() === 'female' ? tx('רגע, בודקת.') : tx('רגע, בודק.')
   useEffect(() => prepare(MOMENT), [MOMENT, voice])
   const [realDev, setRealDev] = useState(realAssistantOn)
   const [used, setUsed] = useState(usage)
@@ -116,6 +118,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   const solved = useRef<{ problem: Problem['kind']; options: SolverOption[] } | null>(null) // the planner's last options
   const asked = useRef<string[]>([]) // what the manager said in this conversation, for the example kept on a yes
   const last = useRef<AssistantAnswer | null>(null)
+  const pendingFill = useRef<PendingFill | null>(null) // "תשלים חוסרים": the job whose missing detail was asked
   const pendingJob = useRef<PendingJob | null>(null) // a job being opened here, free, waiting for a missing detail
   const pendingWho = useRef<PendingWho | null>(null) // a name close to two workers, waiting for "which one"
   const pendingCar = useRef<PendingCar | null>(null) // two vehicles that fit what was said, waiting for "which one"
@@ -203,7 +206,8 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs on leaving and coming back only
   }, [active])
 
-  const say = (text: string) => {
+  const say = (raw: string) => {
+    const text = withoutToolName(raw)
     setLines((l) => [...l, { who: 'app', text }])
     speak(text)
   }
@@ -214,6 +218,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     last.current = null
     asked.current = []
     pendingJob.current = null
+    pendingFill.current = null
     pendingWho.current = null
     pendingCar.current = null
     fromFree.current = false
@@ -244,7 +249,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     try {
       // Features the team turned off: Claude is told not to offer them (api/_lib/assistant.ts featuresNote).
       const featuresOff = FEATURE_IDS.filter((id) => !flags[id])
-      answer = await askAssistant(conversation.current, { ...snapshot(data, undefined, asked.current.join(' ')), featuresOff }, (text) => {
+      answer = await askAssistant(conversation.current, { ...snapshot(data, undefined, asked.current.join(' ')), featuresOff, voiceGender: voiceGender() }, (text) => {
         // Spoken while the rest of the answer is still being written.
         early = text
         say(text)
@@ -444,7 +449,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
     }
     if (!proposal && !advice && asksName(text)) {
       setError(null)
-      say(assistantName() === PRODUCT_NAME ? tx('קוראים לי Shali.') : tx('קוראים לי {name}. השם של האפליקציה הוא Shali.', { name: assistantName() }))
+      say(assistantName() === PRODUCT_NAME ? tx('קוראים לי Shali.') : tx('קוראים לי {name}. השם של האפליקציה הוא SmartShift.', { name: assistantName() }))
       return
     }
     if (proposal && asksReturn) {
@@ -485,6 +490,7 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
       // The answer to "למי התכוונת": the first sentence again, with the worker picked, as if said that way.
       const waitingWho = pendingWho.current
       const waitingJob = pendingJob.current
+      const waitingFill = pendingFill.current
       const waitingCar = pendingCar.current
       const who = waitingWho ? continueWho(text, waitingWho, data, learned, now) : null
       if (who) asked.current = [who.text]
@@ -493,17 +499,19 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
       if (car && !waitingCar?.base) asked.current = [car.text]
       // A vehicle said while a proposal made here waits ("לא, רכב 812"): the same proposal with it, free.
       const fix = !waitingCar && proposal && fromFree.current ? carFix(text, proposal, data, learned, now) : null
-      const local = who ? who.local : car ? car.local : fix ? fix : waitingWho || waitingCar ? null : waitingJob ? continueJob(text, waitingJob, data, learned, now) : asked.current.length === 1 ? handleFree(text, data, learned, now) : null
+      const local = who ? who.local : car ? car.local : fix ? fix : waitingWho || waitingCar ? null : waitingFill ? continueFill(text, waitingFill, data, learned, now) : waitingJob ? continueJob(text, waitingJob, data, learned, now) : asked.current.length === 1 ? handleFree(text, data, learned, now) : null
       pendingWho.current = null
       pendingCar.current = null
+      pendingFill.current = null
       if (actFree(local)) return
       // One long sentence with several requests: the known ones here, free; only the rest to Claude.
-      if (!local && !waitingWho && !waitingJob && asked.current.length === 1 && actSplit(text, learned, now)) return
+      if (!local && !waitingWho && !waitingJob && !waitingFill && asked.current.length === 1 && actSplit(text, learned, now)) return
       // Why it was not done free, for the log (the developer teaches the next action from it).
       const why = whyNotFree(asked.current[0], data, learned, now)
       if (local?.kind === 'propose') logStart(`a free proposal failed the checks: ${proposalErrors(local.proposal, data).join('; ')}`, why.understood)
       else if (waitingWho) logStart('the answer to "which worker did you mean" was not understood', why.understood)
       else if (waitingCar) logStart('the answer to "which vehicle" was not understood', why.understood)
+      else if (waitingFill) logStart('the answer to the free question about a job\'s missing detail was not understood', why.understood)
       else if (waitingJob) logStart(`the answer to the free question about the job's ${waitingJob.missing[0]} was not understood`, why.understood)
       else if (asked.current.length > 1) logStart('a later sentence of a conversation that started free', why.understood)
       else logStart(why.reason, why.understood)
@@ -582,6 +590,10 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
       // A proposal being corrected waits in the question; the answer makes it again.
       pendingCar.current = local.pending
       setProposal(null)
+      setTalking(true)
+      say(local.question)
+    } else if (local.kind === 'fill') {
+      pendingFill.current = local.pending
       setTalking(true)
       say(local.question)
     } else if (local.kind === 'ask') {
@@ -771,16 +783,19 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
   const status =
     phase === 'listening' ? tx('מקשיב... אפשר לדבר') : phase === 'thinking' ? tx('חושב...') : phase === 'saving' ? tx('שומר...') : loading ? tx('טוען נתונים...') : speaking ? tx('{name} מדבר...', { name: assistantName() }) : proposal ? tx('לאשר, או לתקן?') : advice ? tx('איזה פתרון לעשות?') : micOff ? tx('המיקרופון שלך מושתק. מקלידים למטה, או לוחצים על העיגול כדי לדבר') : talking ? tx('לחץ וענה') : tx('לחץ ודבר')
 
+  // With a read-back card on screen the big circle shrinks, so the card, its buttons and the bottom chips fit a phone without a scroll.
+  const compact = !!proposal || !!advice || !!consentFor
   return (
-    <section className="flex min-h-[calc(100dvh-6rem)] flex-col items-center px-4 pt-10">
-      <div className="flex flex-1 flex-col items-center justify-center gap-5">
+    <section className={`flex h-[calc(100dvh-6rem)] flex-col items-center overflow-y-auto px-4 ${compact ? 'pt-4' : 'pt-10'}`}>
+      {/* With the text open, the assistant part stays put and only the text list below scrolls (owner, 2026-12-22). */}
+      <div className={`flex min-h-0 flex-col items-center ${showText ? 'max-h-[60%] flex-none overflow-y-auto' : consentFor ? 'flex-none' : 'flex-1 justify-center'} ${compact ? 'gap-2' : 'gap-5'}`}>
         <button
           type="button"
           onClick={toggleMic}
           disabled={busy}
           aria-pressed={phase === 'listening'}
           aria-label={phase === 'listening' ? tx('עצירת ההקשבה') : micOff ? tx('הדלקת המיקרופון ודיבור עם {name}', { name: assistantName() }) : tx('דבר עם {name}', { name: assistantName() })}
-          className={`flex size-44 items-center justify-center rounded-full border-4 shadow-xl transition active:scale-95 disabled:opacity-50 ${
+          className={`flex ${compact ? 'size-24' : 'size-44'} items-center justify-center rounded-full border-4 shadow-xl transition active:scale-95 disabled:opacity-50 ${
             phase === 'listening'
               ? 'animate-pulse border-red-400 bg-red-500/20 text-red-100'
               : speaking && phase === 'idle'
@@ -789,15 +804,15 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
           }`}
         >
           {busy && phase !== 'idle' ? (
-            <Loader2 className="animate-spin" size={64} aria-hidden />
+            <Loader2 className="animate-spin" size={compact ? 40 : 64} aria-hidden />
           ) : phase === 'listening' ? (
-            <Square size={56} aria-hidden />
+            <Square size={compact ? 36 : 56} aria-hidden />
           ) : speaking ? (
-            <AudioLines size={72} aria-hidden />
+            <AudioLines size={compact ? 44 : 72} aria-hidden />
           ) : micOff ? (
-            <MicOff size={72} aria-hidden />
+            <MicOff size={compact ? 44 : 72} aria-hidden />
           ) : (
-            <Mic size={72} aria-hidden />
+            <Mic size={compact ? 44 : 72} aria-hidden />
           )}
         </button>
         <p className="text-lg text-slate-300" role="status">
@@ -849,25 +864,23 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
           </div>
         )}
         {proposal && phase === 'idle' && (
-          <div className="flex gap-3">
+          <div className="flex w-full max-w-md gap-2">
             {asksReturn ? (
               <>
-                <button type="button" onClick={() => void confirm(true, 'job')} className="flex min-h-12 items-center gap-2 rounded-xl bg-emerald-600 px-4 font-semibold text-white">
-                  <Check size={20} aria-hidden />
+                <button type="button" onClick={() => void confirm(true, 'job')} className="flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-600 px-2 text-sm font-semibold text-white">
                   {tx('רק לעבודה הזו')}
                 </button>
-                <button type="button" onClick={() => void confirm(true, 'all')} className="flex min-h-12 items-center gap-2 rounded-xl bg-emerald-600 px-4 font-semibold text-white">
-                  <Check size={20} aria-hidden />
+                <button type="button" onClick={() => void confirm(true, 'all')} className="flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-xl bg-emerald-600 px-2 text-sm font-semibold text-white">
                   {tx('בוטל לגמרי')}
                 </button>
               </>
             ) : (
-              <button type="button" onClick={() => void confirm(true)} className="flex min-h-12 items-center gap-2 rounded-xl bg-emerald-600 px-6 font-semibold text-white">
+              <button type="button" onClick={() => void confirm(true)} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 font-semibold text-white">
                 <Check size={20} aria-hidden />
                 {tx('אשר')}
               </button>
             )}
-            <button type="button" onClick={correct} className="flex min-h-12 items-center gap-2 rounded-xl bg-sky-600 px-6 font-semibold text-white">
+            <button type="button" onClick={correct} className="flex min-h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-sky-600 px-2 text-sm font-semibold text-white">
               <Pencil size={20} aria-hidden />
               {tx('תקן')}
             </button>
@@ -899,7 +912,21 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
         )}
       </div>
 
-      <div className="w-full max-w-md space-y-3 pb-4">
+      {showText && (
+        <div className="min-h-0 w-full max-w-md flex-1 overflow-y-auto py-2">
+          <ol className="space-y-2 pb-2">
+            {lines.map((line, i) => (
+              <li
+                key={i}
+                className={`rounded-2xl px-4 py-2 text-sm ${line.who === 'me' ? 'ms-8 bg-sky-900/50 text-sky-50' : 'me-8 bg-slate-800 text-slate-100'}`}
+              >
+                {line.text}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+      <div className="w-full max-w-md shrink-0 space-y-3 pb-4">
         {typing && (
           <form
             onSubmit={(e) => {
@@ -993,18 +1020,6 @@ export function Voice({ onNavigate, onOpen, active = true, quickTalk = 0 }: { on
               </li>
             ))}
           </ul>
-        )}
-        {showText && (
-          <ol className="space-y-2">
-            {lines.map((line, i) => (
-              <li
-                key={i}
-                className={`rounded-2xl px-4 py-2 text-sm ${line.who === 'me' ? 'ms-8 bg-sky-900/50 text-sky-50' : 'me-8 bg-slate-800 text-slate-100'}`}
-              >
-                {line.text}
-              </li>
-            ))}
-          </ol>
         )}
       </div>
       {quick && !active &&

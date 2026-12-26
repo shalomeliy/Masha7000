@@ -100,9 +100,23 @@ function shiftCard(c: Ctx, draw: boolean, s: ReportShift, top: number): number {
         yy += 46
       }
     }
+    if (s.vehicle) {
+      c.font = font(500, 32)
+      for (const line of wrap(c, tx('רכב: {v}', { v: s.vehicle }), maxW)) {
+        text(c, d, line, inR, yy + 18, font(500, 32), '#475569')
+        yy += 44
+      }
+    }
     if (s.next) {
       c.font = font(500, 32)
       for (const line of wrap(c, tx('אחרי הלילה: {next}', { next: s.next }), maxW)) {
+        text(c, d, line, inR, yy + 18, font(500, 32), '#6d28d9')
+        yy += 44
+      }
+    }
+    if (s.lodging) {
+      c.font = font(500, 32)
+      for (const line of wrap(c, tx('לינה: {lodging}', { lodging: s.lodging }), maxW)) {
         text(c, d, line, inR, yy + 18, font(500, 32), '#6d28d9')
         yy += 44
       }
@@ -161,7 +175,7 @@ function page(c: Ctx, draw: boolean, report: Report): number {
   }
   text(c, draw, report.title, right, 84, font(800, 60), '#ffffff')
   text(c, draw, report.subtitle, right, 160, font(600, 42), '#7dd3fc')
-  text(c, draw, 'Shali', PAD, 84, font(700, 30), '#64748b', 'left')
+  text(c, draw, 'SmartShift', PAD, 84, font(700, 30), '#64748b', 'left')
 
   let y = headH + 40
   const week = report.days.length > 1

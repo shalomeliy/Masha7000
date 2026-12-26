@@ -98,8 +98,9 @@ export const POST = guarded(async (req: Request) => {
       const email = normalizeEmail(body.email)
       if (!email) return json({ reason: 'bad-email' }, 400)
       if (!isOwner(env, session.email)) {
-        const target = gate.team.isTeamOwner && !gate.team.isRoot ? await teamOf(env, email) : null
-        if (!target || target.id !== gate.team.id || target.isTeamOwner) return json({ reason: 'not-owner' }, 403)
+        // A customer's owner: his own managers. A root admin: the root's regular managers.
+        const target = gate.team.isTeamOwner && !gate.team.isRoot ? await teamOf(env, email) : gate.team.isRoot && gate.team.isAdmin ? await teamOf(env, email) : null
+        if (!target || target.id !== gate.team.id || target.isTeamOwner || (target.isRoot && target.isAdmin)) return json({ reason: 'not-owner' }, 403)
       }
       if (email === env.ownerEmail || email === session.email) return json({ reason: 'owner-self' }, 400)
       await kv.del(env, KEYS.mfa(email), KEYS.mfaSetup(email))

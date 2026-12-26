@@ -26,7 +26,7 @@ export function SignIn() {
   return (
     <main className="mx-auto flex min-h-full max-w-md flex-col justify-center gap-6 px-6">
       <div>
-        <h1 className="text-3xl font-bold">Shali</h1>
+        <h1 className="text-3xl font-bold">SmartShift</h1>
         <p className="mt-2 text-slate-400">
           {tx('סידור עבודה 24/7, כוננות ואילוצי עובדים.{v}{v2}', { v: ' ', v2: server ? tx('הנתונים נשמרים בגוגל דרייב של המנהל.') : tx('הנתונים נשמרים בחשבון הגוגל שלך בלבד.') })}</p>
       </div>
@@ -40,7 +40,7 @@ export function SignIn() {
       {ownerGone && (
         <p role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-200">
           {customerOwner
-            ? tx('שלב אחרון: חבר את הגוגל דרייב שלך. הנתונים של הצוות שלך נשמרים רק בו, בתיקייה נסתרת של האפליקציה, והיומן ביומן גוגל חדש בשם Smart Shifts. האפליקציה לא רואה שום קובץ אחר שלך.')
+            ? tx('שלב אחרון: חבר את הגוגל דרייב שלך. הנתונים של הצוות שלך נשמרים רק בו, בתיקייה נסתרת של האפליקציה, והיומן ביומן גוגל חדש בשם SmartShift. האפליקציה לא רואה שום קובץ אחר שלך.')
             : who?.isOwner
             ? tx('הדרייב שלך לא מחובר לאפליקציה. לחיצה אחת מחברת אותו, ואז כולם עובדים על הנתונים שלך.')
             : tx('הדרייב של המנהל לא מחובר כרגע. המנהל צריך להתחבר, ואז אפשר להמשיך.')}

@@ -34,7 +34,12 @@ export interface Who {
    * onboarding part 2); isOwner then means "owner of that customer team". Missing (older server): true.
    */
   root?: boolean
+  /** Sees every setting (roles). Missing (older server): true, nobody loses a screen until the server says so. */
+  admin?: boolean
 }
+
+/** Sees every setting. No server (own Drive, dev) or an older server: yes. A regular manager: no. */
+export const isAdmin = (w: Who | null | undefined) => w?.admin !== false
 
 /** In the app owner's own team (not a customer team). */
 export const isRootTeam = (w: Who | null | undefined) => w?.root !== false
@@ -102,7 +107,7 @@ export function rememberedAccount(): Account | null {
 // ---- Server mode ----
 
 type ServerAnswer =
-  | { kind: 'token'; accessToken: string; expiresIn: number; email: string; isOwner: boolean; assistant?: boolean; root?: boolean }
+  | { kind: 'token'; accessToken: string; expiresIn: number; email: string; isOwner: boolean; assistant?: boolean; root?: boolean; admin?: boolean }
   | { kind: 'refused'; reason: AuthReason; who?: Who; enrolled?: boolean }
   | { kind: 'no-server' }
   | { kind: 'failed' }
@@ -141,10 +146,10 @@ async function askServer(stale = false): Promise<ServerAnswer> {
   return { kind: 'failed' }
 }
 
-function whoFrom(b: { email?: unknown; isOwner?: unknown; assistant?: unknown; root?: unknown }): Who {
+function whoFrom(b: { email?: unknown; isOwner?: unknown; assistant?: unknown; root?: unknown; admin?: unknown }): Who {
   const root = b.root !== false
   // The root owner always has Shali; a customer team's owner only as the server says.
-  return { email: String(b.email), isOwner: b.isOwner === true, assistant: b.assistant === true || (root && b.isOwner === true), root }
+  return { email: String(b.email), isOwner: b.isOwner === true, assistant: b.assistant === true || (root && b.isOwner === true), root, ...(b.admin === false ? { admin: false } : {}) }
 }
 
 function enterServerMode() {

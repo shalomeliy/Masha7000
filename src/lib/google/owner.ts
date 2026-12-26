@@ -4,6 +4,8 @@ import { tx } from '../../i18n'
 export interface AccessList {
   owner: string
   emails: string[]
+  /** Of those, the admins (all settings). The others are regular managers. Missing (older server): all. */
+  admins?: string[]
   /** Of those, the ones the voice assistant is open to. */
   assistant?: string[]
   /** Of those, the ones whose Shali may also ask Claude (the owner's budget). */
@@ -75,7 +77,8 @@ async function call<T>(body: object): Promise<T> {
 }
 
 export const listAccess = () => call<AccessList>({ action: 'list' })
-export const addAccess = (email: string) => call<AccessList>({ action: 'add', email })
+export const addAccess = (email: string, admin = false) => call<AccessList>({ action: 'add', email, admin })
+export const setRole = (email: string, admin: boolean) => call<AccessList>({ action: 'role', email, admin })
 export const removeAccess = (email: string) => call<AccessList>({ action: 'remove', email })
 export const setAssistant = (email: string, on: boolean) => call<AccessList>({ action: 'assistant', email, on })
 export const setAssistantClaude = (email: string, on: boolean) => call<AccessList>({ action: 'assistant-claude', email, on })

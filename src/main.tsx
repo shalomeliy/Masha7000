@@ -15,4 +15,6 @@ if (import.meta.env.DEV && localStorage.getItem('dev.mockDrive')) await import('
 const path = window.location.pathname
 if (path.startsWith('/join/')) await import('./entries/join')
 else if (path.startsWith('/constraints/')) await import('./entries/constraints')
+else if (path.startsWith('/calendar/')) await import('./entries/calendar')
+else if (path.startsWith('/w/')) await import('./entries/worker')
 else await import('./entries/app')

@@ -68,6 +68,7 @@ export interface StoredShift {
   fromJobId?: string
   closure?: { outcome: string; note?: string; reasonIds: string[]; closedAt: string; followUp?: { location: string; jobDescription: string } }
   nextJob?: { location: string; jobDescription: string }
+  lodging?: { place: string; approved: boolean }
   pinnedIds?: string[]
 }
 

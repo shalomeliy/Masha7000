@@ -55,4 +55,4 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
-      - run: npx -y firebase-tools@latest emulators:exec --only firestore --project demo-kv "npx vitest run api/_lib/kvFirestore.test.ts"
+      - run: npx -y firebase-tools@14 emulators:exec --only firestore --project demo-kv "npx vitest run api/_lib/kvFirestore.test.ts"

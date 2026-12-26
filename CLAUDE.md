@@ -4,23 +4,26 @@ Reply to the user in Hebrew (masculine form), short and direct, no emojis.
 
 ## Project facts
 
-- Project name: `Masha7000`
+- Project name: `SmartShift` (renamed from Masha7000 on 2026-12-22; the local folder, Vercel project and domain `masha7000.vercel.app`, Google Cloud project id `masha7000`, Cloud Run services, env vars, storage keys and the `SmartShift` Google calendar name keep the old name on purpose)
 - Project type: **web app** for managing work shifts.
-- Stack: Vite + React + TypeScript + Tailwind CSS v4, Zustand, TanStack Query, dayjs, lucide-react, Vitest. Browser-only SPA, no backend; data lives in the manager's Google Drive appDataFolder and a `Smart Shifts` Google Calendar (see `docs/input/`). Hosting target: Vercel. Dev server: port 5180 (`.claude/launch.json`).
+- Stack: Vite + React + TypeScript + Tailwind CSS v4, Zustand, TanStack Query, dayjs, lucide-react, Vitest. Browser-only SPA, no backend; data lives in the manager's Google Drive appDataFolder and a `SmartShift` Google Calendar (see `docs/input/`). Hosting target: Vercel. Dev server: port 5180 (`.claude/launch.json`).
 - Verify command: `npm run verify` (lint + tests + typecheck + build). Whole-app browser checks: `npm run e2e` (Playwright, dev server on the fake Drive, port 5181; CI runs it as its own job). Weak-network timing: `node scripts/slow-network.cjs <base-url>`.
 - Google OAuth Client ID goes in `.env.local` as `VITE_GOOGLE_CLIENT_ID` (gitignored; template in `.env.example`). Authorized JS origins must include `http://localhost:5180`.
 - Source specs from the user: `docs/input/01-product-ux-spec.md`, `docs/input/02-technical-spec.md`.
 - Performance budget: Google "Good" Core Web Vitals: LCP up to 2.5s, INP up to 200ms, CLS up to 0.1.
 - Product direction: `docs/PRODUCT-DIRECTION.md`. Do not invent beyond it; ask the user.
+- Security standard (2026-12-05): `docs/security/STANDARD.md` is the owner's standard for all his apps; SmartShift is its reference (`docs/security/masha7000-controls.md`). Security audits go through its controls and report with `docs/security/REPORT-TEMPLATE.md` (checked / changed / still exposed). `docs/security/CLAUDE-SNIPPET.md` is the block to paste into other projects.
 - Standing goal: `docs/GOAL.md`. The voice assistant keeps learning actions until it runs almost free, calling Claude only for what is new or unclear. Read it before any voice-assistant work and measure changes against its targets.
 - Server functions (2026-11-24): Vercel Hobby builds at most 12 function files; there are 5 now (`api/assistant.ts`, `api/v1.ts`, `api/signin.ts`, `api/manage.ts`, `api/forms.ts`). Route code lives in `api/_lib/routes/`; each public URL (`/api/token`, `/api/owner`, ...) is a `vercel.json` rewrite to `/api/<entry>?fn=<route>` and `api/_lib/router.ts` picks the handler. A new route: add it to an entry's `routes` and add its rewrite (`api/_lib/router.test.ts` checks both). A new entry file only when a route needs its own `maxDuration`.
 - Features on/off (smart onboarding, 2026-11-24): `src/lib/features.ts` (catalog, dependencies, wizard answers), `src/lib/data/useFeatures.ts` (team's `settings.json`), `src/lib/featureRules.ts` (what "שבץ" ignores), `src/lib/featureSpeech.ts` (Shali answers "כבוי" free). A team with no `onboarding` record sees everything. A new screen or feature must say which feature gates it. Turning off only hides; never delete data.
 - Shifts by hours (smart onboarding stage 2, 2026-11-24): `settings.shiftHours` per team -> `featureRules.hours`; `busyWith` and `blockingConstraints` check hours + rest only when on. Off (owner, Dolik) = the old whole-day code, byte for byte. See `src/lib/hourlyShifts.ts`, HANDOFF.
 - Teams (smart onboarding part 2, 2026-11-24): `api/_lib/team.ts`. Root team = owner + `allowed`, on the owner's Drive, old keys unchanged. Approved customers = random `tm_` ids with their own Drive (`mode=team`), forms, API keys and managers under `t:<id>:*`. One email, one team (root wins). The team always comes from `requireManager` (store lookup), never from a request; only `teamKeys()` names per-team keys (`api/_lib/tenancy.test.ts` scans for it and has a negative test per route). Customers: free Shali only (no Claude, cloud voice or STT) until the owner turns on "גם Claude" for the team; nothing of theirs goes to the Claude log.
+- Roles (2026-12-22): admin = owner, a customer team's owner, and every root manager NOT in the `regular` set (`KEYS.regular`; so managers from before roles stayed admins); regular = everyone the owner adds by default. `Team.isAdmin` (`api/_lib/team.ts`) -> `/api/token` answers `admin`. `api/_lib/routes/owner.ts` lets only admins in; an admin who is not the owner may only list, add (always regular) and remove regular managers; roles, voice assistant, Drive disconnect, audit and customers are the owner's. Which settings are admin-only: `src/lib/settingsRoles.ts` (one list; hides them from the screen, the search and Shali's open-screen). Regular managers still get the Drive token, so this is about settings and server routes, not about data.
 - In-app guide rule: a change that adds or changes behavior updates `src/lib/guide.ts` in the same commit (and its 15 translations). `src/lib/guide.test.ts` fails when a feature has no chapter.
 - Hook: `.claude/settings.json` runs `.claude/hooks/git-guard.mjs` before every shell command and blocks `git add -A`/`.`/`-u`, `stash`, `checkout`/`switch`, `restore`, `reset --hard`, `clean` in the shared PC folder (off in cloud sessions). Commit only your own files by name.
 - MCP server: `mcp/server.mjs` (read) + `mcp/write.mjs` (add/change, no delete), registered in `.mcp.json`, key from the `MASHA_API_KEY` user env var. Lets Claude Code read and change the calendar through `/api/v1`. Owner's rule: every change is read back in Hebrew and written only after his explicit approval of that exact change (enforced by `changeCode`). See `docs/mcp.md`.
-- Git: remote `https://github.com/shalomeliy/Masha7000`, branch `master`. Standing rule from the user: at the end of every version, commit and push to that repo.
+- Git: remote `https://github.com/shalomeliy/SmartShift`, branch `master`. Standing rule from the user: at the end of every version, commit and push to that repo.
+- Commit identity (owner's rule, 2026-12-23): every commit, in every session (PC or cloud), is authored and committed as the owner, `Shalom Eliyahu <shalom.eliy@gmail.com>`, with no `Co-Authored-By` line. Set it before the first commit: `git config user.name "Shalom Eliyahu"` and `git config user.email shalom.eliy@gmail.com` (this repo only, not `--global`). Reason: Vercel Hobby does not deploy commits by other authors from a private repo. Check before pushing: `git log origin/master.. --format='%an <%ae>'`.
 
 ## Never spend the API key locally
 
@@ -37,7 +40,7 @@ Base skills (inherited from the template): `architecture-plan`, `ce-compound`, `
 
 Skills added for this project only:
 
-- `free-commands`: teach the voice assistant to do one more kind of request free, learned from what Claude did (voice assistant only: `src/lib/freeCommands.ts`, `src/pages/Voice.tsx`).
+- `free-commands`: teach the voice assistant to do one more kind of request free, learned from what Claude did (voice assistant only: `src/lib/freeCommands.ts` + `src/lib/free/`, `src/pages/Voice.tsx`).
 
 ### Adding a skill or agent to this project
 

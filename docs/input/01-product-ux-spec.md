@@ -6,7 +6,7 @@ ShiftSmart היא אפליקציית Web ניידת (PWA) המיועדת למנ�
 ## 2. Core Features & User Stories
 1. **Google Authentication & Cloud Storage:**
    - התחברות מהירה באמצעות Google OAuth 2.0.
-   - יקטוריה ושמירה אוטומטית של סידור העבודה ביומן ייעודי (`Smart Shifts`) ושל הגדרות מערכת/עובדים ב-Google Drive AppData.
+   - יקטוריה ושמירה אוטומטית של סידור העבודה ביומן ייעודי (`SmartShift`) ושל הגדרות מערכת/עובדים ב-Google Drive AppData.
 2. **ניהול עובדים ותפקידים (Roles & Certifications):**
    - הגדרת רשימת תפקידים גלובלית בארגון (למשל: אחראי משמרת, מוקדן, טכנאי).
    - לכל עובד מוגדר פרופיל הכולל שם, פרטים, ותפקידים מורשים.

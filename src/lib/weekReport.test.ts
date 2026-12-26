@@ -67,7 +67,7 @@ describe('weekReport', () => {
   it('writes WhatsApp text and a CSV name for the week', () => {
     expect(weekText(weekReport('2026-10-25', records, workers, defs))).toContain('*דוח עבודות שבועי 25.10–31.10.2026*')
     expect(weekText(weekReport('2026-10-11', records, workers, defs))).toContain('אין עבודות בשבוע הזה')
-    expect(csvFileName('2026-10-25')).toBe('masha7000-week-2026-10-25.csv')
-    expect(csvFileName('2026-10')).toBe('masha7000-2026-10.csv')
+    expect(csvFileName('2026-10-25')).toBe('smartshift-week-2026-10-25.csv')
+    expect(csvFileName('2026-10')).toBe('smartshift-2026-10.csv')
   })
 })

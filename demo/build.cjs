@@ -1,0 +1,40 @@
+// Edits the final video: phone walkthrough + captions + intro/outro + cross-fades + Hebrew narration + music -> smart-shift-demo.mp4 (1080p)
+const { execFileSync } = require('child_process')
+const marks = require('./raw/marks.json')
+const dur = require('./vo/dur.json')
+const SC = ['team', 'wcal', 'gear', 'constraints', 'job', 'plan', 'wa', 'report', 'settings', 'voice']
+const START = marks.begin, D = +(marks.total - START).toFixed(2)
+const win = SC.map((k, i) => [marks[k] - START + 0.1, (SC[i + 1] ? marks[SC[i + 1]] : marks.total) - START - 0.1])
+const X = 0.9, IN = +(dur.intro + 1.3).toFixed(2), OUT = +(dur.outro + 2).toFixed(2)
+const total = IN + D + OUT - 2 * X
+const a = ['-y', '-loglevel', 'error', '-stats']
+a.push('-loop', '1', '-framerate', '30', '-t', String(D), '-i', 'cards/bg.png') // 0
+a.push('-ss', String(START), '-t', String(D), '-i', 'raw/walk.webm') // 1
+win.forEach((_, i) => a.push('-loop', '1', '-framerate', '30', '-t', String(D), '-i', `cards/cap${i}.png`)) // 2..11
+a.push('-loop', '1', '-framerate', '30', '-t', String(IN), '-i', 'cards/intro.png') // 12
+a.push('-loop', '1', '-framerate', '30', '-t', String(OUT), '-i', 'cards/outro.png') // 13
+a.push('-i', 'music.wav') // 14
+// narration clips (ElevenLabs, Hebrew) and where each starts in the final video, seconds
+const VO = [['intro', 0.6], ...SC.map((k) => [k, IN - X + (marks[k] - START) + 0.3]), ['outro', IN + D - X + 0.6]]
+VO.forEach(([n]) => a.push('-i', `vo/${n}.mp3`)) // 15..
+const f = []
+f.push(`[0:v]format=yuv420p,fps=30[bg]`)
+f.push(`[1:v]fps=30,setpts=PTS-STARTPTS,scale=500:1000:flags=lanczos,pad=516:1016:8:8:color=0x334155,format=yuva420p,fade=t=in:st=0:d=0.7:alpha=1,fade=t=out:st=${(D - 0.7).toFixed(2)}:d=0.7:alpha=1[ph]`)
+f.push(`[bg][ph]overlay=250:32:format=auto[v0]`)
+win.forEach(([s, e], i) => {
+  f.push(`[${2 + i}:v]format=rgba,fade=t=in:st=${s.toFixed(2)}:d=0.5:alpha=1,fade=t=out:st=${(e - 0.5).toFixed(2)}:d=0.5:alpha=1[c${i}]`)
+  f.push(`[v${i}][c${i}]overlay=0:0:format=auto[v${i + 1}]`)
+})
+f.push(`[v${win.length}]format=yuv420p[main]`)
+for (const [n, k] of [['intro', 12], ['outro', 13]]) {
+  const d = n === 'intro' ? IN : OUT
+  f.push(`[${k}:v]zoompan=z='1+0.05*on/${d * 30}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=${d * 30}:s=1920x1080:fps=30,format=yuv420p,fade=t=in:st=0:d=${n === 'intro' ? 0.8 : 0.1},fade=t=out:st=${d - 0.3}:d=0.3[${n}]`)
+}
+f.push(`[intro][main]xfade=transition=fade:duration=${X}:offset=${(IN - X).toFixed(2)}[x1]`)
+f.push(`[x1][outro]xfade=transition=fade:duration=${X}:offset=${(IN + D - 2 * X).toFixed(2)}[vout]`)
+f.push(`[14:a]atrim=0:${total.toFixed(2)},volume=0.5,afade=t=in:st=0:d=2,afade=t=out:st=${(total - 3).toFixed(2)}:d=3[mus]`)
+VO.forEach(([, t], i) => f.push(`[${15 + i}:a]aresample=44100,aformat=channel_layouts=stereo,volume=1.6,adelay=${Math.round(t * 1000)}|${Math.round(t * 1000)}[vo${i}]`))
+f.push(`[mus]${VO.map((_, i) => `[vo${i}]`).join('')}amix=inputs=${VO.length + 1}:normalize=0:duration=first,alimiter=limit=0.9[aout]`)
+a.push('-filter_complex', f.join(';'), '-map', '[vout]', '-map', '[aout]', '-t', total.toFixed(2), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart', '-c:a', 'aac', '-b:a', '160k', 'smart-shift-demo.mp4')
+console.log('footage', D, 's, total', total.toFixed(1), 's')
+execFileSync('ffmpeg', a, { stdio: 'inherit' })

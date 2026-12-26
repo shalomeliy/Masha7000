@@ -1,16 +1,19 @@
 import { tx } from '../i18n'
 import { LanguagePicker } from './settings/LanguagePicker'
 import { useEffect, useState } from 'react'
-import { Archive as ArchiveIcon, Car, ChevronLeft, ChevronRight, CheckCircle2, ClipboardList, ExternalLink, HardDrive, LifeBuoy, ToggleRight, Lightbulb, Mic, Loader2, Scale, ShieldCheck, UserCircle, Users, XCircle } from 'lucide-react'
+import { Archive as ArchiveIcon, Car, ChevronLeft, ChevronRight, CheckCircle2, ClipboardList, ExternalLink, HardDrive, LifeBuoy, ToggleRight, Lightbulb, Mic, Loader2, MessageSquarePlus, Scale, Search, ShieldCheck, UserCircle, Users, X, XCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { holdBack } from '../components/backStack'
 import { DriveError } from '../components/DriveError'
 import { groupWords, GROUPS } from '../lib/constraintWords'
+import { matchesSearch } from '../lib/settingsSearch'
+import { inputClass } from '../components/Sheet'
 import { useDriveList } from '../lib/data/useDriveList'
 import { ensureShiftsCalendar, deleteEvent, listEvents, upsertEvent } from '../lib/google/calendar'
 import { readJson, writeJson } from '../lib/google/drive'
 import { TIME_ZONE } from '../lib/google/config'
-import { authMode, isRootTeam } from '../lib/google/auth'
+import { authMode, isAdmin, isRootTeam } from '../lib/google/auth'
+import { canOpenSetting } from '../lib/settingsRoles'
 import { useAuth } from '../store/auth'
 import { useFeatures } from '../lib/data/useFeatures'
 import type { FeatureId } from '../lib/features'
@@ -23,6 +26,7 @@ import { AccountSection } from './settings/AccountSection'
 import { ApiSection } from './settings/ApiSection'
 import { BackupSection } from './settings/BackupSection'
 import { DailyReportSection } from './settings/DailyReportSection'
+import { SettingsRequestSection } from './settings/SettingsRequestSection'
 import { SecuritySection } from './settings/SecuritySection'
 import { FeatureRequestSection } from './settings/FeatureRequestSection'
 import { FaultReportSection } from './settings/FaultReportSection'
@@ -49,7 +53,7 @@ interface Step {
 const STEP_LABELS = [
   tx('כתיבת קובץ בדיקה לגוגל דרייב'),
   tx('קריאת הקובץ חזרה מגוגל דרייב'),
-  tx('מציאת או יצירת היומן Smart Shifts'),
+  tx('מציאת או יצירת היומן SmartShift'),
   tx('יצירת אירוע בדיקה ביומן'),
   tx('קריאת האירוע ומחיקתו'),
 ]
@@ -151,7 +155,7 @@ const LISTS: { id: ListId; title: string; explain: string }[] = [
 ]
 
 // Everything else the screen can open besides a list editor.
-type PanelId = 'features' | 'guide' | 'archive' | 'vehicles' | 'access' | 'security' | 'backup' | 'connection' | 'account' | 'feedback' | 'fault' | 'claudeLog' | 'api' | 'micTest' | 'voice' | 'nickname' | 'dailyReport'
+type PanelId = 'features' | 'guide' | 'archive' | 'vehicles' | 'access' | 'security' | 'backup' | 'connection' | 'account' | 'feedback' | 'fault' | 'claudeLog' | 'api' | 'micTest' | 'voice' | 'nickname' | 'dailyReport' | 'settingsRequest'
 type ItemId = ListId | PanelId
 
 // A row inside a topic: a screen of this app, or a plain page outside it (public/*.html, a mail).
@@ -184,6 +188,7 @@ const PANELS: Record<PanelId, { title: string; explain: string }> = {
   nickname: { title: tx('כינוי אישי לעוזר'), explain: tx('שם משלך לעוזר, רק אצלך') },
   voice: { title: tx('קול של Shali'), explain: tx('באיזה קול Shali מדבר בטלפון הזה') },
   micTest: { title: tx('בדיקת הקלטה'), explain: tx('בודקת שהמיקרופון מקליט בטלפון הזה: 5 שניות, ואז השמעה') },
+  settingsRequest: { title: tx('בקשת הגדרות'), explain: tx('חסרה או מפריעה לך הגדרה? כותבים, והבקשה נבדקת') },
   dailyReport: { title: tx('דוח יומי'), explain: tx('שליחה אוטומטית של חוסרים ובעיות למחר: הפעלה, שעה ותדירות') },
   claudeLog: { title: tx('מה הלך ל-Claude'), explain: tx('בקשות שלא בוצעו בחינם, למה, ומה Claude עשה. עם כפתור העתקה') },
 }
@@ -211,7 +216,37 @@ const ITEM_FEATURE: Partial<Record<ItemId, FeatureId>> = {
   claudeLog: 'shali',
 }
 
-function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => boolean = () => true, root = true): Group[] {
+// Words a person may type for a screen besides its name and explanation (the search above the topics).
+const ITEM_WORDS: Partial<Record<ItemId, string>> = {
+  features: tx('הפעלה כיבוי הדלקה מסך'),
+  guide: tx('עזרה הסבר איך'),
+  dailyReport: tx('דו"ח מייל חוסרים'),
+  archive: tx('היסטוריה עבודות עבר שבועי חודשי'),
+  vehicles: tx('רכב משאית מכונית לוחית'),
+  access: tx('משתמשים הרשאות כניסה מייל'),
+  security: tx('סיסמה קוד כניסה אבטחה טלפון'),
+  backup: tx('שחזור עותק ייצוא נתונים'),
+  connection: tx('גוגל דרייב יומן חיבור'),
+  account: tx('התנתקות יציאה מחיקה מייל'),
+  fault: tx('באג בעיה תמיכה לא עובד'),
+  feedback: tx('רעיון הצעה שיפור'),
+  api: tx('מפתח מפתחות אינטגרציה'),
+  nickname: tx('שם כינוי'),
+  voice: tx('קול דיבור זכר נקבה'),
+  micTest: tx('מיקרופון הקלטה קול'),
+  claudeLog: tx('קלוד לוג עלות'),
+  certifications: tx('תעודות אישורים גובה כוכבים תוקף'),
+  shiftDefinitions: tx('משמרת יום לילה כוננות'),
+  workKinds: tx('טיפוס ריתוך צוות'),
+  postponeReasons: tx('דחיה דחייה לילה'),
+  departments: tx('מחלקה'),
+  constraintWords: tx('אילוצים וואטסאפ'),
+  pronunciations: tx('הגייה בטוי מילים'),
+}
+
+function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => boolean = () => true, root = true, admin = true, signedIn = false): Group[] {
+  // Signed in as an admin: the screens that manage people and keys (the rest of the admin-only ones are cut at the end).
+  const manage = signedIn && admin
   const all: Group[] = [
     {
       id: 'features',
@@ -254,7 +289,7 @@ function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => bool
       title: tx('גישה ואבטחה'),
       explain: tx('מי נכנס לאפליקציה ואיך'),
       icon: ShieldCheck,
-      items: [...(isOwner ? [panelItem('access')] : []), ...(server ? [panelItem('security')] : [])],
+      items: [...(manage ? [panelItem('access')] : []), ...(server ? [panelItem('security')] : [])],
     },
     {
       id: 'data',
@@ -262,7 +297,7 @@ function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => bool
       explain: tx('גיבוי, ובדיקה שהחיבור לגוגל עובד'),
       icon: HardDrive,
       // micTest: stage 0 of the speech-to-text upgrade (2026-11-21), for everyone, so a test account on an iPhone sees it.
-      items: [panelItem('backup'), panelItem('connection'), panelItem('micTest'), ...(isOwner && server ? [panelItem('api')] : [])],
+      items: [panelItem('backup'), panelItem('connection'), panelItem('micTest'), ...(manage && server ? [panelItem('api')] : [])],
     },
     {
       id: 'legal',
@@ -305,7 +340,7 @@ function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => bool
       icon: Mic,
       // The voice for everyone who may use Shali (owner, 2026-11-23); the rest is the owner's only (the dev server has no sign-in).
       // The Claude log is the app owner's alone: a customer team's owner never sees it (part 2).
-      items: [panelItem('nickname'), panelItem('voice'), ...((isOwner && server) || import.meta.env.DEV ? [listItem('pronunciations'), ...(root ? [panelItem('claudeLog')] : [])] : [])],
+      items: [panelItem('nickname'), panelItem('voice'), ...((manage && server) || import.meta.env.DEV ? [listItem('pronunciations')] : []), ...(((isOwner && server) || import.meta.env.DEV) && root ? [panelItem('claudeLog')] : [])],
     },
     {
       id: 'account',
@@ -315,7 +350,7 @@ function groups(isOwner: boolean, server: boolean, isOn: (id: FeatureId) => bool
       items: [panelItem('account')],
     },
   ]
-  const shown = (e: Entry) => !('id' in e) || !ITEM_FEATURE[e.id] || isOn(ITEM_FEATURE[e.id]!)
+  const shown = (e: Entry) => !('id' in e) || ((!ITEM_FEATURE[e.id] || isOn(ITEM_FEATURE[e.id]!)) && canOpenSetting(e.id, admin))
   return all.map((g) => ({ ...g, items: g.items.filter(shown) })).filter((g) => g.items.length > 0)
 }
 
@@ -340,8 +375,11 @@ function useBackTo(open: boolean, close: () => void) {
 export function Settings({ openArchive = false, openItem }: { openArchive?: boolean; openItem?: string }) {
   const who = useAuth((s) => s.who)
   const [groupId, setGroupId] = useState<string | null>(null)
+  // The title's search button shows the search field, as in the workers screen; closing it clears the text.
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
   // Shali may open one of its screens straight away (App.tsx); an id this screen does not have opens nothing.
-  const [open, setOpen] = useState<ItemId | null>(openArchive ? 'archive' : openItem && isItem(openItem) ? openItem : null)
+  const [open, setOpen] = useState<ItemId | null>(openArchive ? 'archive' : openItem && isItem(openItem) && canOpenSetting(openItem, isAdmin(who)) ? openItem : null)
   useBackTo(groupId !== null, () => setGroupId(null))
   useBackTo(open !== null, () => setOpen(null))
   // The editors read each other's lists (names, usage counts), so they load together.
@@ -376,8 +414,17 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
         )
       : lists[id].items.length
   const { isOn } = useFeatures()
-  const topics = groups(who?.isOwner === true, authMode() === 'server', isOn, isRootTeam(who))
+  const admin = isAdmin(who)
+  const topics = groups(who?.isOwner === true, authMode() === 'server', isOn, isRootTeam(who), admin, who !== null)
   const group = topics.find((g) => g.id === groupId)
+  // A screen is found by its name, its explanation, its topic's name or the words in ITEM_WORDS.
+  const found = searchOpen && query.trim()
+    ? topics.flatMap((g) =>
+        g.items
+          .filter((e) => matchesSearch(query, [g.title, g.explain, e.title, e.explain, 'id' in e ? ITEM_WORDS[e.id] : ''].join(' ')))
+          .map((e) => ({ g, e })),
+      )
+    : []
 
   const backButton = (label: string, onClick: () => void) => (
     <button type="button" onClick={onClick} className="flex min-h-11 items-center gap-1 text-sky-300">
@@ -387,6 +434,50 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
   )
   // From an item, Back goes to its topic; from a topic opened straight to its one item, to the first screen.
   const back = backButton(group ? group.title : tx('הגדרות'), () => setOpen(null))
+
+  // One row of a topic (or of the search results): a screen of the app, or a plain page outside it.
+  const renderEntry = (e: Entry, context?: string) => {
+    const body = (
+      <span className="flex-1">
+        {context && <span className="block text-xs text-sky-300">{context}</span>}
+        <span className="block font-semibold">{e.title}</span>
+        <span className="block text-xs text-slate-400">{e.explain}</span>
+      </span>
+    )
+    if ('href' in e)
+      return (
+        <li key={e.href}>
+          <a
+            href={e.href}
+            target={e.href.startsWith('mailto:') ? undefined : '_blank'}
+            rel="noopener"
+            className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-start"
+          >
+            {body}
+            <ExternalLink size={16} aria-hidden className="shrink-0 text-slate-500" />
+          </a>
+        </li>
+      )
+    const list = isList(e.id)
+    return (
+      <li key={e.id}>
+        <button
+          type="button"
+          onClick={() => setOpen(e.id)}
+          disabled={list && (loading || !!failed)}
+          className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-start disabled:opacity-60"
+        >
+          {body}
+          {list && !failed && (
+            <span className="shrink-0 text-sm text-slate-400">
+              {loading ? <Loader2 className="animate-spin" size={16} aria-label={tx('טוען')} /> : count(e.id as ListId)}
+            </span>
+          )}
+          <ChevronLeft size={18} aria-hidden className="shrink-0 text-slate-500" />
+        </button>
+      </li>
+    )
+  }
 
   if (open === 'archive')
     return (
@@ -431,6 +522,7 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
         {open === 'api' && <ApiSection />}
         {open === 'account' && <AccountSection />}
         {open === 'dailyReport' && <DailyReportSection />}
+        {open === 'settingsRequest' && <SettingsRequestSection />}
       </section>
     )
 
@@ -460,47 +552,7 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
         <h1 className="text-2xl font-bold">{group.title}</h1>
         {hasLists && failed && <DriveError error={failed.query.error} action="load" onRetry={retry} />}
         <ul className="divide-y divide-slate-800 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
-          {group.items.map((e) => {
-            const body = (
-              <span className="flex-1">
-                <span className="block font-semibold">{e.title}</span>
-                <span className="block text-xs text-slate-400">{e.explain}</span>
-              </span>
-            )
-            if ('href' in e)
-              return (
-                <li key={e.href}>
-                  <a
-                    href={e.href}
-                    target={e.href.startsWith('mailto:') ? undefined : '_blank'}
-                    rel="noopener"
-                    className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-start"
-                  >
-                    {body}
-                    <ExternalLink size={16} aria-hidden className="shrink-0 text-slate-500" />
-                  </a>
-                </li>
-              )
-            const list = isList(e.id)
-            return (
-              <li key={e.id}>
-                <button
-                  type="button"
-                  onClick={() => setOpen(e.id)}
-                  disabled={list && (loading || !!failed)}
-                  className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-start disabled:opacity-60"
-                >
-                  {body}
-                  {list && !failed && (
-                    <span className="shrink-0 text-sm text-slate-400">
-                      {loading ? <Loader2 className="animate-spin" size={16} aria-label={tx('טוען')} /> : count(e.id as ListId)}
-                    </span>
-                  )}
-                  <ChevronLeft size={18} aria-hidden className="shrink-0 text-slate-500" />
-                </button>
-              </li>
-            )
-          })}
+          {group.items.map((e) => renderEntry(e))}
         </ul>
       </section>
     )
@@ -508,7 +560,64 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
 
   return (
     <section className="space-y-4 px-4 pt-6">
-      <h1 className="text-2xl font-bold">{tx('הגדרות')}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{tx('הגדרות')}</h1>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={searchOpen}
+            onClick={() => {
+              setSearchOpen((o) => !o)
+              setQuery('')
+            }}
+            aria-label={tx('חיפוש')}
+            className={`flex min-h-9 items-center gap-1 rounded-lg px-2.5 text-sm font-semibold active:bg-slate-700 ${searchOpen ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-100'}`}
+          >
+            {tx('חיפוש')}
+            <Search size={16} aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen('settingsRequest')}
+            className="flex min-h-9 items-center gap-1 rounded-lg bg-sky-600 px-2.5 text-sm font-semibold text-white active:bg-sky-700"
+          >
+            {tx('בקשת הגדרות')}
+            <MessageSquarePlus size={16} aria-hidden />
+          </button>
+        </div>
+      </div>
+      {searchOpen && (
+        <label className="relative block">
+          <span className="sr-only">{tx('חיפוש בהגדרות')}</span>
+          <Search size={18} aria-hidden className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="search"
+            autoFocus
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={tx('חיפוש בהגדרות')}
+            enterKeyHint="search"
+            autoComplete="off"
+            className={`${inputClass} ps-10 pe-11 [&::-webkit-search-cancel-button]:appearance-none`}
+          />
+          {query && (
+            <button type="button" onClick={() => setQuery('')} aria-label={tx('ניקוי החיפוש')} className="absolute end-0 top-0 flex h-full w-11 items-center justify-center text-slate-400">
+              <X size={18} aria-hidden />
+            </button>
+          )}
+        </label>
+      )}
+      {searchOpen && query.trim() ? (
+        found.length === 0 ? (
+          <p className="rounded-2xl border border-slate-800 bg-slate-900 px-4 py-4 text-slate-300">{tx('לא נמצא בהגדרות. נסו מילה אחרת.')}</p>
+        ) : (
+          <>
+            {failed && found.some(({ e }) => 'id' in e && isList(e.id)) && <DriveError error={failed.query.error} action="load" onRetry={retry} />}
+            <ul className="divide-y divide-slate-800 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">{found.map(({ g, e }) => renderEntry(e, g.title))}</ul>
+          </>
+        )
+      ) : (
+        <>
       <LanguagePicker />
       <ul className="divide-y divide-slate-800 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
         {topics.map((g) => (
@@ -532,6 +641,8 @@ export function Settings({ openArchive = false, openItem }: { openArchive?: bool
           </li>
         ))}
       </ul>
+        </>
+      )}
     </section>
   )
 }

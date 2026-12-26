@@ -2,6 +2,7 @@ import { open, seal } from './crypto.js'
 import type { Env } from './env.js'
 import { clientIp } from './http.js'
 import { KEYS, kv } from './kv.js'
+import { alertOwner } from './securityAlert.js'
 
 // The security log (ISO 27001 A.8.15): who signed in, wrong two-step codes, and every change to who
 // may get in, with the time and a shortened address. The owner reads it in Settings > אבטחה.
@@ -23,6 +24,7 @@ export type AuditEvent =
   | 'logout-all'
   | 'access-add'
   | 'access-remove'
+  | 'access-role'
   | 'assistant-access'
   | 'drive-connect'
   | 'drive-disconnect'
@@ -57,6 +59,7 @@ export async function audit(env: Env, req: Request | null, event: AuditEvent, wh
   try {
     const entry: AuditEntry = { at: new Date().toISOString(), event, ...who, ...(req ? { ip: shortIp(clientIp(req)) } : {}) }
     await kv.pushKeep(env, KEYS.audit, await seal(env.sessionKey, entry), AUDIT_KEEP)
+    await alertOwner(env, entry)
   } catch {
     console.error('audit write failed', event)
   }

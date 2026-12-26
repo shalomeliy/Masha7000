@@ -1,7 +1,9 @@
 import type { AppData, Proposal } from './assistant'
 import { normalizeProposal } from './assistant'
 import { NO_EDITS } from './assistantEdits'
-import { bare, dayText, find, FILLER, OTHER_JOB, plus, words, type Learned, type Local } from './freeCommands'
+import { bare, dayText, FILLER, OTHER_JOB, plus, words } from './free/words'
+import type { Learned, Local } from './free/types'
+import { find } from './free/find'
 import type { AbsenceKind, ShiftRecord } from '../types/models'
 
 // Templates, layer 2 (the owner, 2026-11-30; docs/specs/voice-templates.md): three more actions done

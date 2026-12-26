@@ -3,6 +3,7 @@ import { DRIVE_FILES } from './google/config'
 import { createCopy, deleteCopy, forgetVersions, listCopies, peekJson, readCopy, writeJson } from './google/drive'
 import type { DriveCopy } from './google/drive'
 import { countText, normalizeShift, normalizeWorker, STARTER_DEPARTMENTS } from './catalog'
+import { normalizeEquipment } from './equipment'
 import { normalizePendingJob, normalizeShiftRecord } from './shifts'
 import { peekShifts, restoreShifts } from './data/shiftMonths'
 import type { ShiftRecord } from '../types/models'
@@ -31,6 +32,7 @@ export const BACKUP_LISTS = [
   'assistantNicknames',
   'vehicles',
   'journal',
+  'equipment',
   'workers',
   'pendingJobs',
   'shifts',
@@ -52,6 +54,7 @@ export const LIST_TITLES: Record<BackupList, string> = {
   assistantNicknames: tx('כינויים לעוזר'),
   vehicles: tx('רכבים'),
   journal: tx('יומן אישי'),
+  equipment: tx('ציוד'),
   workers: tx('עובדים'),
   pendingJobs: tx('משימות לשיבוץ'),
   shifts: tx('עבודות'),
@@ -88,6 +91,7 @@ const normalizers: Partial<Record<BackupList, (raw: never) => object>> = {
   shiftDefinitions: normalizeShift,
   shifts: normalizeShiftRecord,
   pendingJobs: normalizePendingJob,
+  equipment: normalizeEquipment,
 }
 
 /** Reads a backup file's text; anything that is not a backup of this app throws BackupError, and nothing is used. */
@@ -105,7 +109,7 @@ export function parseBackup(text: string): Backup {
   for (const k of BACKUP_LISTS) {
     // Backups made before departments existed: the starter list, as the app would read it.
     // Backups made before work kinds or pronunciations existed: none.
-    const list = raw.files[k] === undefined && k === 'departments' ? STARTER_DEPARTMENTS : raw.files[k] === undefined && (k === 'vehicles' || k === 'journal' || k === 'workKinds' || k === 'pronunciations' || k === 'approvedWords' || k === 'newWords' || k === 'assistantNicknames') ? [] : raw.files[k]
+    const list = raw.files[k] === undefined && k === 'departments' ? STARTER_DEPARTMENTS : raw.files[k] === undefined && (k === 'vehicles' || k === 'journal' || k === 'equipment' || k === 'workKinds' || k === 'pronunciations' || k === 'approvedWords' || k === 'newWords' || k === 'assistantNicknames') ? [] : raw.files[k]
     if (!Array.isArray(list)) throw new BackupError(tx('{NOT_A_BACKUP} חסרה בו הרשימה "{v}".', { NOT_A_BACKUP, v: LIST_TITLES[k] }))
     for (const item of list)
       if (!isObject(item) || typeof item.id !== 'string' || (k === 'shifts' && typeof item.date !== 'string') || (k === 'vehicles' && !valuesOk(item.values)) || !textFieldsOk(item))
@@ -136,7 +140,7 @@ export function backupDate(iso: string): string {
 
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-export const backupFileName = (now = new Date()) => `masha7000-backup-${isoDay(now)}.json`
+export const backupFileName = (now = new Date()) => `smartshift-backup-${isoDay(now)}.json`
 
 /** The Sunday that starts this week (Sunday to Saturday), as YYYY-MM-DD. */
 export function weekStart(now = new Date()): string {

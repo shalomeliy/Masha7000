@@ -1,4 +1,4 @@
-# Masha7000 MCP server
+# SmartShift MCP server
 
 Lets Claude Code on the owner's PC answer questions about the shift calendar ("מי פנוי מחר?", "מה יש ביומן השבוע?", "מי בחופש?") from the live app, and, with a write key, add and change things ("תוסיף עבודה בחולון מחר בלילה עם יותם ומנחם"). Code: `mcp/server.mjs` (reading, protocol) and `mcp/write.mjs` (changes); tests: `mcp/server.test.ts`, `mcp/write.test.ts`. Spike and live test: `docs/spikes/mcp-server.md`.
 
@@ -26,7 +26,7 @@ Nothing can be deleted: the API has no delete, and the client refuses any method
 
 **The approval rule (the owner's, 2026-11-23).** Before any change Claude reads the whole change back in Hebrew and writes only after the manager explicitly approved it. If he corrects anything, Claude reads the whole updated change back again, until he approves it. How the code holds Claude to it:
 
-1. A write tool called without `confirm: true` writes nothing. It returns `readBack` (the change in Hebrew), `warnings` (sick, already in another job that day, a constraint that day, a job he is in while marked sick or away) and a `changeCode`.
+1. A write tool called without `confirm: true` writes nothing. It returns `readBack` (the change in Hebrew), `warnings` (sick, already in another job that day, a constraint that day, a job he is in while marked sick or away, a certification the job needs that expired before its date) and a `changeCode`.
 2. `confirm: true` writes only with the `changeCode` of that exact change. Any difference (another worker, another date) gives another code, so the write is refused and Claude has to read the new change back first.
 3. The rule is in the server's `instructions` and in every write tool's description. Claude Code also asks before each tool call, unless the owner allowed that tool for good.
 
@@ -41,7 +41,7 @@ Names, not ids: workers, shift kinds and certifications are found by name (full 
 
 1. App: Settings > נתונים וגוגל > גישת API > new key. Personal details: no. Write: yes only if changes through Claude are wanted.
 2. PowerShell: `setx MASHA_API_KEY <the key>`, then close Claude completely and open it again. A new key replaces the old one the same way.
-3. `.mcp.json` in the repo already registers the server. Open a new Claude Code session in the Masha7000 folder and approve the `masha7000` server when asked.
+3. `.mcp.json` in the repo already registers the server. Open a new Claude Code session in the SmartShift folder and approve the `masha7000` server when asked.
 
 The new Claude desktop chat does not read `claude_desktop_config.json`, so the server works in Claude Code only.
 

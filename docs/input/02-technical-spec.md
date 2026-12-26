@@ -14,7 +14,7 @@
   1. `workers.json` – רשימת עובדים, פרטים ותפקידים מורשים.
   2. `roles_definition.json` – רשימת התפקידים הגלובלית בארגון.
   3. `shift_definitions.json` – הגדרת משמרות 24/7 ודרישות תפקידים לכל משמרת (כולל כוננות 3 אנשים).
-- **Google Calendar Integration:** כל שיבוץ משמרות נכתב ונקרא מתוך יומן ייעודי בשם `Smart Shifts` ביומן Google של המשתמש. מטא-דאטה (JSON) נשמער בתוך שדה הקישור/התיאור של אירוע הלו"ז (Description).
+- **Google Calendar Integration:** כל שיבוץ משמרות נכתב ונקרא מתוך יומן ייעודי בשם `SmartShift` ביומן Google של המשתמש. מטא-דאטה (JSON) נשמער בתוך שדה הקישור/התיאור של אירוע הלו"ז (Description).
 
 ## 3. Data Schemas (TypeScript Interfaces)
 
@@ -56,7 +56,7 @@ export interface ShiftAssignment {
 }
 ## 3. Key Modules & Algorithms to Implement
 
-1. **Google Auth & API Client Wrapper:** מודול המנהל את טוקן הגישה (OAuth 2.0), קריאות ל-Google Calendar API (יצירה/עדכון אירועים ביומן `Smart Shifts`), ושמירה/קריאה של קבצי ה-JSON מ-Google Drive AppDataFolder.
+1. **Google Auth & API Client Wrapper:** מודול המנהל את טוקן הגישה (OAuth 2.0), קריאות ל-Google Calendar API (יצירה/עדכון אירועים ביומן `SmartShift`), ושמירה/קריאה של קבצי ה-JSON מ-Google Drive AppDataFolder.
 2. **Voice Constraint Parser:** שימוש ב-`webkitSpeechRecognition` להמרת דיבור עברית לטקסט, בשילוב חילוץ תאריכים בסיסי (או העברת הטקסט הגולמי לשדה העובד).
 3. **Gap & Conflict Analysis Engine:** פונקציה רקורסיבית/לולאה שרצה על סידור העבודה השבועי ומבצעת:
    * בדיקת חפיפה בין אילוץ העובד לבין שעת המשמרת.

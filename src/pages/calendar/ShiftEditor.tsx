@@ -7,6 +7,7 @@ import { Field, inputClass, Sheet, SheetActions } from '../../components/Sheet'
 import { Suggestions } from '../../components/Suggestions'
 import { defaultShiftDef, fullName, placeText, slotCerts, staffingFor, upsert } from '../../lib/catalog'
 import { crewSwaps } from '../../lib/archive'
+import { expiredLine, expiredNote, expiredOnJob } from '../../lib/certExpiry'
 import { useDriveList } from '../../lib/data/useDriveList'
 import { crewCover, type GapContext } from '../../lib/gaps'
 import { pinnedOf } from '../../lib/pinnedDates'
@@ -16,6 +17,7 @@ import type { ShiftRecord, Worker } from '../../types/models'
 import { WorkerDial } from '../workers/common'
 import { PinnedField } from './PinnedField'
 import { AutoDate } from './AutoDate'
+import { todayIso } from '../../lib/dates'
 import type { DateOption } from '../../lib/pinnedDates'
 import { PullConfirm } from './PullConfirm'
 import { ShiftDefField } from './ShiftDefField'
@@ -24,6 +26,7 @@ import { VehiclePick } from './VehiclePick'
 import { WorkKindField } from './WorkKindField'
 import { toggleKind } from '../../lib/workKinds'
 import { asTaskList } from '../../lib/taskList'
+import { cleanLodging, lodgingOf } from '../../lib/lodging'
 import { ChoiceList } from '../../components/ChoiceList'
 
 // Create or edit one shift. A new shift that came from "לשיבוץ" removes that job when saved.
@@ -63,7 +66,8 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
     crew: shift.crew.map((c) => ({ workerId: c.workerId })),
     staffing: staffingFor(shift.staffing, certs.items.map((c) => c.id)),
   }))
-  const [datesValid, setDatesValid] = useState({ date: true, end: true })
+  // A job with no date yet (opened from the waiting list) starts with its date empty and red.
+  const [datesValid, setDatesValid] = useState({ date: shift.date !== '', end: true })
   const [error, setError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -75,6 +79,8 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
   const [fillIns, setFillIns] = useState<Record<string, string>>({})
   // Set by the first "שמירה" while workers are busy elsewhere: the second one moves them (busyError).
   const [moveAsked, setMoveAsked] = useState<string[]>([])
+  // Expired certifications the first "שמירה" already listed; the second one saves with them.
+  const [expiryAsked, setExpiryAsked] = useState<string[]>([])
   const [asking, setAsking] = useState<{ worker: Worker; other: ShiftRecord; apply: () => void } | null>(null)
   const exists = shifts.items.some((s) => s.id === shift.id)
   // "בחירה אוטומטית" (new planned jobs only): the day is picked from the nearest days that can be fully staffed.
@@ -91,6 +97,7 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
 
   const thenJob = !draft.urgent && !!defs.items.find((d) => d.id === draft.shiftDefinitionId)?.thenJob
   const nextJob = draft.nextJob ?? { location: '', jobDescription: '' }
+  const lodging = lodgingOf(draft)
 
   const set = <K extends keyof ShiftRecord>(key: K, value: ShiftRecord[K]) => setDraft((d) => ({ ...d, [key]: value }))
 
@@ -123,8 +130,19 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
     setMoveAsked(busy.map((b) => b.worker.id))
     return tx('בחר לכל עובד מה לעשות, ואז לחץ שוב על "שמירה". עובד שעובר לכאן ישאיר מקום ריק בעבודה השנייה.')
   }
+  // An expired certification is a warning too: listed on the first "שמירה", saved on the next.
+  const expiredIn = (r: ShiftRecord) => expiredOnJob(r, workers.items, certs.items, defs.items)
+  const expiryError = (r: ShiftRecord) => {
+    const expired = expiredIn(r)
+    const keys = expired.map((e) => `${e.worker.id}:${e.certId}:${r.date}`)
+    if (keys.every((k) => expiryAsked.includes(k))) return null
+    setExpiryAsked(keys)
+    return tx('שים לב: {v}. לשמירה בכל זאת לחץ שוב על "שמירה".', { v: expired.map(expiredLine).join(', ') })
+  }
   // The busy workers listed after the first "שמירה" who are still in the crew.
-  const listedBusy = moveAsked.length ? busyIn(draft).filter((b) => moveAsked.includes(b.worker.id) && !b.other.closure) : []
+  // The planner needs a day: a job with no date yet (empty, red) is looked at as if it were today.
+  const calc = draft.date ? draft : { ...draft, date: todayIso() }
+  const listedBusy = moveAsked.length ? busyIn(calc).filter((b) => moveAsked.includes(b.worker.id) && !b.other.closure) : []
   const keepThere = (id: string) => {
     setDraft((d) => ({ ...d, crew: d.crew.filter((c) => c.workerId !== id) }))
     setError(null)
@@ -141,6 +159,7 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
       jobDescription: asTaskList(draft.jobDescription),
       // Only "לינה" carries the job after the night; switching type away drops it.
       nextJob: thenJob && (next.location || next.jobDescription) ? next : undefined,
+      lodging: thenJob ? cleanLodging(draft.lodging) : undefined,
       ...(swaps.length ? { swaps: [...(draft.swaps ?? []), ...swaps] } : {}),
       // Only workers still in the crew stay pinned.
       pinnedIds: pinnedOf(draft).length ? pinnedOf(draft) : undefined,
@@ -150,7 +169,8 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
         ? tx('בחר אחד מהתאריכים שהמערכת הציעה, או בטל את הבחירה האוטומטית')
         : !datesValid.date || !datesValid.end
         ? tx('יש תאריך לא תקין')
-        : shiftRecordError(clean, workers.items) ?? busyError(clean)
+        : // Both warnings at once, so one more "שמירה" answers them together.
+          shiftRecordError(clean, workers.items) ?? ([busyError(clean), expiryError(clean)].filter(Boolean).join(' ') || null)
     setError(err)
     if (err) return
     // Workers the manager chose to move by pressing "שמירה" again, with the ones pulled one by one.
@@ -172,13 +192,13 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
   const gapCtx: GapContext = { ...planCtx, certifications: certs.items }
   const pinned = pinnedOf(draft)
   // Fairest first: the same order the automatic crew uses.
-  const ranked = candidateOrder(draft, planCtx)
+  const ranked = candidateOrder(calc, planCtx)
   // Workers already in another shift at the same time are not offered at all.
   const available = ranked.filter((c) => !inCrew.has(c.worker.id) && !c.load.busy)
   // Fitting workers in another job at the same time are offered apart; picking one asks first.
   const others = ranked.filter((c) => !inCrew.has(c.worker.id) && c.load.busy && !c.load.blocked)
   const choose = (id: string, apply: (id: string) => void) => {
-    const other = busyWith(id, draft, shifts.items, defs.items)
+    const other = busyWith(id, calc, shifts.items, defs.items)
     const worker = workers.items.find((w) => w.id === id)
     if (!other || !worker) return apply(id)
     setAsking({
@@ -191,16 +211,17 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
     })
   }
   const otherText = (id: string) => {
-    const o = busyWith(id, draft, shifts.items, defs.items)
+    const o = busyWith(id, calc, shifts.items, defs.items)
     return o ? tx('ביום {weekday} {v2}{v3}', { weekday: dayName(o.date), v2: showDate(o.date), v3: o.location ? ` (${o.location})` : '' }) : ''
   }
   const cover = crewCover(draft, draft.staffing, workers.items)
   const covered = new Set([...cover.values()].flat()).size
   const loadOf = (id: string) => ranked.find((c) => c.worker.id === id)?.load
+  const expired = expiredIn(calc)
 
   // The manager only says who is needed; "שבץ" picks the workers. Manual changes come after.
   const plan = () => {
-    const { crew, unfilled, why } = autoAssign(draft, draft.staffing, planCtx)
+    const { crew, unfilled, why } = autoAssign(calc, draft.staffing, planCtx)
     set('crew', crew)
     setSwapping(null)
     const lines = unfilled.map((s, i) => `${placeText(s, certs.items)}: ${why[i]}`)
@@ -237,7 +258,7 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
         </div>
       ) : (
         <>
-          <DateField label={tx('תאריך')} value={draft.date} required disabled={autoDate} onChange={(date, ok) => (set('date', date), setDatesValid((v) => ({ ...v, date: ok })))} />
+          <DateField label={tx('תאריך')} value={draft.date} required markEmpty={shift.date === ''} disabled={autoDate} onChange={(date, ok) => (set('date', date), setDatesValid((v) => ({ ...v, date: ok })))} />
           {canAuto && (
             <label className="flex min-h-11 items-center gap-3 text-sm text-slate-200">
               <input
@@ -273,15 +294,33 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
           </Field>
           <Suggestions list="places" value={nextJob.location} onPick={(v) => set('nextJob', { ...nextJob, location: v })} />
           <DictationField label={tx('מהות העבודה הנוספת')} value={nextJob.jobDescription} tasks onChange={(v) => set('nextJob', { ...nextJob, jobDescription: v })} />
+          <Field label={tx('מקום הלינה')}>
+            <input value={lodging.place} onChange={(e) => set('lodging', { ...lodging, place: e.target.value })} className={inputClass} />
+          </Field>
+          <Suggestions list="places" value={lodging.place} onPick={(v) => set('lodging', { ...lodging, place: v })} />
+          <div role="group" aria-label={tx('סטטוס הלינה')} className="flex gap-2">
+            {[false, true].map((approved) => (
+              <button
+                key={String(approved)}
+                type="button"
+                data-lodging-approved={approved}
+                aria-pressed={lodging.approved === approved}
+                onClick={() => set('lodging', { ...lodging, approved })}
+                className={`min-h-11 flex-1 rounded-xl border px-3 text-sm font-medium ${lodging.approved === approved ? 'border-violet-400 bg-violet-500/30 text-white' : 'border-slate-600 text-slate-300'}`}
+              >
+                {approved ? tx('אושרה') : tx('עדיין לא אושרה')}
+              </button>
+            ))}
+          </div>
         </div>
       )}
       <WorkKindField value={draft.workKindIds} onToggle={(kind) => setDraft((d) => ({ ...d, ...toggleKind(d, kind) }))} />
       <VehiclePick value={draft} onChange={(v) => setDraft((d) => ({ ...d, ...v }))} />
       <StaffingField value={draft.staffing} onChange={(staffing) => set('staffing', staffing)} />
-      {workers.items.length > 0 && <PinnedField draft={draft} ctx={gapCtx} noSearch={autoDate} onChange={(next) => (setDraft((d) => ({ ...d, ...next })), setPlanNote(null), setError(null))} />}
+      {workers.items.length > 0 && <PinnedField draft={calc} ctx={gapCtx} noSearch={autoDate} onChange={(next) => (setDraft((d) => ({ ...d, ...next })), setPlanNote(null), setError(null))} />}
       {autoDate && (
         <div data-auto-date>
-          <AutoDate draft={draft} ctx={gapCtx} picked={autoPicked} onPick={pickDate} />
+          <AutoDate draft={calc} ctx={gapCtx} picked={autoPicked} onPick={pickDate} />
         </div>
       )}
 
@@ -340,6 +379,13 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
                   {load?.blocked && tx(' · אפשר להחליף בכפתור החצים')}
                 </p>
               )}
+              {expired
+                .filter((e) => e.worker.id === c.workerId)
+                .map((e) => (
+                  <p key={e.certId} data-expired className="ps-1 text-xs text-red-300">
+                    {expiredNote(e)}
+                  </p>
+                ))}
               {swapping === c.workerId &&
                 (swapOptions.length || busyOptions.length ? (
                   <div className="mt-2">
@@ -432,7 +478,7 @@ function ShiftForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void }
         busy={busy}
         error={error}
         // Notes that name no field: the day to pick, or the workers busy elsewhere.
-        errorTarget={autoDate && !autoPicked ? '[data-auto-date]' : listedBusy.length ? '[data-busy-list]' : undefined}
+        errorTarget={autoDate && !autoPicked ? '[data-auto-date]' : listedBusy.length ? '[data-busy-list]' : expired.length ? '[data-expired]' : undefined}
         saveError={saveError}
       />
     </>

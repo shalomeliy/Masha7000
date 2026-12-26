@@ -1,0 +1,577 @@
+{
+  "app": "masha7000",
+  "version": 1,
+  "createdAt": "2026-12-22T12:00:00.000Z",
+  "files": {
+    "certifications": [
+      {
+        "id": "demo-c-climb",
+        "name": "טיפוס"
+      },
+      {
+        "id": "demo-c-elec",
+        "name": "חשמלאי מוסמך"
+      },
+      {
+        "id": "demo-c-ant40",
+        "name": "אנטנה בגובה 40 מטר"
+      },
+      {
+        "id": "demo-c-weld",
+        "name": "ריתוך"
+      },
+      {
+        "id": "demo-c-truck",
+        "name": "נהג משאית"
+      }
+    ],
+    "shiftDefinitions": [
+      {
+        "id": "demo-s-day",
+        "name": "יום",
+        "requiredCertificationIds": [],
+        "startTime": "07:00",
+        "endTime": "16:00"
+      },
+      {
+        "id": "demo-s-night",
+        "name": "לילה",
+        "requiredCertificationIds": [],
+        "startTime": "07:00",
+        "endTime": "16:00",
+        "endsNextDay": true
+      }
+    ],
+    "postponeReasons": [],
+    "places": [
+      {
+        "id": "demo-p1",
+        "name": "דימונה"
+      },
+      {
+        "id": "demo-p2",
+        "name": "אילת"
+      },
+      {
+        "id": "demo-p3",
+        "name": "אשקלון"
+      },
+      {
+        "id": "demo-p4",
+        "name": "ערד"
+      }
+    ],
+    "jobTypes": [],
+    "workKinds": [],
+    "departments": [
+      {
+        "id": "dept-communication",
+        "name": "תקשורת"
+      },
+      {
+        "id": "dept-masts",
+        "name": "תרנים"
+      },
+      {
+        "id": "dept-rokek",
+        "name": "רוקק"
+      },
+      {
+        "id": "dept-penetration",
+        "name": "נתיבי חדירה"
+      },
+      {
+        "id": "dept-robots",
+        "name": "רובוטים"
+      },
+      {
+        "id": "dept-drones",
+        "name": "רחפנים"
+      }
+    ],
+    "constraintWords": [],
+    "pronunciations": [],
+    "approvedWords": [],
+    "newWords": [],
+    "assistantNicknames": [],
+    "vehicles": [],
+    "journal": [],
+    "equipment": [],
+    "workers": [
+      {
+        "id": "demo-w1",
+        "firstName": "דנה",
+        "lastName": "כהן",
+        "mobilePhone": "050-0000001",
+        "departmentId": "dept-masts",
+        "certificationIds": [
+          "demo-c-climb",
+          "demo-c-ant40"
+        ],
+        "certRatings": {
+          "demo-c-climb": 5,
+          "demo-c-ant40": 4
+        },
+        "certExpiry": {
+          "demo-c-climb": "2027-06-30",
+          "demo-c-ant40": "2027-03-15"
+        },
+        "constraints": [
+          {
+            "id": "demo-k1",
+            "when": "dates",
+            "from": "2026-12-30",
+            "to": "2027-01-02",
+            "note": "חופשה משפחתית",
+            "kind": "vacation"
+          }
+        ]
+      },
+      {
+        "id": "demo-w2",
+        "firstName": "עדי",
+        "lastName": "חזן",
+        "mobilePhone": "050-0000002",
+        "departmentId": "dept-masts",
+        "certificationIds": [
+          "demo-c-climb",
+          "demo-c-weld"
+        ],
+        "certRatings": {
+          "demo-c-climb": 4,
+          "demo-c-weld": 3
+        },
+        "certExpiry": {
+          "demo-c-climb": "2027-05-01",
+          "demo-c-weld": "2027-09-01"
+        },
+        "constraints": [
+          {
+            "id": "demo-k2",
+            "when": "dates",
+            "from": "2026-12-22",
+            "to": "2026-12-28",
+            "note": "חולה",
+            "kind": "sick"
+          }
+        ],
+        "status": "sick",
+        "sickUntil": "2026-12-28"
+      },
+      {
+        "id": "demo-w3",
+        "firstName": "גיל",
+        "lastName": "דהן",
+        "mobilePhone": "050-0000003",
+        "departmentId": "dept-communication",
+        "certificationIds": [
+          "demo-c-elec",
+          "demo-c-ant40"
+        ],
+        "certRatings": {
+          "demo-c-elec": 5,
+          "demo-c-ant40": 3
+        },
+        "certExpiry": {
+          "demo-c-elec": "2027-02-10",
+          "demo-c-ant40": "2026-12-10"
+        },
+        "constraints": []
+      },
+      {
+        "id": "demo-w4",
+        "firstName": "שלמה",
+        "lastName": "ברק",
+        "mobilePhone": "050-0000004",
+        "departmentId": "dept-masts",
+        "certificationIds": [
+          "demo-c-climb",
+          "demo-c-truck"
+        ],
+        "certRatings": {
+          "demo-c-climb": 3,
+          "demo-c-truck": 5
+        },
+        "certExpiry": {
+          "demo-c-climb": "2027-04-20",
+          "demo-c-truck": "2027-08-08"
+        },
+        "constraints": [
+          {
+            "id": "demo-k3",
+            "when": "dates",
+            "from": "2026-12-24",
+            "to": "2026-12-24"
+          }
+        ]
+      },
+      {
+        "id": "demo-w5",
+        "firstName": "מיכל",
+        "lastName": "אילון",
+        "mobilePhone": "050-0000005",
+        "departmentId": "dept-communication",
+        "certificationIds": [
+          "demo-c-elec"
+        ],
+        "certRatings": {
+          "demo-c-elec": 4
+        },
+        "certExpiry": {
+          "demo-c-elec": "2027-07-01"
+        },
+        "constraints": [
+          {
+            "id": "demo-k4",
+            "when": "dates",
+            "from": "2026-12-25",
+            "to": "2026-12-26",
+            "note": "קורס בטיחות",
+            "kind": "study"
+          }
+        ]
+      },
+      {
+        "id": "demo-w6",
+        "firstName": "אורי",
+        "lastName": "שמש",
+        "mobilePhone": "050-0000006",
+        "departmentId": "dept-robots",
+        "certificationIds": [
+          "demo-c-weld",
+          "demo-c-truck"
+        ],
+        "certRatings": {
+          "demo-c-weld": 5,
+          "demo-c-truck": 2
+        },
+        "certExpiry": {
+          "demo-c-weld": "2027-10-10",
+          "demo-c-truck": "2026-12-31"
+        },
+        "constraints": [
+          {
+            "id": "demo-k6",
+            "when": "weekdays",
+            "weekdays": [
+              5
+            ],
+            "note": "לא עובד בשישי"
+          }
+        ]
+      },
+      {
+        "id": "demo-w7",
+        "firstName": "נועה",
+        "lastName": "לביא",
+        "mobilePhone": "050-0000007",
+        "departmentId": "dept-drones",
+        "certificationIds": [
+          "demo-c-elec"
+        ],
+        "certRatings": {
+          "demo-c-elec": 3
+        },
+        "certExpiry": {
+          "demo-c-elec": "2027-01-25"
+        },
+        "constraints": [
+          {
+            "id": "demo-k5",
+            "when": "dates",
+            "from": "2026-12-23",
+            "to": "2026-12-23",
+            "part": "morning"
+          }
+        ]
+      },
+      {
+        "id": "demo-w8",
+        "firstName": "רן",
+        "lastName": "אפק",
+        "mobilePhone": "050-0000008",
+        "departmentId": "dept-penetration",
+        "certificationIds": [
+          "demo-c-climb",
+          "demo-c-weld"
+        ],
+        "certRatings": {
+          "demo-c-climb": 2,
+          "demo-c-weld": 4
+        },
+        "certExpiry": {
+          "demo-c-climb": "2027-11-11",
+          "demo-c-weld": "2027-12-01"
+        },
+        "constraints": []
+      },
+      {
+        "id": "demo-w9",
+        "firstName": "תמר",
+        "lastName": "גל",
+        "mobilePhone": "050-0000009",
+        "departmentId": "dept-rokek",
+        "certificationIds": [],
+        "certRatings": {},
+        "certExpiry": {},
+        "constraints": []
+      },
+      {
+        "id": "demo-w10",
+        "firstName": "יוסי",
+        "lastName": "נדב",
+        "mobilePhone": "050-0000010",
+        "departmentId": "dept-masts",
+        "certificationIds": [
+          "demo-c-climb",
+          "demo-c-ant40",
+          "demo-c-elec"
+        ],
+        "certRatings": {
+          "demo-c-climb": 4,
+          "demo-c-ant40": 5,
+          "demo-c-elec": 2
+        },
+        "certExpiry": {
+          "demo-c-climb": "2027-03-03",
+          "demo-c-ant40": "2027-05-05",
+          "demo-c-elec": "2027-02-02"
+        },
+        "constraints": [
+          {
+            "id": "demo-k7",
+            "when": "weekdays",
+            "weekdays": [
+              2
+            ],
+            "nightsOnly": true
+          }
+        ]
+      }
+    ],
+    "pendingJobs": [
+      {
+        "id": "demo-pj1",
+        "location": "אילת",
+        "jobDescription": "תיקון תורן לאחר רוח חזקה",
+        "staffing": [
+          {
+            "certificationIds": [
+              "demo-c-climb"
+            ]
+          },
+          {
+            "certificationIds": [
+              "demo-c-weld"
+            ]
+          }
+        ],
+        "shiftDefinitionId": "demo-s-day",
+        "reasonIds": [],
+        "createdAt": "2026-12-20T09:00:00.000Z"
+      }
+    ],
+    "shifts": [
+      {
+        "id": "demo-sh1",
+        "date": "2026-12-22",
+        "shiftDefinitionId": "demo-s-day",
+        "location": "דימונה",
+        "jobDescription": "החלפת אנטנה בתורן",
+        "crew": [
+          {
+            "workerId": "demo-w1"
+          },
+          {
+            "workerId": "demo-w4"
+          }
+        ],
+        "staffing": [
+          {
+            "certificationIds": [
+              "demo-c-climb"
+            ]
+          },
+          {
+            "certificationIds": [
+              "demo-c-climb"
+            ]
+          },
+          {
+            "certificationIds": [
+              "demo-c-ant40"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "demo-sh2",
+        "date": "2026-12-23",
+        "shiftDefinitionId": "demo-s-day",
+        "location": "אילת",
+        "jobDescription": "בדיקת חשמל באתר תקשורת",
+        "crew": [
+          {
+            "workerId": "demo-w3"
+          },
+          {
+            "workerId": "demo-w5"
+          }
+        ],
+        "staffing": [
+          {
+            "certificationIds": [
+              "demo-c-elec"
+            ]
+          },
+          {
+            "certificationIds": [
+              "demo-c-elec"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "demo-sh3",
+        "date": "2026-12-24",
+        "shiftDefinitionId": "demo-s-night",
+        "location": "אשקלון",
+        "jobDescription": "ריתוך מסבך בתורן",
+        "crew": [
+          {
+            "workerId": "demo-w8"
+          },
+          {
+            "workerId": "demo-w10"
+          }
+        ],
+        "staffing": [
+          {
+            "certificationIds": [
+              "demo-c-weld"
+            ]
+          },
+          {
+            "certificationIds": [
+              "demo-c-climb"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "demo-sh4",
+        "date": "2026-12-27",
+        "shiftDefinitionId": "demo-s-day",
+        "location": "ערד",
+        "jobDescription": "תחזוקה שגרתית",
+        "crew": [
+          {
+            "workerId": "demo-w9"
+          },
+          {
+            "workerId": "demo-w7"
+          }
+        ],
+        "staffing": [
+          {
+            "certificationIds": []
+          },
+          {
+            "certificationIds": []
+          }
+        ]
+      },
+      {
+        "id": "demo-sh5",
+        "date": "2026-12-28",
+        "shiftDefinitionId": "demo-s-day",
+        "location": "דימונה",
+        "jobDescription": "התקנת רחפן עוגן",
+        "crew": [
+          {
+            "workerId": "demo-w7"
+          }
+        ],
+        "staffing": [
+          {
+            "certificationIds": [
+              "demo-c-elec"
+            ]
+          },
+          {
+            "certificationIds": []
+          }
+        ]
+      },
+      {
+        "id": "demo-sh6",
+        "date": "2026-12-29",
+        "shiftDefinitionId": "demo-s-day",
+        "location": "אילת",
+        "jobDescription": "החלפת כבלים בגובה",
+        "crew": [],
+        "staffing": [
+          {
+            "certificationIds": [
+              "demo-c-climb"
+            ]
+          },
+          {
+            "certificationIds": [
+              "demo-c-climb"
+            ]
+          },
+          {
+            "certificationIds": [
+              "demo-c-ant40"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "demo-sh7",
+        "date": "2026-12-30",
+        "shiftDefinitionId": "demo-s-night",
+        "location": "אשקלון",
+        "jobDescription": "פירוק ציוד ישן",
+        "crew": [
+          {
+            "workerId": "demo-w4"
+          },
+          {
+            "workerId": "demo-w6"
+          }
+        ],
+        "staffing": [
+          {
+            "certificationIds": [
+              "demo-c-truck"
+            ]
+          },
+          {
+            "certificationIds": []
+          }
+        ]
+      },
+      {
+        "id": "demo-sh8",
+        "date": "2027-01-03",
+        "shiftDefinitionId": "demo-s-day",
+        "location": "ערד",
+        "jobDescription": "בדיקת גשר חשמל",
+        "crew": [
+          {
+            "workerId": "demo-w5"
+          }
+        ],
+        "staffing": [
+          {
+            "certificationIds": [
+              "demo-c-elec"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

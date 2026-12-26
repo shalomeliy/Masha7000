@@ -1,5 +1,17 @@
 # Handoff
 
+## Done: equipment screen + personal log button (2026-12-19)
+
+- Calendar: the amber "עבודה דחופה עכשיו" button was removed; in its place a "יומן אישי" button next to "עבודה חדשה" opens the personal log on today's entries ("כל הימים" shows the rest, "חזרה ליומן" goes back). The urgent-job logic is kept (`urgentShift` in `src/lib/shifts.ts`, the editor's urgent mode); only the button is gone, so Shali's "עבודה דחופה" now points at "עבודה חדשה". Journal is no longer a bottom tab (still `Tab` 'journal', opened from the calendar; gated by feature `journal`).
+- New bottom tab "ציוד" (`src/pages/Equipment.tsx`, rules in `src/lib/equipment.ts`, own Drive file `equipment.json`, in the backup, feature `equipment`). Fields: name, type (10 fixed types), model, last inspection, quantity, condition (תקין / דורש בדיקה / מושבת), location. Inspection older than 12 months or never = "ביקורת באיחור". Search + type filter + add/edit/delete.
+- 20 example items (mast and height work: harnesses, helmets, ropes, carabiners, fall arrest, ladders...) are never added by themselves: button + a second yes. Their ids start with `sample-eq-`; "מחיקת פריטי הדוגמה" removes exactly those. Example names are data (not translated), like vehicle makes. 54 new texts in all 15 languages.
+- Not done: Shali cannot open the equipment screen by voice yet (`Screen` type has no 'equipment'); `demo/record.cjs` still taps the old "יומן אישי" tab. e2e tests "long press on Shali" etc. fail on a clean master too (not from this change).
+
+## Done: expired-certificate warning + vehicle in the group message (2026-12-14)
+
+- Spec `docs/specs/buyer-objections.md` (approved). This is step 1 of 3; next: no-sign-in demo team (spike first), then jobs Excel import (spike first). Demo paid cap $2 comes out of the existing $5.
+- `expiredOnJob` (src/lib/certExpiry.ts): warn only, never block, on every assignment path (editor, move, drag, pull, week plan, voice, MCP via `GET /api/v1/cert-rules`). `e2e/certExpiry.e2e.ts`.
+
 ## Done: v0.1 (2026-10-28)
 
 - App skeleton: Vite + React + TS + Tailwind v4, RTL Hebrew, dark, mobile-first, bottom nav (יומן, עובדים, ארכיון, הגדרות). Only Settings is real; the other tabs are placeholders.
@@ -93,7 +105,7 @@ Next version is still the user's choice: worker constraints (text + voice) or th
 - PWA: `public/manifest.webmanifest` (RTL Hebrew, standalone), icons in `public/icons/` (calendar mark, sky + amber on slate-950, made with a throwaway PIL script; maskable variant inside the safe zone), `public/sw.js` (navigation network-first with cached `/` offline fallback, `/assets` + `/icons` cache-first, other origins untouched). Registered in `src/main.tsx` only in production builds. The Vite default favicon/icons.svg were removed.
 - `vercel.json`: Vite framework, SPA rewrite, `sw.js` no-cache, `/assets` immutable.
 - `.claude/launch.json` gained `shiftsmart-built` (vite preview on 4180) to test the built app; checked there: worker active, manifest and all icons served.
-- Deploy path: Vercel project imported from GitHub `shalomeliy/Masha7000` (auto-deploy on push to `master`), env var `VITE_GOOGLE_CLIENT_ID` set in Vercel (build-time, Vite inlines it). The user signs in to Vercel themselves. After the first deploy, the Vercel URL must be added to Authorized JavaScript origins of the OAuth client in Google Cloud project `masha7000`.
+- Deploy path: Vercel project imported from GitHub `shalomeliy/SmartShift` (auto-deploy on push to `master`), env var `VITE_GOOGLE_CLIENT_ID` set in Vercel (build-time, Vite inlines it). The user signs in to Vercel themselves. After the first deploy, the Vercel URL must be added to Authorized JavaScript origins of the OAuth client in Google Cloud project `masha7000`.
 - After deploy: remind the user to revisit a small backend for long-lived silent Google sign-in (see "smoother Google sign-in").
 - Live: **https://masha7000.vercel.app** (Vercel team "Delvr", Hobby, project `masha7000`, auto-deploys every push to `master`). Checked: site serves, client ID inlined in the bundle, `sw.js` no-cache. The user added the URL to the OAuth client's JS origins; Google sign-in on the live site works (user confirmed).
 - Not yet confirmed by the user: install on the phone, Hebrew dictation on the phone.
@@ -384,6 +396,7 @@ Settings > "גיבוי" (`src/pages/settings/BackupSection.tsx`, logic in `src/l
 
 - 2026-11-23 (owner): a name or vehicle that is not in the lists is never a dead end. A worker name close to nobody: "לא מצאתי עובד בשם X. אולי התכוונת ל...?" with up to 3 nearest (`nearWorkers`, first name alone or first + last), picked by name, order, or "כן" when only one was offered (`continueWho`); none near: says so. A vehicle not found: the closest by one wrong plate digit or by make/model sound (`nearCars` in `vehicleRef.ts`), named with digits, make and model, never taken. Claude's prompt has the same rule. A Hebrew geresh inside a word ("דאצ׳יה") now keeps it one word. Tests: 737 pass.
 - Done (2026-11-23, from the log, owner's "כן תריץ"): two shapes that repeated. (1) "X כחולה מחר/היום": speech recognition hears חולה as כחולה (3 log entries on 23.11); `כחולה` is a built-in sick word, not a name and not a description. (2) "מי חולה [היום/מחר/<day>]" (2 entries on 16.11): fixed core, `whoSick` answers from each active worker's state on that day (status sick + sickUntil, or a dated sick absence), today or later only; anything more than a day goes to Claude. Checklist: no split misses or one-word refusals beyond these. Tests: 5 new in `freeCommands.test.ts`. Report: `docs/reports/2026-11-18-free-commands-savings.md`.
+- Done (2026-12-18, weekly routine): "מי פנוי/זמין מחר / ביום X" is free (`whoFree` in `src/lib/free/answers.ts`, in `fixed`): fit workers in no crew that day; it appeared 3 times in the log (11-23, 11-30, 12-03). More than a day (place, name) still goes to Claude. Known limit: a night job from the day before is not counted. The only other repeat, "מה דעתך על הסידור של השבוע" (2 times), is a judgement question and stays with Claude.
 
 ## Done: worker's personal calendar (2026-11-07)
 
@@ -561,3 +574,35 @@ model said with them, and every read-back says the 3 digits, make and model.
 - 2026-12-01: owner tested the board, constraints form and Shali on the Tel Aviv copy: all work. Sentry for the Tel Aviv build: repo variable `VITE_SENTRY_DSN` set (same public DSN as Vercel's bundle).
 - Stage 1 (Vertex EU spike, `docs/spikes/vertex-eu.md`): verdict CHANGE. Voices (Chirp 3 HD, Gemini TTS) work from EU and the owner approved the sound; Claude on Vertex EU quota auto-denied twice (30, then 5), so Claude stays on Anthropic's API. Retry the quota around 2027-01-01.
 - Next: stage 4 (domain + switch, rerun `migrate.sh` right before). Vercel stays everyone's site until then.
+
+## Done: split of `freeCommands.ts` (2026-12-12)
+
+Merged into `master` on 2026-12-12 with the owner's OK.
+
+Pure move, no behaviour change (plan and rules: `docs/split-plan.md`). 1,330 lines (~38k tokens, over the read cap) -> `src/lib/free/` (17 modules, largest ~220 lines); `freeCommands.ts` re-exports the same 40 names. `freeDates.ts`, `freeEdits.ts`, `voiceNormalize.ts` import straight from the modules: import cycles 22 -> 19, none new. New code goes into the matching module; a module never imports the entry point.
+
+Known: `api/_lib/v1.test.ts` "all the keys of one team: at most 300 calls" sometimes exceeds the 5 s test timeout on the PC (not related to the split, not changed).
+
+## 2026-12-22: project renamed to SmartShift
+GitHub repo is now shalomeliy/SmartShift (old URL redirects). Display name changed in docs, tab title, PWA manifest, legal pages, downloaded file names. Kept on purpose: Vercel project + masha7000.vercel.app, Google Cloud project id masha7000, Cloud Run service names, env vars, storage keys, APP_MARKER, the "Smart Shifts" calendar name (existing users find their calendar by it), local folder name. Owner step still open: the Cloud Run deploy workflow fails until the Workload Identity condition names shalomeliy/SmartShift (commands in the thread report).
+
+## Workers' calendar link (2026-12-23)
+
+Manager: Workers > "יומן" tab (feature `workerCalendar`) sends one link `/calendar/<code>` to the group. A worker types their mobile number (matched against `mobilePhone` in the manager's Drive, read by the server; two workers with one number are refused) and gets a private subscription address `/api/calendar?t=<token>` (Google Calendar, iPhone, Outlook subscribe and refresh by themselves). Code: `api/_lib/routes/calendar.ts` (public GET/POST + manager open/renew/close), `api/_lib/calendarFeed.ts` (ICS, Israel time -> UTC, signed token), `src/pages/WorkerCalendar.tsx`, `src/pages/workers/CalendarSection.tsx`. The token is `team.worker.epoch.signature` (HMAC with SESSION_KEY); "קישור חדש" changes the epoch and every old address stops, "סגירה" removes the record. Events hold place, job description and hours only; open (not closed) shifts from 7 days back to 120 ahead; the server caches a feed 5 minutes. Hours: shift type start/end (night ends next day), the job's own start time if set, urgent jobs their own hours, no hours = all-day event. Known limit: the phone number is the key (same as the weekly constraints form); no per-phone dispute check.
+
+## Lodging fields on "לינה" jobs (2026-12-25, worker screens stage 0)
+
+Plan: `docs/plans/worker-screens-PLAN.md`; spec: `docs/specs/worker-screens.md`. A job whose type has `thenJob` carries `lodging?: { place, approved }` (absent = no place, not confirmed). Code: `src/lib/lodging.ts` (text, problems, clean), job form `ShiftEditor.tsx` (two fields under "העבודה הבאה"), card line in `Calendar.tsx`, WhatsApp text + image in `report.ts` / `reportImage.ts`, daily report warning in `dailyReport.ts` (within 2 days: no place or not confirmed; warns only, blocks nothing), Shali edits (`lodgingPlace` / `lodgingApproved` in `editJobs`, `assistantEdits.ts`), ICS description (`calendarFeed.ts lodgingLine`, copy of the app words, test in `lodging.test.ts`), morning mail (`morningReport.ts`, `lodgingKindIds` read from the shift types), outside API `/api/v1` read-only `lodging` (like `nextJob`). Changing a job to a non-lodging type drops `lodging` and `nextJob`, with no warning (same as `nextJob` before). Not built: Shali creating a new lodging job with the place in one go (only editing).
+Local e2e: the pre-installed Chromium has another version than the repo's Playwright; use a temp config with `launchOptions.executablePath: '/opt/pw-browsers/chromium'` (not committed).
+
+## Worker portal, stage 1 (2026-12-25)
+
+Plan: `docs/plans/worker-screens-PLAN.md`. Manager sheet "יומן לעובדים" has "פתיחת פורטל לעובדים": the calendar form record gets `portal:true` and a new epoch, so every address given before stops (owner's choice C). The same code now opens `/w/<code>` (entry `src/entries/worker.tsx`, page `src/pages/worker/WorkerPortal.tsx`); the old `/calendar/<code>` page redirects there. Server: `api/_lib/routes/worker.ts` (inside `api/forms.ts`, rewrite `/api/worker`), tests `api/_lib/workerRoute.test.ts`.
+- Device lock: cookie `__Host-worker` (sealed, 365 days) plus `wDev/wPend` per worker. First phone to press a name holds it; a second phone waits ("ממתין לאישור") until the manager approves in the sheet; approval moves the name and logs the old phone out. Subscription addresses are issued only from a locked phone (`subscribe`).
+- "ראיתי" stores the shift `stamp` (hash of shown fields); a changed stamp shows "עודכן מאז שראית".
+- Not built yet: short code to move the device from Safari to the iPhone home-screen app, vehicle in the shift payload, stages 1ב/2ב/1ג/2 (Google connect needs its spike first).
+
+## Worker portal, stage 1ב: my constraints (2026-12-25)
+
+Tab "האילוצים שלי" in the portal (`src/pages/worker/MyConstraints.tsx`; server actions `cons-list`, `cons-week`, `cons-cancel` in `api/_lib/routes/worker.ts`). The worker sees his card's constraints (no manager notes), "ממתין למנהל" items he sent, and sends next week's 7-day answer. Every portal answer is queued like a disputed weekly-form answer (`disputed:true, portal:true` in `consSubs`), so the manager's existing accept/remove list in Workers > constraints shows it ("אילוצים מהפורטל") and it reaches the card only on accept. Max 10 open per worker; a newer answer for the same week replaces the older. If the team turns off the `constraintForm` feature, the manager's tab is hidden and portal answers have no screen yet. Not built: holiday/absence request, "אני חולה", cancelling an approved constraint, "pending blocks שבץ", history entries.
+Voice: "תשלח לעובדים את היומן / הפורטל" (hint `workerCalendar`) and broader "תשלח את הסידור לעובדים" forms are free (`src/lib/free/answers.ts`).

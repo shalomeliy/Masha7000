@@ -27,6 +27,13 @@ async function reopen(page: Page) {
 
 const tab = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name, exact: true })
 
+// "יומן אישי" is a button in the calendar since 2026-12-19 (its bottom tab became "ציוד"); it opens on today's entries.
+async function openJournal(page: Page) {
+  await tab(page, 'יומן').click()
+  await page.getByRole('button', { name: 'יומן אישי', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'יומן אישי' })).toBeVisible()
+}
+
 // The vehicles list lives in Settings since 2026-11-20 (its bottom button became "יומן אישי").
 async function openVehicles(page: Page) {
   await tab(page, 'הגדרות').click()
@@ -41,14 +48,16 @@ test('every tab opens without the crash message', async ({ page }) => {
 
   await tab(page, 'יומן').click()
   await expect(page.getByRole('heading', { name: 'יומן עבודות' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'עבודה דחופה עכשיו' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'עבודה חדשה' })).toBeVisible()
 
   await tab(page, 'עובדים').click()
   await expect(page.getByRole('heading', { name: 'עובדים' })).toBeVisible()
   await expect(page.getByText('דני לוי')).toBeVisible()
 
-  await tab(page, 'יומן אישי').click()
-  await expect(page.getByRole('heading', { name: 'יומן אישי' })).toBeVisible()
+  await openJournal(page)
+
+  await tab(page, 'ציוד').click()
+  await expect(page.getByRole('heading', { name: 'ציוד' })).toBeVisible()
 
   await openVehicles(page)
 
@@ -68,7 +77,7 @@ test('opening the calendar lists Drive once, not one search per file', async ({ 
   await openWithFakeDrive(page)
   await tab(page, 'יומן').click()
   await expect(page.getByRole('heading', { name: 'יומן עבודות' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'עבודה דחופה עכשיו' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'עבודה חדשה' })).toBeVisible()
   // Before: one search per list (about 16) and per month of shifts.
   expect(searches.filter((q) => q.includes("name = '")).length).toBe(0)
   expect(searches.length).toBeLessThanOrEqual(3)
@@ -90,7 +99,7 @@ test('a saved vehicle is still there after a reload', async ({ page }) => {
 
 test('a personal log entry needs start and end times, and stays after a reload', async ({ page }) => {
   await openWithFakeDrive(page)
-  await tab(page, 'יומן אישי').click()
+  await openJournal(page)
   await page.getByRole('button', { name: 'הוספת רישום' }).first().click()
   await page.getByLabel('מה עשיתי').fill('E2E סיור בערד')
   await page.getByRole('button', { name: 'שמירה' }).click()
@@ -106,7 +115,7 @@ test('a personal log entry needs start and end times, and stays after a reload',
   await expect(page.getByRole('listitem').getByText('08:30–12:00')).toBeVisible()
 
   await reopen(page)
-  await tab(page, 'יומן אישי').click()
+  await openJournal(page)
   await expect(saved).toBeVisible()
 })
 
@@ -130,7 +139,7 @@ test('dictating "שעת התחלה ... שעת סיום ... בערב" fills the t
     w.webkitSpeechRecognition = FakeRecognition
   })
   await openWithFakeDrive(page)
-  await tab(page, 'יומן אישי').click()
+  await openJournal(page)
   await page.getByRole('button', { name: 'הוספת רישום' }).first().click()
   await page.getByRole('button', { name: 'הקראה' }).click()
   await expect(page.getByLabel('שעת התחלה')).toHaveValue('08:30')
@@ -273,11 +282,11 @@ test('muting my microphone after talking still gets an answer', async ({ page })
   await expect(page.getByRole('status').filter({ hasText: 'לאשר, או לתקן?' })).toBeVisible()
 })
 
-test('the daily report opens from the calendar and opens a worker from a line', async ({ page }) => {
+test('the daily report opens from the workers screen and opens a worker from a line', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   await openWithFakeDrive(page)
-  await tab(page, 'יומן').click()
+  await tab(page, 'עובדים').click()
   const button = page.getByRole('button', { name: /^דוח יומי/ })
   await expect(button).toBeVisible()
   await button.click()
@@ -317,6 +326,10 @@ test('a nickname for the assistant shows on the yellow button', async ({ page })
 test('the daily report schedule: off by default, and once on it opens the report by itself', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
+  // The earliest report hour is 06:00; before it on the runner's clock "its hour has passed" is false (CI, 2026-12-18).
+  const noon = new Date()
+  noon.setHours(12, 0, 0, 0)
+  await page.clock.setFixedTime(noon)
   await openWithFakeDrive(page)
   await tab(page, 'הגדרות').click()
   await page.getByRole('button', { name: /^עבודות ושיבוץ/ }).click()
@@ -332,6 +345,116 @@ test('the daily report schedule: off by default, and once on it opens the report
   // can be read again (settings are gone by then), so the open report is the proof that it was turned on.
   // (CI, 2026-11-30: checking the switch here failed when the report was quicker.)
   await expect(page.getByRole('dialog', { name: 'דוח יומי' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'יומן עבודות' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'עובדים' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('equipment: examples are added only after a confirmation, found by search, and removed with one button', async ({ page }) => {
+  await openWithFakeDrive(page)
+  await tab(page, 'ציוד').click()
+  await expect(page.getByText('עוד אין ציוד')).toBeVisible()
+  // Nothing is added by itself: a button, then a second yes.
+  await page.getByRole('button', { name: /^הוספת \d+ פריטי דוגמה$/ }).click()
+  await page.getByRole('button', { name: 'לא', exact: true }).click()
+  await expect(page.getByText('עוד אין ציוד')).toBeVisible()
+  await page.getByRole('button', { name: /^הוספת \d+ פריטי דוגמה$/ }).click()
+  await page.getByRole('button', { name: 'כן, להוסיף' }).click()
+  await expect(page.getByText('Petzl Newton')).toBeVisible()
+  await page.getByLabel('חיפוש ציוד').fill('Vertex')
+  await expect(page.getByText('Petzl Vertex Vent')).toBeVisible()
+  await expect(page.getByText('Petzl Newton')).toHaveCount(0)
+  await page.getByLabel('חיפוש ציוד').fill('')
+
+  // An item of my own is not touched by "delete the examples".
+  await page.getByRole('button', { name: 'הוספת פריט' }).first().click()
+  await page.getByLabel('שם הכלי').fill('E2E מסור')
+  await page.getByRole('button', { name: 'שמירה' }).click()
+  await expect(page.getByText('E2E מסור')).toBeVisible()
+  await page.getByRole('button', { name: 'מחיקת פריטי הדוגמה' }).click()
+  await page.getByRole('button', { name: 'כן, למחוק' }).click()
+  await expect(page.getByText('Petzl Newton')).toHaveCount(0)
+  await expect(page.getByText('E2E מסור')).toBeVisible()
+
+  await reopen(page)
+  await tab(page, 'ציוד').click()
+  await expect(page.getByText('E2E מסור')).toBeVisible()
+})
+
+// Stage 0 of the worker screens (2026-12-25): a "לינה" job has a place to sleep and whether it is confirmed.
+// The two fields show only for that job type, and only the type "לינה" is asked for them.
+test('a lodging job asks where the crew sleeps and whether it is confirmed; other jobs do not', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await openWithFakeDrive(page)
+  await tab(page, 'יומן').click()
+  await page.getByRole('button', { name: 'עבודה חדשה' }).first().click()
+  await expect(page.getByText('מקום הלינה')).toHaveCount(0)
+  await page.getByRole('button', { name: /^לינה/ }).first().click()
+  await expect(page.getByText('מקום הלינה')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'עדיין לא אושרה' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: 'אושרה', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'אושרה', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  expect(errors).toEqual([])
+})
+
+// "תשלים חוסרים" (owner, 2026-12-25): free, never Claude. A job with no crew gets one automatic-assignment read-back;
+// with everything staffed Shali asks about a missing detail, and the answer is its own read-back.
+test('"תשלים חוסרים" assigns the empty jobs, then asks about a missing detail', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    sessionStorage.clear()
+    localStorage.setItem('dev.mockDrive', '1')
+  })
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await page.evaluate(() => {
+    const files = JSON.parse(sessionStorage.getItem('dev.mockDrive.files') ?? '[]')
+    const d = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10)
+    const m = d.slice(0, 7)
+    const body = JSON.stringify([{ id: 'a1', date: d, shiftDefinitionId: 's1', location: 'ערד', jobDescription: '', staffing: [{ count: 1, certificationIds: [] }], crew: [] }])
+    files.push([`shifts-${m}.json`, { id: 'id-sh', name: `shifts-${m}.json`, version: 1, body }])
+    sessionStorage.setItem('dev.mockDrive.files', JSON.stringify(files))
+  })
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await page.getByRole('button', { name: 'השתקת המיקרופון שלי' }).click()
+  const line = page.getByPlaceholder('אפשר גם להקליד')
+  await line.fill('תשלים חוסרים')
+  await page.getByRole('button', { name: 'שלח' }).click()
+  // Free (the counter), and a read-back waits for the manager's yes.
+  await expect(page.getByText('1 פקודות בחינם, 0 דרך Claude')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'אשר' })).toBeVisible()
+})
+
+// "חוסרים ביומן" (owner, 2026-12-25): a job with no date opens with its date empty and red (not today),
+// and a date picked in the list puts it into the calendar at once.
+test('a waiting job: the date field opens empty and red, and a quick date schedules it', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto('/')
+  await page.evaluate(() => {
+    sessionStorage.clear()
+    localStorage.setItem('dev.mockDrive', '1')
+  })
+  await page.reload()
+  await page.getByRole('navigation').waitFor()
+  await page.evaluate(() => {
+    const files = JSON.parse(sessionStorage.getItem('dev.mockDrive.files') ?? '[]')
+    const job = (id: string, location: string) => ({ id, location, jobDescription: 'בדיקה', staffing: [{ certificationIds: [] }], reasonIds: [], createdAt: '2026-12-20T00:00:00Z' })
+    files.push(['pending_jobs.json', { id: 'id-pending', name: 'pending_jobs.json', version: 1, body: JSON.stringify([job('j1', 'אשקלון'), job('j2', 'חיפה')]) }])
+    sessionStorage.setItem('dev.mockDrive.files', JSON.stringify(files))
+  })
+  await page.reload()
+  await tab(page, 'יומן').click()
+  await page.getByRole('button', { name: 'חוסרים ביומן' }).click()
+  await page.getByRole('button', { name: 'שיבוץ ביומן' }).first().click()
+  const date = page.getByRole('textbox', { name: /^תאריך/ })
+  await expect(date).toHaveValue('')
+  await expect(date).toHaveAttribute('aria-invalid', 'true')
+  await page.keyboard.press('Escape')
+  const day = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10)
+  await page.getByLabel('בחירת תאריך מהירה').first().fill(day)
+  // One job left waiting; the other is in the calendar now (so it is listed as not yet staffed).
+  await expect(page.getByRole('button', { name: 'שיבוץ ביומן' })).toHaveCount(1)
   expect(errors).toEqual([])
 })

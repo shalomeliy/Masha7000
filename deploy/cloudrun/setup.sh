@@ -8,7 +8,7 @@ set -euo pipefail
 P=masha7000
 N=972344470234
 R=me-west1
-REPO=shalomeliy/Masha7000
+REPO=shalomeliy/SmartShift
 RUN_SA=masha7000-run@$P.iam.gserviceaccount.com
 DEPLOY_SA=masha7000-deploy@$P.iam.gserviceaccount.com
 q() { "$@" --quiet >/dev/null; }
@@ -27,7 +27,7 @@ fi
 gcloud firestore fields ttls update exp --collection-group=kv --enable-ttl --database='(default)' --async --quiet
 
 gcloud artifacts repositories describe app --location=$R >/dev/null 2>&1 || \
-  gcloud artifacts repositories create app --repository-format=docker --location=$R --description="Masha7000 app images"
+  gcloud artifacts repositories create app --repository-format=docker --location=$R --description="SmartShift app images"
 
 for sa in masha7000-run masha7000-deploy; do
   gcloud iam service-accounts describe $sa@$P.iam.gserviceaccount.com >/dev/null 2>&1 || gcloud iam service-accounts create $sa

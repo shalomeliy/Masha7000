@@ -7,8 +7,10 @@ import { hasAiConsent } from './aiConsent.js'
 // Anything that goes wrong (no network, month's characters used up, a slow answer, the phone refusing
 // to play) hands the rest of the reply to the phone's own voice: Shali is never silent.
 
-/** Male voices, as in api/_lib/tts.ts CLOUD_VOICES (Gemini and Chirp 3 HD share the names); the first is the default. */
-export const CLOUD_VOICES = ['Sadaltager', 'Achird', 'Charon', 'Umbriel', 'Iapetus', 'Algieba'] as const
+/** Male then female voices, as in api/_lib/tts.ts (Gemini and Chirp 3 HD share the names); the manager picks the gender in Settings. */
+export const MALE_VOICES = ['Sadaltager', 'Achird', 'Charon', 'Umbriel', 'Iapetus', 'Algieba'] as const
+export const FEMALE_VOICES = ['Kore', 'Leda', 'Aoede', 'Sulafat'] as const
+export const CLOUD_VOICES = [...MALE_VOICES, ...FEMALE_VOICES] as const
 export type CloudVoice = (typeof CLOUD_VOICES)[number]
 
 const MAX_PIECE = 280 // well under the server's 600

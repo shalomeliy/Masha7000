@@ -130,6 +130,7 @@ export interface ShiftRecord {
   fromJobId?: string // scheduled from a job waiting in "לשיבוץ"
   closure?: ShiftClosure
   nextJob?: { location: string; jobDescription: string } // "לינה" only: the job after the night
+  lodging?: { place: string; approved: boolean } // "לינה" only: where the crew sleeps, and whether it is confirmed (absent = no place yet, not confirmed)
   swaps?: CrewSwap[] // workers replaced after the shift was first saved, oldest first; for the archive
   pinnedIds?: string[] // crew members who must be in this job ("עובדים קבועים"): "שבץ" and swap advice never take them out
   vehicleId?: string // the vehicle the job goes out with ("רכבים")
@@ -174,6 +175,18 @@ export interface JournalEntry {
   start: string // HH:mm
   end: string // HH:mm; earlier than `start` means it ended the next day
   text: string
+}
+
+// One piece of the department's gear ("ציוד", the user's request, 2026-12-19), src/lib/equipment.ts.
+export interface EquipmentItem {
+  id: string // ids starting with "sample-eq-" are the removable examples
+  name: string
+  type: string // one of EQUIPMENT_TYPES
+  model: string
+  lastCheck: string // YYYY-MM-DD of the last inspection, or '' when never inspected
+  quantity: number
+  condition: string // good | check | out
+  location: string // where it is
 }
 
 // One vehicle: its values by field id (plate, model, make: src/lib/vehicles.ts).

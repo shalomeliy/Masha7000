@@ -12,8 +12,8 @@ import { open, seal, sha256url } from './crypto.js'
 // When refused, the phone speaks with its own voice, so Shali is never silent.
 // The key (GOOGLE_TTS_API_KEY) is restricted in Google to this API only and lives only on the server.
 
-/** Male Chirp 3 HD voices offered on the assistant screen; the first is the default. */
-export const CLOUD_VOICES = ['Sadaltager', 'Achird', 'Charon', 'Umbriel', 'Iapetus', 'Algieba'] as const
+/** Male then female voices (Gemini and Chirp 3 HD share the names), as in src/lib/cloudVoice.ts; the first is the default. */
+export const CLOUD_VOICES = ['Sadaltager', 'Achird', 'Charon', 'Umbriel', 'Iapetus', 'Algieba', 'Kore', 'Leda', 'Aoede', 'Sulafat'] as const
 export const MAX_TTS_CHARS = 600
 
 export function ttsMonthlyLimit(e: NodeJS.ProcessEnv = process.env): number {

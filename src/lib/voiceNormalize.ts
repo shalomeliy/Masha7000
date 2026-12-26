@@ -3,7 +3,7 @@
 // מחרתיים": the last value of a kind wins), reads a start time ("בשעה 7", "בשבע בערב"), drops label words
 // ("מהות העבודה זה", "המיקום זה") and filler, and hands the free path a clean sentence. Anything it is not
 // sure about (a correction with no value after it, two different values of one kind) goes to Claude.
-import type { Found } from './freeCommands'
+import type { Found } from './free/find'
 
 /** How the free path reads a sentence (`find` with the team's lists) and cuts it into words. */
 export interface Reader {

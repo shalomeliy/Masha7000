@@ -15,6 +15,7 @@ import { requireManager } from '../session.js'
 export const GET = guarded(async (req: Request) => {
   const env = readEnv()
   if (!env) return json({ reason: 'not-configured' }, 503)
+  if (await overLimit(env, 'feedbackRead', clientIp(req))) return json({ reason: 'too-many' }, 429)
   const gate = await requireManager(env, req)
   if ('refuse' in gate) return gate.refuse
   return json({ whatsapp: faultWhatsapp() })
@@ -34,7 +35,7 @@ export const POST = guarded(async (req: Request) => {
   const body = await readJson(req, 20_000)
   const text = feedbackText(body?.text)
   if (!text) return json({ reason: 'bad-body' }, 400)
-  const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'Shali <onboarding@resend.dev>'
+  const from = (process.env.FEEDBACK_FROM ?? '').trim() || 'SmartShift <onboarding@resend.dev>'
   const mail =
     body?.kind === 'fault'
       ? faultMail(text, faultDetails(body.details), gate.session.email, faultRecipient(), from)

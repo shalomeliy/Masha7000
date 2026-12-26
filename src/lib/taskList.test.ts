@@ -42,4 +42,10 @@ describe('asTaskList', () => {
   it('writes the list on one line for titles', () => {
     expect(oneLine('1. החלפת נורה\n2. ניקוי עדשה')).toBe('החלפת נורה, ניקוי עדשה')
   })
+  it('keeps all four tasks, also the short last one, with or without commas', () => {
+    const four = ['להחליף מצלמה', 'לבדוק כבלים', 'לנקות עדשה', 'לצלם אחרי']
+    expect(splitTasks('להחליף מצלמה, לבדוק כבלים, לנקות עדשה, לצלם אחרי')).toEqual(four)
+    expect(splitTasks('להחליף מצלמה לבדוק כבלים לנקות עדשה לצלם אחרי')).toEqual(four)
+    expect(asTaskList('להחליף מצלמה, לבדוק כבלים, לנקות עדשה ולצלם אחרי')).toBe('1. להחליף מצלמה\n2. לבדוק כבלים\n3. לנקות עדשה\n4. לצלם אחרי')
+  })
 })

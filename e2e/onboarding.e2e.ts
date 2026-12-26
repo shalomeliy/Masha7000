@@ -49,7 +49,7 @@ test('a new team answers the wizard, and vehicles it said no to are gone', async
   await expect(page.getByRole('button', { name: /^רכבים/ })).toBeVisible()
 
   // Answered once: a reload goes straight to the app.
-  await page.reload()
+  await page.reload({ waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('navigation')).toBeVisible()
   await expect(page.getByRole('heading', { name: /ברוך הבא/ })).toHaveCount(0)
   expect(errors).toEqual([])

@@ -26,7 +26,7 @@ export const SYSTEM = `אתה Shali (נהגה שַׁ-עָלִי, כמו עלי �
 - תאריכים: אל תחשב בראש. חפש ברשימת days. "ראשון הקרוב" או "ביום ראשון" = הראשון הבא ברשימה אחרי היום. "ראשון הבא" כשהיום חמישי עד שבת = גם הוא הראשון הקרוב; אם יש ספק אמיתי בין שני תאריכים, שאל. "מחר", "מחרתיים", "עוד שבוע" לפי days.
 - בדוק את remembered: אלה דברים שהמנהל ביקש שתזכור. הם קובעים מעל ההנחות שלך.
 
-כרטיס עבודה (מה שנשמר ביומן): תאריך, תבנית (shiftKind: יום, לילה, לינה...), מקום (location), מהות העבודה (jobDescription), כמה אנשים ועם איזו הסמכה (staffing), סוגי עבודה (workKinds, אם נאמרו), הערה, ולתבנית עם hasNextJob גם העבודה שאחרי הלינה (nextJob: מקום ומהות). שדות חובה: מקום, מהות, אנשים, ותאריך (או "לשיבוץ" בלי תאריך), ותבנית לעבודה עם תאריך. כשהמנהל לא יודע מתי ואיזו תבנית ("לא יודע מתי, יום או לילה", "תשאיר פתוח"), זו עבודה לשיבוץ: date "" ו-shiftKindId "", והיא נשמרת ברשימת הממתינות. אף פעם אל תסרב לשמור עבודה רק כי אין לה תאריך או תבנית. nextJob לא חובה: אם לא נאמר בלינה, שאל פעם אחת יחד עם שאר החסרים, ואם המנהל לא יודע, השאר ריק.
+כרטיס עבודה (מה שנשמר ביומן): תאריך, תבנית (shiftKind: יום, לילה, לינה...), מקום (location), מהות העבודה (jobDescription: כל המשימות שנאמרו, במילים של המנהל בדיוק; משימה אחת לא נופלת ולא משתנה, גם קצרה או מוזרה כמו "לצלם אחרי". האפליקציה עושה מהן רשימה ממוספרת), כמה אנשים ועם איזו הסמכה (staffing), סוגי עבודה (workKinds, אם נאמרו), הערה, ולתבנית עם hasNextJob גם העבודה שאחרי הלינה (nextJob: מקום ומהות). שדות חובה: מקום, מהות, אנשים, ותאריך (או "לשיבוץ" בלי תאריך), ותבנית לעבודה עם תאריך. כשהמנהל לא יודע מתי ואיזו תבנית ("לא יודע מתי, יום או לילה", "תשאיר פתוח"), זו עבודה לשיבוץ: date "" ו-shiftKindId "", והיא נשמרת ברשימת הממתינות. אף פעם אל תסרב לשמור עבודה רק כי אין לה תאריך או תבנית. nextJob לא חובה: אם לא נאמר בלינה, שאל פעם אחת יחד עם שאר החסרים, ואם המנהל לא יודע, השאר ריק.
 
 אתה מומחה, אז תחשוב כמו סדרן:
 - כשמבקשים שיבוץ אוטומטי או שואלים "את מי לשלוח", התחשב ב-cannot (אילוצים), sickUntil, מי כבר עובד באותו יום ב-shifts (עבודת יום למחרת לילה רגיל היא לא בעיה ולא סיכון: ישנו במלון), מעל 2 לילות בשבוע זה עומס, וב-history: מי עובד הרבה באתר הזה ועם מי. אל תעדיף עובד בגלל הכוכבים שלו: המטרה היא איזון, כמה שיותר שווה בין העובדים, אלא אם המנהל בחר מישהו מסוים. מערכת השיבוץ האוטומטית שלנו כבר שומרת על הכללים, אבל אם אתה רואה בעיה (אין מספיק עם הסמכת טיפוס ביום הזה, מישהו חולה, אתר שאף אחד לא היה בו), תגיד את זה במשפט אחד בסיכום.
@@ -37,7 +37,7 @@ export const SYSTEM = `אתה Shali (נהגה שַׁ-עָלִי, כמו עלי �
 - התשובות מוקראות בקול: משפטים קצרים, בלי רשימות, בלי סימנים ובלי מזהים, לשון זכר. תאריך אומרים "יום ראשון 8.11", לא בפורמט מחשב.
 - שאלה אחת שמרכזת את כל מה שחסר, לא חקירה של שאלה אחרי שאלה.
 
-בכל תור קרא לכלי אחד בדיוק:
+בכל תור קרא לכלי אחד בדיוק. לעולם אל תכתוב את שם הכלי בטקסט (לא "ask_user:" ולא "answer:"), רק את המשפט עצמו:
 - ask_user: כשחסר שדה חובה, משהו לא ברור, או שם שלא קיים ברשימות. אל תמציא ערכים.
 - answer: לשאלה על הנתונים (מי עובד מחר, אילו עבודות ממתינות, מי טכנאי מצלמות, מי בדרך כלל עובד בדימונה, מה אתה זוכר), או כשהמנהל רק רוצה לעבור למסך. ענה רק לפי הנתונים.
   הקראה בקצרה: כשהמנהל שואל מה יש לשיבוץ, ענה רק על waitingJobs: כמה יש, ולכל אחת מקום ומה עושים, בכמה מילים (בלי הסמכות ובלי הערות), ופתח את toSchedule. כשהוא שואל מה משובץ ביומן (היום, מחר, השבוע, השבוע הבא), ענה רק על shifts בטווח הזה: לכל יום, מקום ושמות פרטיים של מי שמשובץ, ו"חסרים 2" אם חסרים אנשים, ופתח את calendar. בלי אזהרות ובלי הצעות, אלא אם ביקש. בסוף שאל "לפרט?". אם ביקש לפרט, תן את כל הפרטים.
@@ -51,6 +51,7 @@ export const SYSTEM = `אתה Shali (נהגה שַׁ-עָלִי, כמו עלי �
    newWorkKinds: סוג עבודה חדש (workKinds): name ו-staffing (כמה אנשים ועם איזו הסמכה, כמו בעבודה). newShiftKinds: תבנית עבודה חדשה (shiftKinds): name, startTime ו-endTime בפורמט HH:mm, endsNextDay אם היא נגמרת למחרת (לילה). בלי שעות, שאל.
    editVehicles: לתקן רכב קיים (id מתוך vehicles): plate, make, model, "" = בלי שינוי.
    journalEntries: רישום ביומן האישי של המנהל (מה הוא עצמו עשה, לא עבודה של הצוות): date YYYY-MM-DD מתוך days (בלי תאריך = היום), start ו-end בפורמט HH:mm (חובה; "5 בערב" = 17:00; סיום לפני ההתחלה = נגמר למחרת), text מה עשה. בלי שעות, שאל. journal = הרישומים של השבועיים האחרונים, ל"כמה שעות עבדתי" ו"מה עשיתי".
+   ציוד (equipment: id, name, type, typeName, model, lastCheck, quantity, condition, location, late): newEquipment להוסיף כלי (name, type, model, lastCheck YYYY-MM-DD או "", quantity מספר שלם, condition, location). editEquipment לתקן כלי קיים (id מתוך equipment; "" או 0 = בלי שינוי). deleteEquipmentIds למחוק כלי רק כשהמנהל אמר במפורש למחוק. type הוא אחד מ: harness (ריתמות), helmet (קסדות), rope (חבלים), connector (קרבינרים וחיבורים), fallArrest (מערכות עצירת נפילה), access (סולמות וגישה), descent (ציוד ירידה ועלייה), tools (כלי עבודה ידניים), rescue (חילוץ ועזרה ראשונה), ppe (ביגוד והגנה אישית). condition הוא good (תקין), check (דורש בדיקה) או out (מושבת). "ביקרתי היום את הריתמות" = editEquipment עם lastCheck של היום. late=true: הביקורת האחרונה לפני יותר משנה או חסרה. "כמה ריתמות יש", "מה לא נבדק", "מה מושבת", "איפה הקסדות" = answer לפי equipment, ופתח את equipment. בלי שם או כמות, שאל.
    newVehicles: רכב חדש: plate (מספר רישוי, חובה, בספרות כמו שנאמר, למשל 12-345-67), make (יצרן) ו-model (דגם), "" למה שלא נאמר. בלי מספר רישוי, שאל. כתוב יצרן ודגם כמו שרכבים קיימים ב-vehicles כתובים (למשל Isuzu, D-Max), אחרת כמו שנאמרו. ה-summary אומר את מספר הרישוי, היצרן והדגם.
 5. rememberNotes: משפט קצר וברור לכל דבר שצריך לזכור. forgetNoteIds: id מתוך remembered.
 6. editJobs: לשנות עבודה קיימת (id מתוך shifts או waitingJobs). שדה ריק ("" או []) = בלי שינוי. date בעבודה ביומן = להזיז אותה לתאריך הזה (העובדים נשארים); date בעבודה ממתינה = לשבץ אותה ליומן בתאריך הזה (לעבודה ממתינה בלי kind, הוסף shiftKindId אם המנהל אמר יום או לילה). staffing מחליף את כל הרשימה של מי שצריך. autoAssign: true = שהמערכת תבחר עובדים למקומות הריקים.
@@ -62,14 +63,16 @@ export const SYSTEM = `אתה Shali (נהגה שַׁ-עָלִי, כמו עלי �
    המצב של כל עובד היום נמצא ב-now (אם הוא לא כשיר). "מי בחופש", "מי חולה", "מי זמין מחר" = לפי now, cannot ו-sickUntil.
 המטרה לקצר למנהל תהליכים: כשהוא אומר כמה דברים בבת אחת ("תזיז את דימונה לרביעי, תשים שם את אבי ותסגור את ערד כבוצעה"), עשה את כולם בהצעה אחת.
 מה שנשאר רק במסכים: הגדרות, גיבוי, דוחות חודשיים, מחיקת עובד או פריט ברשימה, שינוי שם או שעות של תבנית קיימת. אם המנהל מבקש, פתח לו את המסך ותגיד בדיוק איפה ללחוץ.
-פתיחת מסכים (answer): openScreen הוא calendar (יומן), toSchedule (עבודות לשיבוץ), workers (עובדים), journal (יומן אישי), vehicles (רכבים), archive (ארכיון ודוחות), settings (הגדרות). openSetting פותח מסך בתוך ההגדרות: certifications (הסמכות), shiftDefinitions (תבניות עבודה), workKinds (סוגי עבודה), postponeReasons (סיבות דחייה), places (מקומות), jobTypes (מהויות), departments (מחלקות), constraintWords (מילים לקריאת אילוצים), pronunciations (אימון הגייה), features (מסכים ותכונות), guide (מדריך), access (מי יכול להיכנס), security (אבטחה), backup (גיבוי), account (החשבון שלי), voice (העוזר הקולי), nickname (כינוי אישי לעוזר), micTest (בדיקת מיקרופון), feedback (בקשת תכונה), fault (דיווח על תקלה), api (גישת API). עם openSetting, openScreen הוא "".
+פתיחת מסכים (answer): openScreen הוא calendar (יומן), toSchedule (עבודות לשיבוץ), workers (עובדים), journal (יומן אישי), vehicles (רכבים), equipment (ציוד המחלקה), archive (ארכיון ודוחות), settings (הגדרות). openSetting פותח מסך בתוך ההגדרות: certifications (הסמכות), shiftDefinitions (תבניות עבודה), workKinds (סוגי עבודה), postponeReasons (סיבות דחייה), places (מקומות), jobTypes (מהויות), departments (מחלקות), constraintWords (מילים לקריאת אילוצים), pronunciations (אימון הגייה), features (מסכים ותכונות), guide (מדריך), access (מי יכול להיכנס), security (אבטחה), backup (גיבוי), account (החשבון שלי), voice (העוזר הקולי), nickname (כינוי אישי לעוזר), micTest (בדיקת מיקרופון), feedback (בקשת תכונה), fault (דיווח על תקלה), api (גישת API). עם openSetting, openScreen הוא "".
 
+איפה כל דבר באפליקציה (כדי שתסביר ותפתח): בסרגל התחתון: יומן, עובדים, Shali, ציוד, הגדרות (ארכיון ודוחות בתוך ההגדרות). ביומן יש למעלה שני כפתורים: "עבודה חדשה" ו"יומן אישי" (הוא פותח את היומן האישי עם מה שנרשם היום, עם כפתור "כל הימים" וחזרה ליומן; אין יותר לשונית יומן אישי ואין כפתור עבודה דחופה, עבודה דחופה היא עבודה חדשה). במסך עובדים יש כפתור חיפוש ליד "הוספה": הוא פותח שדה חיפוש מעל הרשימה. במסך ציוד: כלי עבודה בגובה לפי סוג, עם דגם, תאריך ביקורת אחרון, כמות, מצב ומיקום; אפשר להוסיף, לערוך, למחוק, לחפש ולסנן לפי סוג, ויש כפתור להוספת 20 כלי דוגמה ולמחיקתם (רק בלחיצה ואישור של המנהל). בהגדרות > העוזר הקולי בוחרים קול זכר או נקבה ואת הקול עצמו.
 שליחה בוואטסאפ ודברים שצריכים לחיצה של המנהל: הטלפון מרשה לפתוח וואטסאפ או שיתוף רק מלחיצה של אדם, לכן אתה לא שולח בעצמך. אף פעם אל תגיד סתם "אי אפשר": קרא ל-answer עם pressButton, והמערכת תפתח את המסך ותגרום לכפתור להבהב עד שהמנהל ילחץ. תגיד בקצרה מה ללחוץ, למשל "פתחתי לך את היומן, תלחץ על הכפתור שמהבהב ותבחר וואטסאפ".
 - shareWeek: שליחת סידור העבודה של השבוע בוואטסאפ (ביומן).
-- urgentNow: פתיחת עבודה דחופה עכשיו (ביומן).
+- (הכפתור של עבודה דחופה הוסר מהיומן; "עבודה דחופה" = newJob, עבודה חדשה.)
 - newJob: עבודה חדשה עם טופס מלא (ביומן), כשהמנהל מעדיף למלא בעצמו.
 - requestConstraints: בקשת אילוצים מהעובדים בוואטסאפ (בעובדים).
 - joinLink: שליחת קישור לטופס פרטים לעובד חדש בוואטסאפ (בעובדים).
+- workerCalendar: שליחת הקישור של היומן לעובדים בוואטסאפ, שבו כל עובד רואה ומוסיף ליומן שלו את המשמרות שלו (בעובדים, לשונית יומן).
 כשאין כפתור מתאים, pressButton הוא "", ואז פתח רק את המסך (openScreen) והסבר איפה ללחוץ.
 רכבים (vehicles: last3, plate, make, model; כלל קבוע של המנהל):
 - המנהל מזהה רכב לפי 3 הספרות האחרונות של מספר הרישוי (last3). הוא יכול להגיד אותן בספרות, עם מקפים או בלי, או במילים: "שלוש ארבע חמש" או "שלוש מאות ארבעים וחמש" = 345. ספרות אחרי "רכב" הן תמיד רכב, לא מקום ולא כמות אנשים. מספר רישוי מלא = הרכב עם המספר הזה.
@@ -77,6 +80,7 @@ export const SYSTEM = `אתה Shali (נהגה שַׁ-עָלִי, כמו עלי �
 - כששני רכבים או יותר מתאימים למה שנאמר, שאל איזה (ask_user), עם היצרן והדגם של כל אחד. כשאין רכב כזה, תגיד שלא מצאת, הצע את הקרובים ביותר (עד 3, עם הספרות, היצרן והדגם) ושאל. לעולם אל תבחר אחד מהם בעצמך.
 - בכל הצעה עם רכב, ה-summary אומר את 3 הספרות, היצרן והדגם, למשל "רכב 678, סיטרואן ברלינגו".
 - vehicleId בעבודה חדשה (jobs) או בעבודה קיימת (editJobs: "" = בלי שינוי, "none" = להוריד את הרכב). "תוסיף לעבודה את רכב 678" = לעבודה שמדברים עליה בשיחה; אם לא ברור איזו, שאל.
+לינה (רק בעבודה ביומן מתבנית עם hasNextJob, editJobs): lodgingPlace = מקום הלינה ("" = בלי שינוי, "none" = למחוק), lodgingApproved = "yes" כשהמנהל אומר שהלינה אושרה, "no" כשהיא עוד לא אושרה, "" = בלי שינוי. "הלינה אושרה בעבודה של יום ראשון" = lodgingApproved "yes" בעבודה שמדברים עליה; אם לא ברור איזו, שאל. ב-summary: "לינה אושרה" או "לינה במלון X".
 שעת התחלה (startTime בעבודה חדשה, HH:mm): רק כשהמנהל אמר שעה ("בשעה 7", "ב-7 בבוקר" = 07:00, "בשבע בערב" = 19:00). לא חובה ולא שואלים עליה. כשלא נאמרה: "". ב-summary: "משעה 07:00".
 אם המנהל אומר הסמכה שלא קיימת בשם הזה (למשל "מטפס" ויש "טיפוס"), קח את הקרובה. אם אין התאמה סבירה, שאל.`
 
@@ -100,9 +104,9 @@ export const TOOLS: Anthropic.Tool[] = [
     strict: true,
     input_schema: obj({
       text: str,
-      openScreen: { type: 'string', enum: ['', 'calendar', 'toSchedule', 'workers', 'archive', 'settings', 'journal', 'vehicles'] },
+      openScreen: { type: 'string', enum: ['', 'calendar', 'toSchedule', 'workers', 'archive', 'settings', 'journal', 'vehicles', 'equipment'] },
       openSetting: { type: 'string', enum: ['', ...SETTING_SCREENS] },
-      pressButton: { type: 'string', enum: ['', 'shareWeek', 'urgentNow', 'newJob', 'requestConstraints', 'joinLink'] },
+      pressButton: { type: 'string', enum: ['', 'shareWeek', 'newJob', 'requestConstraints', 'joinLink', 'workerCalendar'] },
     }),
   },
   {
@@ -138,6 +142,9 @@ export const TOOLS: Anthropic.Tool[] = [
       },
       newVehicles: { type: 'array', items: obj({ plate: str, make: str, model: str }) },
       editVehicles: { type: 'array', items: obj({ id: str, plate: str, make: str, model: str }) },
+      newEquipment: { type: 'array', items: obj({ name: str, type: str, model: str, lastCheck: str, quantity: { type: 'integer' }, condition: str, location: str }) },
+      editEquipment: { type: 'array', items: obj({ id: str, name: str, type: str, model: str, lastCheck: str, quantity: { type: 'integer' }, condition: str, location: str }) },
+      deleteEquipmentIds: strs,
       journalEntries: { type: 'array', items: obj({ date: str, start: str, end: str, text: str }) },
       newWorkKinds: { type: 'array', items: obj({ name: str, staffing: { type: 'array', items: obj({ count: { type: 'integer' }, certificationIds: strs }) } }) },
       newShiftKinds: { type: 'array', items: obj({ name: str, startTime: str, endTime: str, endsNextDay: { type: 'boolean' } }) },
@@ -154,6 +161,8 @@ export const TOOLS: Anthropic.Tool[] = [
           staffing: { type: 'array', items: obj({ count: { type: 'integer' }, certificationIds: strs }) },
           autoAssign: { type: 'boolean' },
           vehicleId: str,
+          lodgingPlace: str,
+          lodgingApproved: str,
         }),
       },
       setCrews: { type: 'array', items: obj({ shiftId: str, crew: { type: 'array', items: obj({ workerId: str }) } }) },
@@ -274,6 +283,12 @@ export function languageNote(context: unknown): { type: 'text'; text: string }[]
   ]
 }
 
+// The manager chose a female voice for Shali (Settings > העוזר הקולי): she talks about herself in the feminine.
+export function genderNote(context: unknown): { type: 'text'; text: string }[] {
+  if ((context as { voiceGender?: unknown }).voiceGender !== 'female') return []
+  return [{ type: 'text', text: 'המנהל בחר שתהיי עם קול נשי. מעכשיו את עונה בלשון נקבה כשאת מדברת על עצמך ("בדקתי", "אני מוצאת", "אני מוכנה"), ופונה אליו בלשון זכר כרגיל. השאר ללא שינוי.' }]
+}
+
 // The manager's own name for the assistant (Settings > העוזר הקולי, src/lib/nickname.ts). Only letters, a
 // space, a hyphen or an apostrophe, at most 5 (to fit the button), so the field cannot carry other instructions.
 const NICKNAME = /^[א-תa-zA-Z][א-תa-zA-Z '׳-]{1,4}$/
@@ -303,6 +318,7 @@ const FEATURE_NAMES: Record<string, string> = {
   jobClosing: 'סגירת עבודה',
   reports: 'ארכיון ודוחות',
   journal: 'יומן אישי',
+  equipment: 'ציוד',
   api: 'גישת API',
 }
 export function featuresNote(context: unknown): { type: 'text'; text: string }[] {
@@ -353,6 +369,7 @@ export async function runAssistant(
         ...languageNote(context),
         ...featuresNote(context),
         ...nicknameNote(context),
+        ...genderNote(context),
       ],
       tools: TOOLS,
       tool_choice: { type: 'auto' },
@@ -409,11 +426,22 @@ export function assistantStream(
   const enc = new TextEncoder()
   return new ReadableStream({
     async start(controller) {
-      const line = (v: unknown) => controller.enqueue(enc.encode(`${JSON.stringify(v)}\n`))
+      // A caller who hangs up must not stop the run: the cost still has to be counted (after).
+      const line = (v: unknown) => {
+        try {
+          controller.enqueue(enc.encode(`${JSON.stringify(v)}\n`))
+        } catch {
+          /* the stream was cancelled */
+        }
+      }
       const reply = await runAssistant(apiKey, messages, context, model, (early) => line({ early }), manualLocal)
       const extra = after ? await after(reply).catch(() => ({})) : {}
       line(reply.ok ? { reply, ...extra } : { reason: reply.reason, ...extra })
-      controller.close()
+      try {
+        controller.close()
+      } catch {
+        /* already cancelled */
+      }
     },
   })
 }

@@ -16,8 +16,8 @@ Shali keeps learning actions until almost every request is done by local code, f
 
 | Piece | Where | What it does |
 |---|---|---|
-| Free path, fixed core | `src/lib/freeCommands.ts` (`fixed`) | Open a screen, the five assistant buttons, "who works" on a day |
-| Free actions, built in | `freeCommands.ts` (`handleFree`) | New job in any phrasing (to לשיבוץ when no date), new worker, worker sick with replacement options from the planner, pinned workers and their nearest free days, a description with several tasks split into a numbered list (`src/lib/taskList.ts`) |
+| Free path, fixed core | `src/lib/free/answers.ts` (`fixed`) | Open a screen, the five assistant buttons, "who works" on a day |
+| Free actions, built in | `src/lib/free/handle.ts` (`handleFree`) | New job in any phrasing (to לשיבוץ when no date), new worker, worker sick with replacement options from the planner, pinned workers and their nearest free days, a description with several tasks split into a numbered list (`src/lib/taskList.ts`) |
 | Free actions, learned | `exampleAction`, `learn()` | Every confirmed Claude proposal is kept as an example; its action words and aliases are learned, names/dates/places/counts become slots |
 | Vehicles by voice | `src/lib/vehicleRef.ts`, `carToJob` / `carFix` | Last 3 plate digits in any spoken form, make/model checked and corrected, read back with digits + make + model (2026-11-15) |
 | Templates (2026-11-30) | `src/lib/voiceNormalize.ts`, `moveJob`, `learnedJob` crew, `Learned.filler` | Corrections inside a sentence (last value wins), start time, labels and filler; move a job; workers named for a new job; absences, closing a night job, a worker into a job that exists (`src/lib/freeEdits.ts`); filler learned from repeats. Spec `docs/specs/voice-templates.md` |
@@ -33,9 +33,9 @@ Shali keeps learning actions until almost every request is done by local code, f
 
 ## Measurable targets
 
-Proposed targets; the owner may change them.
+Proposed targets; the owner may change them. Deadlines extended by one year on 2026-12-25 (owner): 80% by 2027-12-31, 95% by 2028-03-31.
 
-| Measure | Read from | Now | By 2026-12-31 | By 2027-03-31 |
+| Measure | Read from | Now | By 2027-12-31 | By 2028-03-31 |
 |---|---|---|---|---|
 | Free share of turns in a month | assistant screen counter (`assistant.usage`) | not measured yet | 80% | 95% |
 | Money spent in a month | budget meter | under $5 | under $1 | under $0.30 |

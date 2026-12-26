@@ -90,7 +90,7 @@ function yesNo() {
   ]
 }
 
-const NO_QUESTION: FeatureId[] = ['api', 'journal', 'quickLists']
+const NO_QUESTION: FeatureId[] = ['api', 'journal', 'equipment', 'quickLists']
 
 export function Onboarding() {
   const settings = useSettings()

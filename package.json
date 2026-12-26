@@ -11,12 +11,13 @@
     "test": "vitest run --passWithNoTests",
     "verify": "npm run lint && npm run test && npm run build",
     "e2e": "playwright test",
+    "spec-tests": "node scripts/spec-tests.mjs",
     "build:server": "tsc -p tsconfig.server.json",
     "start:server": "node build/server/server/main.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
-    "@google-cloud/firestore": "^7.11.6",
+    "@google-cloud/firestore": "^9.4.1",
     "@sentry/browser": "^11.12.0",
     "@tanstack/react-query": "^5.108.4",
     "dayjs": "^1.11.23",

@@ -5,6 +5,7 @@ import { DateField } from '../../components/DateField'
 import { Sheet, SheetActions } from '../../components/Sheet'
 import { fullName, upsert } from '../../lib/catalog'
 import { blockedCrew, constraintText } from '../../lib/constraints'
+import { expiredLine, expiredOnJob } from '../../lib/certExpiry'
 import { shiftGaps, type GapContext } from '../../lib/gaps'
 import { ADVICE_DAYS, fitsAsIs, MAX_SWAPS, moveAdvice, swapOn, swapRecords, type MoveAdvice, type SwapAdvice } from '../../lib/moveAdvice'
 import { busyCrew, busyText, pullFrom } from '../../lib/planner'
@@ -36,10 +37,14 @@ function MoveForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void })
   const [error, setError] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
+  // The date and expired certifications the first "העברה" already pointed out; the next one moves.
+  const [expiryAsked, setExpiryAsked] = useState('')
   const moved = moveShift(shift, date)
   const blocked = valid && date !== shift.date ? blockedCrew(moved, workers.items, defs.items) : []
   // A worker cannot be in two shifts at the same time: that move is refused until they are swapped.
   const clashes = valid && date !== shift.date ? busyCrew(moved, workers.items, shifts.items, defs.items) : []
+  const expired = valid && date !== shift.date ? expiredOnJob(moved, workers.items, certs.items, defs.items) : []
+  const expiryKey = [date, ...expired.map(expiredLine)].join('|')
   // Quick picks: the shift's week and the week after it. Any other day goes through the date field.
   // A job never moves into the past, so past days are not offered.
   const today = todayIso()
@@ -61,7 +66,8 @@ function MoveForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void })
   const chosen = valid && date !== shift.date && date >= today
   const pickedFits = chosen && fitsAsIs(shift, date, gapCtx)
   const dayFix = chosen && !pickedFits ? (swapOn(shift, date, gapCtx) ?? swapOn(shift, date, gapCtx, true)) : null
-  const pick = (d: string) => (setDate(d), setValid(true))
+  // Another day: whatever was asked about before is asked again.
+  const pick = (d: string) => (setDate(d), setValid(true), setExpiryAsked(''), setError(null))
 
   const saveSwap = async (swap: SwapAdvice, fillIns: Record<string, string> = {}) => {
     setError(null)
@@ -94,6 +100,10 @@ function MoveForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void })
           : null
     setError(err)
     if (err) return
+    if (expired.length && expiryAsked !== expiryKey) {
+      setExpiryAsked(expiryKey)
+      return setError(tx('שים לב: {v}. להעברה בכל זאת לחץ שוב על "העברה".', { v: expired.map(expiredLine).join(', ') }))
+    }
     setBusy(true)
     setSaveError(null)
     try {
@@ -150,7 +160,7 @@ function MoveForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void })
         ))}
       </div>
       {fitDays.size > 0 && <p className="text-xs text-emerald-300">{tx('ימים עם סימן וי: העבודה מתאימה בהם עם אותם עובדים, בלי להחליף אף אחד.')}</p>}
-      <DateField label={tx('או תאריך אחר')} value={date} min={today} required onChange={(d, ok) => (setDate(d), setValid(ok))} />
+      <DateField label={tx('או תאריך אחר')} value={date} min={today} required onChange={(d, ok) => (setDate(d), setValid(ok), setExpiryAsked(''), setError(null))} />
       {clashes.length > 0 && (
         <p role="status" className="rounded-xl border border-red-500/60 bg-red-500/10 p-3 text-sm text-red-200">
           {tx('{v}. עובד לא יכול להיות בשתי עבודות באותו זמן.', { v: busyText(clashes) })}</p>
@@ -167,7 +177,14 @@ function MoveForm({ shift, onDone }: { shift: ShiftRecord; onDone: () => void })
           <p className="text-orange-300">{tx('אפשר להעביר בכל זאת, ואז להחליף אותם בעריכת העבודה.')}</p>
         </div>
       )}
-      <SheetActions onSave={save} onCancel={onDone} saveLabel={tx('העברה')} busy={busy} error={error} saveError={saveError} />
+      {expired.length > 0 && (
+        <div role="status" data-expired className="space-y-1 rounded-xl border border-red-500/60 bg-red-500/10 p-3 text-sm text-red-200">
+          {expired.map((e) => (
+            <p key={`${e.worker.id}:${e.certId}`}>{expiredLine(e)}</p>
+          ))}
+        </div>
+      )}
+      <SheetActions errorTarget={expired.length ? '[data-expired]' : undefined} onSave={save} onCancel={onDone} saveLabel={tx('העברה')} busy={busy} error={error} saveError={saveError} />
     </>
   )
 }
@@ -230,7 +247,8 @@ function SwapChoice(props: {
   const pulls = swap.swaps.flatMap((x) => (x.from ? [{ worker: x.in, other: x.from }] : []))
   return (
     <>
-      <SwapOption {...props} onSwap={() => (pulls.length ? setAsking(true) : onSwap(swap))} />
+      {/* A new day or new workers start over: the two presses of an expired certification too. */}
+      <SwapOption key={[swap.date, ...swap.swaps.map((x) => x.in.id)].join('|')} {...props} onSwap={() => (pulls.length ? setAsking(true) : onSwap(swap))} />
       {asking && (
         <PullConfirm
           pulls={pulls}
@@ -256,6 +274,12 @@ function SwapOption({
   busy: boolean
   onSwap: () => void
 }) {
+  const certs = useDriveList('certifications')
+  const defs = useDriveList('shiftDefinitions')
+  const expired = expiredOnJob(swap.shift, workers, certs.items, defs.items)
+  const [askedFor, setAskedFor] = useState('')
+  const expiredKey = expired.map(expiredLine).join('|')
+  const asked = !!expired.length && askedFor === expiredKey
   const when = (d: string) => tx('יום {weekday} {v2}', { weekday: dayName(d), v2: showDate(d) })
   const overNights = workers.filter((w) => swap.nightIds.includes(w.id))
   const many = swap.swaps.length > 1
@@ -289,7 +313,13 @@ function SwapOption({
         ))}
       </ul>
       {overNights.length > 0 && <p className="text-orange-200">{tx('שים לב: {v} כבר עם הרבה לילות השבוע.', { v: overNights.map(fullName).join(', ') })}</p>}
-      <button type="button" disabled={busy} onClick={onSwap} className="min-h-11 w-full rounded-xl bg-sky-600 px-4 font-semibold text-white disabled:opacity-60">
+      {expired.map((e) => (
+        <p key={`${e.worker.id}:${e.certId}`} className="text-red-300">
+          {expiredLine(e)}
+        </p>
+      ))}
+      {asked && <p role="alert">{tx('להעברה בכל זאת לחץ שוב.')}</p>}
+      <button type="button" disabled={busy} onClick={() => (expired.length && !asked ? setAskedFor(expiredKey) : onSwap())} className="min-h-11 w-full rounded-xl bg-sky-600 px-4 font-semibold text-white disabled:opacity-60">
         {tx('להעביר ל{v} עם {v2}', { v: when(swap.date), v2: many ? tx('ההחלפות') : tx('ההחלפה') })}</button>
     </div>
   )

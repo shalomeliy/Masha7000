@@ -1,4 +1,4 @@
-# Product direction: Masha7000
+# Product direction: SmartShift
 
 ## Problem
 

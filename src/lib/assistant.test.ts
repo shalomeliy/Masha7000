@@ -291,6 +291,24 @@ describe('the rest of the app', () => {
     expect(proposalErrors(proposal({ journalEntries: [{ date: '2026-11-06', start: '', end: '17:30', text: '' }] }), d)).toEqual(['יומן אישי: צריך למלא שעת התחלה'])
   })
 
+  it('knows the equipment, adds, fixes and deletes it, and refuses a bad one', () => {
+    const gear = { id: 'g1', name: 'קסדה', type: 'helmet', model: 'Vertex', lastCheck: '2025-01-01', quantity: 3, condition: 'good', location: 'מחסן' }
+    const d = { ...data(), equipment: [gear] }
+    expect(snapshot(d, NOW).equipment).toEqual([expect.objectContaining({ id: 'g1', typeName: 'קסדות', quantity: 3, late: true })])
+    const add = proposal({ newEquipment: [{ name: ' ריתמה ', type: 'harness', model: 'Newton', lastCheck: '2026-11-01', quantity: 2, condition: 'good', location: 'רכב' }] })
+    expect(proposalErrors(add, d)).toEqual([])
+    const out = applyProposal(add, d, NOW)
+    expect(out.changed.has('equipment')).toBe(true)
+    expect(out.data.equipment).toHaveLength(2)
+    expect(out.data.equipment?.[1]).toMatchObject({ name: 'ריתמה', quantity: 2 })
+    const fix = applyProposal(proposal({ editEquipment: [{ id: 'g1', lastCheck: '2026-11-05', quantity: 0 }] }), d, NOW).data.equipment?.[0]
+    expect(fix).toMatchObject({ lastCheck: '2026-11-05', quantity: 3, model: 'Vertex' })
+    expect(applyProposal(proposal({ deleteEquipmentIds: ['g1'] }), d, NOW).data.equipment).toEqual([])
+    expect(proposalErrors(proposal({ deleteEquipmentIds: ['nope'] }), d)).toHaveLength(1)
+    expect(proposalErrors(proposal({ newEquipment: [{ ...add.newEquipment![0], type: 'boat', quantity: 0 }] }), d)).toHaveLength(1)
+    expect(proposalErrors(proposal({ editEquipment: [{ id: 'g1', condition: 'broken' }] }), d)).toHaveLength(1)
+  })
+
   it('adds a department, a work kind and a job template', () => {
     const p = proposal({
       listItems: [{ list: 'departments', name: 'תחזוקה' }],
@@ -331,5 +349,30 @@ describe('the rest of the app', () => {
 
   it('the server may open exactly the Settings screens the app knows', () => {
     expect([...SERVER_SETTINGS]).toEqual([...SETTING_SCREENS])
+  })
+})
+
+describe('an expired certification is said before the yes', () => {
+  const lapsed = () => {
+    const d = data()
+    d.workers[0] = { ...d.workers[0], certExpiry: { climb: '2026-11-07' } }
+    return d
+  }
+  const line = 'דני כהן: הסמכת טפסן פגה ב-7.11'
+
+  it('for a new job with the worker named, without blocking it', () => {
+    const out = applyProposal(proposal({ jobs: [job({ crew: [{ workerId: 'w1' }] })] }), lapsed(), NOW)
+    expect(out.conflicts).toContain(line)
+    expect(out.errors).toEqual([])
+    expect(out.data.shifts.at(-1)!.crew).toEqual([{ workerId: 'w1' }])
+  })
+  it('for a crew set on a job that asks for it, and when the job moves past the date', () => {
+    const d = lapsed()
+    d.shifts[0] = { ...d.shifts[0], staffing: [{ certificationIds: ['climb'] }] }
+    expect(applyProposal(proposal({ setCrews: [{ shiftId: 's1', crew: [{ workerId: 'w1' }] }] }), d, NOW).conflicts).toContain(line)
+    d.shifts[0] = { ...d.shifts[0], date: '2026-11-07', crew: [{ workerId: 'w1' }] }
+    const move = { id: 's1', date: '2026-11-09', shiftKindId: '', location: '', jobDescription: '', staffing: [], autoAssign: false }
+    expect(applyProposal(proposal({ editJobs: [move] }), d, NOW).conflicts).toContain(line)
+    expect(applyProposal(proposal({ editJobs: [{ ...move, date: '2026-11-06' }] }), d, NOW).conflicts).toEqual([])
   })
 })

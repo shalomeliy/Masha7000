@@ -29,7 +29,44 @@ const data = (): AppData => ({
 
 const NOW = new Date('2026-11-06T20:00:00')
 const p = (e: Partial<Edits>): Proposal => ({ summary: '', jobs: [], assignShiftIds: [], workers: [], listItems: [], rememberNotes: [], lessons: [], forgetNoteIds: [], ...NO_EDITS, ...e })
-const edit = (over: Partial<EditJob>): EditJob => ({ id: 's1', date: '', shiftKindId: '', location: '', jobDescription: '', staffing: [], autoAssign: false, vehicleId: '', ...over })
+const edit = (over: Partial<EditJob>): EditJob => ({ id: 's1', date: '', shiftKindId: '', location: '', jobDescription: '', staffing: [], autoAssign: false, vehicleId: '', lodgingPlace: '', lodgingApproved: '', ...over })
+
+describe('editing the lodging of a job', () => {
+  const lodgingData = (): AppData => {
+    const d = data()
+    d.shiftDefinitions = [...d.shiftDefinitions, { id: 'plus', name: 'לינה', requiredCertificationIds: [], startTime: '07:00', endTime: '16:00', endsNextDay: true, thenJob: true }]
+    d.shifts = [...d.shifts, { id: 's3', date: '2026-11-15', shiftDefinitionId: 'plus', location: 'אילת', jobDescription: 'סקר', crew: [], staffing: [{}] }]
+    return d
+  }
+  const lodging = (over: Partial<EditJob>) => edit({ id: 's3', ...over })
+
+  it('sets the place and confirms it, and says only that', () => {
+    const r = applyProposal(p({ editJobs: [lodging({ lodgingPlace: 'מלון דן', lodgingApproved: 'yes' })] }), lodgingData(), NOW)
+    expect(r.data.shifts.find((s) => s.id === 's3')?.lodging).toEqual({ place: 'מלון דן', approved: true })
+    expect(r.report).toEqual(['עדכנתי את הלינה בעבודה באילת: מלון דן, אושרה'])
+  })
+
+  it('keeps the place when only the state changes, and clears it with "none"', () => {
+    const d = lodgingData()
+    d.shifts = d.shifts.map((s) => (s.id === 's3' ? { ...s, lodging: { place: 'מלון דן', approved: true } } : s))
+    const back = applyProposal(p({ editJobs: [lodging({ lodgingApproved: 'no' })] }), d, NOW).data
+    expect(back.shifts.find((s) => s.id === 's3')?.lodging).toEqual({ place: 'מלון דן', approved: false })
+    const cleared = applyProposal(p({ editJobs: [lodging({ lodgingPlace: 'none', lodgingApproved: 'no' })] }), d, NOW).data
+    expect(cleared.shifts.find((s) => s.id === 's3')?.lodging).toBeUndefined()
+  })
+
+  it('refuses a lodging change on a job that is not a lodging job', () => {
+    const r = applyProposal(p({ editJobs: [edit({ lodgingApproved: 'yes' })] }), data(), NOW)
+    expect(r.errors.join(' ')).toContain('לינה רק בעבודה מתבנית')
+  })
+
+  it('drops the lodging when the job type is changed away from lodging', () => {
+    const d = lodgingData()
+    d.shifts = d.shifts.map((s) => (s.id === 's3' ? { ...s, lodging: { place: 'מלון דן', approved: true } } : s))
+    const out = applyProposal(p({ editJobs: [lodging({ shiftKindId: 'day' })] }), d, NOW).data
+    expect(out.shifts.find((s) => s.id === 's3')?.lodging).toBeUndefined()
+  })
+})
 
 describe('editing jobs', () => {
   it('moves a job and changes only what was said', () => {

@@ -13,6 +13,8 @@ export const KEYS = {
   refresh: 'owner:refresh',
   access: 'owner:access',
   allowed: 'allowed',
+  /** Allowed managers the owner marked as regular (not admin): no access list, API keys, backup or security settings. Not in this set = admin, so every manager from before roles stays an admin. */
+  regular: 'regular',
   /** Allowed managers the owner also opened the voice assistant to (it spends the owner's monthly budget). */
   assistant: 'assistant',
   /** Of those, the ones whose Shali may also ask Claude (the owner's budget; the owner's choice per manager, 2026-11-23). */
@@ -24,12 +26,21 @@ export const KEYS = {
   consForm: 'cons:form',
   consSubs: 'cons:subs',
   consAnswered: 'cons:answered',
+  /** The workers' calendar link (api/_lib/routes/calendar.ts): the sealed { code, epoch } record. */
+  calForm: 'cal:form',
   /** When a worker first answered a week (ms), for the two-hour window to fix it. */
   consFirst: (week: string, workerId: string) => `cons:first:${week}:${workerId}`,
   /** The phone (a random id it keeps) that first answered a week for a worker: another phone's answer waits for the manager. */
   consDevice: (week: string, workerId: string) => `cons:device:${week}:${workerId}`,
   /** A worker's last answer, sealed, behind the token their phone keeps: the form opens with it. */
   consEdit: (token: string) => `cons:edit:${token}`,
+  /** The worker portal (api/_lib/routes/worker.ts): the one device that holds a worker's name (sealed), the pending second device (sealed),
+   *  the workers with a device or a waiting request, when they last came, and which shifts they pressed "ראיתי" on (with what they looked like). */
+  wDev: (workerId: string) => `w:dev:${workerId}`,
+  wPend: (workerId: string) => `w:pend:${workerId}`,
+  wConn: 'w:conn',
+  wLast: (workerId: string) => `w:last:${workerId}`,
+  wSeen: (workerId: string) => `w:seen:${workerId}`,
   /** sess:<sid> = one signed-in device; sessions:<email> = that person's sids. */
   session: (sid: string) => `sess:${sid}`,
   sessionsOf: (email: string) => `sessions:${email}`,
@@ -39,6 +50,8 @@ export const KEYS = {
   rate: (bucket: string, id: string) => `rl:${bucket}:${id}`,
   /** The sealed "what went to Claude" log (claudeLog.ts). */
   claudeLog: 'claude-log',
+  /** The sealed list of Settings requests (settingsRequests.ts). */
+  settingsReqs: 'settings-requests',
   /** Outside API keys (api/_lib/apiKeys.ts): apikey:<sha256 of the key> = the sealed key record; apikeys = those hashes. */
   apiKey: (hash: string) => `apikey:${hash}`,
   apiKeys: 'apikeys',

@@ -1,4 +1,5 @@
 import { tx } from './i18n'
+import { NewVersionBar } from './components/NewVersionBar'
 import { lazy, startTransition, Suspense, useEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -8,6 +9,7 @@ import { ensureDailyCopy } from './lib/backup'
 import { scheduleOf, sendDue } from './lib/dailyReport'
 import { askReportOpen, markSent, sentOn } from './lib/dailyReportOpen'
 import { todayIso } from './lib/dates'
+import { recalledTab, rememberTab } from './lib/lastTab'
 import { applyWordSettings } from './lib/constraintWords'
 import { assistantName } from './lib/nickname'
 import { useNickname } from './lib/data/useNickname'
@@ -33,12 +35,14 @@ const screens = {
   voice: () => import('./pages/Voice'),
   workers: () => import('./pages/Workers'),
   journal: () => import('./pages/Journal'),
+  equipment: () => import('./pages/Equipment'),
   settings: () => import('./pages/Settings'),
 }
 const Calendar = lazy(() => screens.calendar().then((m) => ({ default: m.Calendar })))
 const Voice = lazy(() => screens.voice().then((m) => ({ default: m.Voice })))
 const Workers = lazy(() => screens.workers().then((m) => ({ default: m.Workers })))
 const Journal = lazy(() => screens.journal().then((m) => ({ default: m.Journal })))
+const Equipment = lazy(() => screens.equipment().then((m) => ({ default: m.Equipment })))
 const Settings = lazy(() => screens.settings().then((m) => ({ default: m.Settings })))
 
 function prefetchScreens() {
@@ -90,8 +94,15 @@ function SignedIn() {
   // opened it to in Settings); locally it is always on. Hidden when the team turned Shali off.
   // In an iPhone home-screen app it listens through the server (src/lib/serverListen.ts, back 2026-11-23).
   const voice = (who?.assistant === true || who?.isOwner === true || import.meta.env.DEV) && isOn('shali')
-  const [tab, setTab] = useState<Tab | null>(null)
-  const shown: Tab = tab ?? (voice ? 'voice' : 'calendar')
+  // After a refresh the manager returns to the screen he was on (owner, 2026-12-25). A kept
+  // screen that is turned off now (or an assistant he may not use) falls back to the first screen.
+  const [tab, setTabState] = useState<Tab | null>(null)
+  const setTab = (next: Tab | null) => {
+    setTabState(next)
+    if (next) rememberTab(next)
+  }
+  const recalled = tab === null ? recalledTab((t) => (t === 'voice' ? voice : t === 'journal' ? isOn('journal') : t === 'equipment' ? isOn('equipment') : t === 'archive' ? isOn('reports') : true)) : null
+  const shown: Tab = tab ?? recalled ?? (voice ? 'voice' : 'calendar')
   // "הגדרות" tapped again from inside one of its screens (vehicles, archive...) goes back to its first screen.
   const [settingsRound, setSettingsRound] = useState(0)
   // A screen inside Settings that Shali opened ("תפתח לי את הגיבוי"); a tap on "הגדרות" goes back to the topics.
@@ -127,6 +138,7 @@ function SignedIn() {
   }, [])
   // A tab that was turned off while open falls back to the calendar.
   if (tab === 'journal' && !isOn('journal')) setTab('calendar')
+  if (tab === 'equipment' && !isOn('equipment')) setTab('calendar')
   if (tab === 'archive' && !isOn('reports')) setTab('settings')
 
   if (forced || fresh)
@@ -138,11 +150,12 @@ function SignedIn() {
 
   return (
     <div className="mx-auto min-h-full max-w-md pb-24">
+      <NewVersionBar />
       <ConstraintWords />
       <Pronunciations />
       <NewWords />
       <DailyCopy />
-      <ReportSchedule onDue={() => go('calendar')} />
+      <ReportSchedule onDue={() => go('workers')} />
       {/* Workers' answers to the weekly constraints form land in their constraints on any screen. */}
       {isOn('constraintForm') && <ConstraintAnswersSync />}
       {/* "לשיבוץ" is no longer a screen: its waiting jobs are at the top of the calendar. */}
@@ -158,13 +171,14 @@ function SignedIn() {
       )}
       <CrashGuard key={shown}>
         <Suspense fallback={shown === 'voice' ? null : <ScreenLoading />}>
-          {shown === 'calendar' && <Calendar />}
+          {shown === 'calendar' && <Calendar onOpenJournal={isOn('journal') ? () => go('journal') : undefined} />}
           {shown === 'workers' && <Workers />}
-          {shown === 'journal' && isOn('journal') && <Journal />}
+          {shown === 'journal' && isOn('journal') && <Journal onBack={() => go('calendar')} />}
+          {shown === 'equipment' && isOn('equipment') && <Equipment />}
           {(shown === 'settings' || shown === 'archive') && <Settings key={`${shown}-${settingsRound}`} openArchive={shown === 'archive'} openItem={shown === 'settings' ? settingsItem : undefined} />}
         </Suspense>
       </CrashGuard>
-      <BottomNav active={shown} onChange={go} voice={voice} voiceLabel={assistantName(nick ?? null)} journal={isOn('journal')} onHold={holdShali} onHoldEnd={unlockSpeech} />
+      <BottomNav active={shown} onChange={go} voice={voice} voiceLabel={assistantName(nick ?? null)} equipment={isOn('equipment')} onHold={holdShali} onHoldEnd={unlockSpeech} />
     </div>
   )
 }

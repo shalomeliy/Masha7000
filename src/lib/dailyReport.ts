@@ -5,6 +5,7 @@ import { blockedCrew, constraintText } from './constraints'
 import { featureRules } from './featureRules'
 import { crewPlaces, shiftGaps, type GapContext } from './gaps'
 import { addDays, dayName, showDate, sortShifts } from './shifts'
+import { lodgingProblems } from './lodging'
 import type { ShiftRecord, Worker } from '../types/models'
 
 // The end-of-day report (the owner's request, 2026-11-28): what is wrong or missing, so nothing is
@@ -74,15 +75,15 @@ function shiftProblems(r: ShiftRecord, ctx: GapContext): string[] {
   const name = (id: string) => (byId.has(id) ? fullName(byId.get(id)!) : tx('עובד שנמחק'))
   const g = shiftGaps(r, ctx)
   const out: string[] = []
-  if (!r.crew.length && g.missing.length) out.push(tx('אין אף עובד משובץ'))
-  else if (g.missing.length === 1) out.push(tx('חסר עובד אחד'))
-  else if (g.missing.length > 1) out.push(tx('חסרים {n} עובדים', { n: g.missing.length }))
+  // Empty places are not here: the calendar's "חוסרים ביומן" button lists and assigns them (the owner, 2026-12-25).
   for (const b of blockedCrew(r, ctx.workers, ctx.defs)) out.push(`${fullName(b.worker)} ${constraintText(b.constraint)}`)
   for (const c of r.crew) {
     const w = byId.get(c.workerId)
     if (w && !isActive(w)) out.push(tx('{name} לא פעיל', { name: fullName(w) }))
   }
   for (const id of g.doubleIds) out.push(tx('{name} משובץ גם בעבודה אחרת באותו זמן', { name: name(id) }))
+  // A "לינה" job: where the crew sleeps, and whether it is confirmed. Only warns; nothing is blocked.
+  if (!r.urgent && ctx.defs.find((d) => d.id === r.shiftDefinitionId)?.thenJob) out.push(...lodgingProblems(r))
   if (featureRules.certs && featureRules.certExpiry) {
     const staffing = staffingFor(r.staffing, ctx.certifications.map((c) => c.id))
     for (const [id, s] of crewPlaces(r, staffing, ctx.workers)) {

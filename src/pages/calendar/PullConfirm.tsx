@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { fullName } from '../../lib/catalog'
+import { expiredLine, expiredOnJob } from '../../lib/certExpiry'
 import { useDriveList } from '../../lib/data/useDriveList'
 import { fillInsFor } from '../../lib/moveAdvice'
 import { busyText } from '../../lib/planner'
@@ -81,6 +82,11 @@ export function PullConfirm({
           ) : (
             <span className="block text-orange-200">{tx('אין עובד פנוי עם ההסמכות של המקום הזה. המקום שם יישאר ריק.')}</span>
           )}
+          {expiredOnJob({ ...p.other, crew: [{ workerId: fillIns[p.worker.id] ?? '' }] }, workers.items, certs.items, defs.items).map((e) => (
+            <span key={e.certId} className="block text-red-300">
+              {expiredLine(e)}
+            </span>
+          ))}
         </div>
       ))}
       <div className="grid grid-cols-2 gap-2">

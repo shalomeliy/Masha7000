@@ -56,6 +56,20 @@ const data = (over: Partial<AppData> = {}): AppData => ({ ...base, assistantExam
 const run = (said: string, d = data()) => handleFree(said, d, learn(d.assistantExamples, d), NOW)
 const job = (r: Local) => (r?.kind === 'propose' ? r.proposal.jobs[0] : null)
 
+describe('equipment questions', () => {
+  const eq = (id: string, name: string, type: string, quantity: number, condition: string, lastCheck: string) => ({ id, name, type, model: '', lastCheck, quantity, condition, location: '' })
+  const d = data({ equipment: [eq('a', 'ריתמת גוף', 'harness', 6, 'good', '2026-10-01'), eq('b', 'ריתמה עם חגורה', 'harness', 4, 'out', '2024-01-01'), eq('c', 'קסדה', 'helmet', 8, 'check', '2026-10-01')] })
+  it('counts, and lists what is out, to check or late, free', () => {
+    expect(run('כמה ריתמות יש', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('יש 10 ריתמות') })
+    expect(run('כמה רקמות יש', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('יש 10') })
+    expect(run('כמה רתמות יש', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('יש 10') })
+    expect(run('מה מושבת', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('ריתמה עם חגורה') })
+    expect(run('מה דורש בדיקה', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('קסדה') })
+    expect(run('מה לא נבדק השנה', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('ריתמה עם חגורה') })
+    expect(run('כמה סירות יש', d)).toMatchObject({ kind: 'say', text: expect.stringContaining('לא מצאתי') })
+  })
+})
+
 describe('fixed commands', () => {
   it('opens screens and the assistant buttons', () => {
     expect(run('תפתח לי את היומן')).toMatchObject({ kind: 'open', screen: 'calendar' })
@@ -63,8 +77,18 @@ describe('fixed commands', () => {
     expect(run('תראה לי את רשימת העובדים')).toMatchObject({ kind: 'open', screen: 'workers' })
     expect(run('תפתח לי את היומן האישי')).toMatchObject({ kind: 'open', screen: 'journal' })
     expect(run('תפתח את הרכבים')).toMatchObject({ kind: 'open', screen: 'vehicles' })
+    expect(run('תפתח את הציוד')).toMatchObject({ kind: 'open', screen: 'equipment' })
     expect(run('תשתף את השבוע בווטסאפ')).toMatchObject({ kind: 'open', hint: 'shareWeek' })
     expect(run('תבקש אילוצים מהעובדים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('שלח טופס אילוצים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('תשלח את טופס האילוצים בווטסאפ')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('שלח אילוצים לקבוצה')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    expect(run('תשלח את טופס האילוצים השבועי לעובדים')).toMatchObject({ kind: 'open', hint: 'requestConstraints', screen: 'workers' })
+    for (const said of ['תשלח לעובדים את הסידור', 'תשלח את הסידור השבועי לקבוצה בווטסאפ', 'שתף את סידור העבודה'])
+      expect(run(said)).toMatchObject({ kind: 'open', hint: 'shareWeek', screen: 'calendar' })
+    for (const said of ['תשלח לעובדים את היומן', 'תשלח את הקישור ליומן לעובדים', 'שלח לקבוצה את הפורטל בווטסאפ', 'תפיץ את הקישור לפורטל'])
+      expect(run(said)).toMatchObject({ kind: 'open', hint: 'workerCalendar', screen: 'workers' })
+    expect(run('תפתח את היומן')).not.toHaveProperty('hint')
   })
 
   it('says who works on a day, from the data', () => {
@@ -669,6 +693,22 @@ describe('the log, 2026-11-23: "כחולה" and "מי חולה"', () => {
     expect(run('מי חולים מחרתיים', d)).toEqual({ kind: 'say', text: expect.stringMatching(/אין חולים\.$/) })
   })
 
+  it('says who is free on a day, and sends anything more to Claude', () => {
+    const d = data({
+      workers: [
+        { ...base.workers[0], status: 'sick', sickUntil: '2026-11-08' },
+        ...base.workers.slice(1, 3),
+        { ...base.workers[3], status: 'inactive' },
+      ],
+      shifts: [{ ...base.shifts[0], date: '2026-11-08', crew: [{ workerId: base.workers[1].id }] } as never],
+    })
+    const r = run('מי פנוי מחר', d)
+    expect(r).toEqual({ kind: 'say', text: expect.stringMatching(/^מחר 1 פנויים|^מחר פנוי אחד: /) })
+    if (r?.kind === 'say') expect(r.text).not.toMatch(/דני לוי|יוסי כהן/)
+    expect(run('מי פנוי בערד מחר', d)).toBeNull()
+    expect(run('מי פנוי ומי מחליף', d)).toBeNull()
+  })
+
   it('"מי חולה" with more than a day still goes to Claude', () => {
     expect(run('מי חולה בערד 17')).toBeNull()
     expect(run('מי חולה ומי מחליף אותו מחר')).toBeNull()
@@ -679,8 +719,11 @@ describe('the log, 2026-11-23: "כחולה" and "מי חולה"', () => {
     const empty = data({ workers: base.workers.map((x) => ({ ...x, mobilePhone: '0501234567', emergencyPhone1: '0507654321', certExpiry: { r1: '2027-01-01' } })) })
     for (const said of ['מה בדוח היומי', 'תקריא לי את הדוח היומי', 'דוח יומי', 'מה חסר למחר', 'יש בעיות מחר?'])
       expect(run(said, empty), said).toEqual({ kind: 'say', text: expect.stringContaining('נקי') })
-    const d = data({ shifts: [{ id: 'x', date: '2026-11-08', shiftDefinitionId: 's1', location: 'ערד 17', jobDescription: 'בדיקה', crew: [], staffing: [{}] }] })
-    expect(run('מה בדוח היומי', d)).toEqual({ kind: 'say', text: expect.stringContaining('מחר בערד 17: אין אף עובד משובץ.') })
+    const d = data({
+      workers: base.workers.map((x) => (x.id === 'w1' ? { ...x, status: 'sick' as const, sickUntil: '2026-11-09' } : x)),
+      shifts: [{ id: 'x', date: '2026-11-08', shiftDefinitionId: 's1', location: 'ערד 17', jobDescription: 'בדיקה', crew: [{ workerId: 'w1' }], staffing: [{}] }],
+    })
+    expect(run('מה בדוח היומי', d)).toEqual({ kind: 'say', text: expect.stringContaining('מחר בערד 17: דני לוי במחלה') })
     expect(run('מה חסר בעבודה בערד 17')).toBeNull()
   })
 })

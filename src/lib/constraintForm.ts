@@ -17,6 +17,8 @@ export interface ConstraintAnswer {
   notes?: string
   /** Sent from another phone than the week's first answer for this worker: waits for the manager. */
   disputed?: boolean
+  /** Sent from the worker portal: always waits for the manager. */
+  portal?: true
 }
 export interface RosterEntry {
   id: string

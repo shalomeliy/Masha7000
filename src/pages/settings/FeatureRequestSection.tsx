@@ -9,7 +9,7 @@ import { tx } from '../../i18n'
 
 const MAX = 4000
 
-const REASONS: Record<string, string> = {
+export const REASONS: Record<string, string> = {
   'not-configured': tx('השליחה עוד לא הוגדרה בשרת.'),
   'no-key': tx('השליחה במייל עוד לא הוגדרה בשרת.'),
   'too-many': tx('נשלחו הרבה בקשות בזמן קצר. נסה שוב בעוד שעה.'),

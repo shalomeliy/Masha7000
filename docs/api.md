@@ -1,4 +1,4 @@
-# Masha7000 API (v1)
+# SmartShift API (v1)
 
 The outside API lets another system read and write the app's data: workers, shifts, jobs waiting to be scheduled, and the lists they use. Everything is JSON.
 
@@ -52,6 +52,7 @@ Dates are `YYYY-MM-DD`, times `HH:mm`, moments ISO 8601. Ids are strings. `GET /
 | `GET /shifts/<id>` | one shift |
 | `GET /pending-jobs` | jobs waiting to be scheduled. `?waiting=true`: only those not yet put into a shift |
 | `GET /certifications` | certifications |
+| `GET /cert-rules` | `certExpiry` (are expired certifications warned about) and `kindCerts` (certifications each job template asks for) |
 | `GET /shift-kinds` | job templates (day, night...) |
 | `GET /departments` | departments |
 | `GET /work-kinds` | kinds of work |
@@ -106,7 +107,7 @@ Fields not listed are refused (422), so a typo is never ignored. Nothing can be 
 Rules, the same as in the app:
 
 - An inactive worker cannot be put in a crew. The same worker twice is refused.
-- A worker already in another job that day, a worker marked sick, or a worker without a place's certifications is **written** and comes back in `warnings`.
+- A worker already in another job that day, a worker marked sick, a worker without a place's certifications, or one whose required certification expired before the job's date is **written** and comes back in `warnings`.
 - A crew change on a saved shift is recorded as a swap, so the app's archive shows it.
 - A certification new to the worker starts with 0 stars unless `stars` is sent.
 - Closing a night job is done in the app only (it also opens the follow-up jobs).

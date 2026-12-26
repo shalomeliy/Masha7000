@@ -30,16 +30,35 @@ const shift = (id: string, date: string, over: Partial<ShiftRecord> = {}): Shift
 const ctx = (workers: Worker[], records: ShiftRecord[]): GapContext => ({ workers, records, defs: [day], certifications })
 const texts = (c: GapContext) => dailyReport(c, today).map((i) => `${i.group}|${i.text}`)
 
+describe('dailyReport: lodging jobs', () => {
+  const plus: ShiftDefinition = { id: 'plus', name: 'לינה', startTime: '07:00', endTime: '16:00', endsNextDay: true, thenJob: true, requiredCertificationIds: [] }
+  const c = (records: ShiftRecord[]): GapContext => ({ workers: [worker('a'), worker('b'), worker('c')], records, defs: [day, plus], certifications })
+  const crewed = (id: string) => ({ crew: [{ workerId: id }] })
+
+  it('warns about a lodging job in the next two days with no place or not confirmed', () => {
+    const a = shift('a', '2026-11-29', { shiftDefinitionId: 'plus', ...crewed('a') })
+    const b = shift('b', '2026-11-30', { shiftDefinitionId: 'plus', location: 'חיפה', lodging: { place: 'מלון דן', approved: false }, ...crewed('b') })
+    const ok = shift('c', '2026-11-30', { shiftDefinitionId: 'plus', location: 'עכו', lodging: { place: 'מלון דן', approved: true }, ...crewed('c') })
+    expect(texts(c([a, b, ok]))).toEqual(['urgent|מחר בערד: אין מקום לינה, הלינה עוד לא אושרה', 'urgent|שני 30.11 בחיפה: הלינה עוד לא אושרה'])
+  })
+
+  it('does not warn about a plain job, a lodging job later than the day after tomorrow, or an urgent job', () => {
+    const plain = shift('p', '2026-11-29', { ...crewed('a') })
+    const later = shift('l', '2026-12-05', { shiftDefinitionId: 'plus', ...crewed('b') })
+    expect(texts(c([plain, later]))).toEqual([])
+  })
+})
+
 describe('dailyReport: the next two days', () => {
   it('is empty when everything is in order', () => {
     const s = shift('s', '2026-11-29', { crew: [{ workerId: 'a' }] })
     expect(dailyReport(ctx([worker('a')], [s]), today)).toEqual([])
   })
 
-  it('a job tomorrow with nobody, and one the day after with one place empty', () => {
+  it('empty places are not in the report (the calendar button lists and assigns them)', () => {
     const a = shift('a', '2026-11-29', { staffing: [{}, {}] })
     const b = shift('b', '2026-11-30', { location: 'חיפה', staffing: [{}, {}], crew: [{ workerId: 'x' }] })
-    expect(texts(ctx([worker('x')], [a, b]))).toEqual(['urgent|מחר בערד: אין אף עובד משובץ', 'urgent|שני 30.11 בחיפה: חסר עובד אחד'])
+    expect(texts(ctx([worker('x')], [a, b]))).toEqual([])
   })
 
   it('a worker who reported sick is named in tomorrow\'s job', () => {
@@ -82,7 +101,8 @@ describe('dailyReport: missing data', () => {
   })
 
   it('opens the job or the worker from each line', () => {
-    const items = dailyReport(ctx([worker('a', { mobilePhone: '' })], [shift('s', '2026-11-29')]), today)
+    const sick = worker('a', { mobilePhone: '', status: 'sick', sickUntil: '2026-11-30' })
+    const items = dailyReport(ctx([sick], [shift('s', '2026-11-29', { crew: [{ workerId: 'a' }] })]), today)
     expect(items.map((i) => i.shiftId ?? i.workerId)).toEqual(['s', 'a'])
   })
 })
@@ -95,8 +115,9 @@ describe('reportDue and reportSpeech', () => {
   })
 
   it('says the urgent lines and only counts the missing data', () => {
-    const items = dailyReport(ctx([worker('a', { mobilePhone: '' })], [shift('s', '2026-11-29')]), today)
-    expect(reportSpeech(items)).toBe('בעיה אחת בעבודות הקרובות. מחר בערד: אין אף עובד משובץ. ועוד פריט אחד של פרטים חסרים, במסך הדוח היומי.')
+    const sick = worker('a', { mobilePhone: '', status: 'sick', sickUntil: '2026-11-30' })
+    const items = dailyReport(ctx([sick], [shift('s', '2026-11-29', { crew: [{ workerId: 'a' }] })]), today)
+    expect(reportSpeech(items)).toBe('בעיה אחת בעבודות הקרובות. מחר בערד: a כהן במחלה עד 30.11. ועוד פריט אחד של פרטים חסרים, במסך הדוח היומי.')
     expect(reportSpeech([])).toContain('נקי')
   })
 })
