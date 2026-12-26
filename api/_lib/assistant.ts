@@ -426,11 +426,22 @@ export function assistantStream(
   const enc = new TextEncoder()
   return new ReadableStream({
     async start(controller) {
-      const line = (v: unknown) => controller.enqueue(enc.encode(`${JSON.stringify(v)}\n`))
+      // A caller who hangs up must not stop the run: the cost still has to be counted (after).
+      const line = (v: unknown) => {
+        try {
+          controller.enqueue(enc.encode(`${JSON.stringify(v)}\n`))
+        } catch {
+          /* the stream was cancelled */
+        }
+      }
       const reply = await runAssistant(apiKey, messages, context, model, (early) => line({ early }), manualLocal)
       const extra = after ? await after(reply).catch(() => ({})) : {}
       line(reply.ok ? { reply, ...extra } : { reason: reply.reason, ...extra })
-      controller.close()
+      try {
+        controller.close()
+      } catch {
+        /* already cancelled */
+      }
     },
   })
 }

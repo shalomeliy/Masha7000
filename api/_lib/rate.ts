@@ -36,6 +36,10 @@ export const LIMITS = {
   tts: { max: 300, windowSeconds: 600 }, // one sentence per request
   stt: { max: 60, windowSeconds: 600 }, // one recording per request
   'stt-warm': { max: 30, windowSeconds: 600 }, // the phone's "about to listen" ping
+  // Paid services, per signed-in person (the buckets above are per address, which a person can change).
+  assistantUser: { max: 60, windowSeconds: 600 },
+  ttsUser: { max: 300, windowSeconds: 600 },
+  sttUser: { max: 60, windowSeconds: 600 },
   feedbackIp: { max: 30, windowSeconds: 3600 },
   claudeLog: { max: 300, windowSeconds: 600 },
   feedbackEmail: { max: 10, windowSeconds: 3600 },
